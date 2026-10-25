@@ -92,6 +92,9 @@ object OptionOverlay {
     /** Basic options present in [schema], in display order. */
     fun basicOptions(schema: OptionSchema): List<OptionUi> = basic.filter { schema[it.name] != null }
 
+    /** Names of all basic options, whether or not this i2pd build has them. */
+    val basicNames: List<String> get() = basic.map { it.name }
+
     fun uiFor(spec: OptionSpec): OptionUi = byName[spec.name] ?: OptionUi(
         name = spec.name,
         level = if (spec.name in hidden || spec.section in hiddenSections) OptionLevel.HIDDEN else OptionLevel.ADVANCED,

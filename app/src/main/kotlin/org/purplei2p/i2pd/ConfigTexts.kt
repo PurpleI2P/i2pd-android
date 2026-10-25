@@ -26,20 +26,22 @@ private val LABELS = mapOf(
 )
 
 /** Service options share labels: they are shown under their group title. */
-private val SERVICE_SECTIONS = setOf("httpproxy", "socksproxy", "http", "sam", "i2cp")
+private val SERVICE_SECTIONS = setOf("httpproxy", "socksproxy", "http", "sam", "bob", "i2cp")
 
 @Composable
-fun optionLabel(name: String): String {
-    LABELS[name]?.let { return stringResource(it) }
-    val section = name.substringBefore('.', "")
-    if (section in SERVICE_SECTIONS) {
+fun optionLabel(name: String): String = optionLabelRes(name)?.let { stringResource(it) } ?: name
+
+/** The translated label of an option, null when it is shown by its i2pd name. */
+internal fun optionLabelRes(name: String): Int? {
+    LABELS[name]?.let { return it }
+    if (name.substringBefore('.', "") in SERVICE_SECTIONS) {
         when (name.substringAfter('.')) {
-            "enabled" -> return stringResource(R.string.opt_enabled)
-            "address" -> return stringResource(R.string.opt_address)
-            "port" -> return stringResource(R.string.opt_service_port)
+            "enabled" -> return R.string.opt_enabled
+            "address" -> return R.string.opt_address
+            "port" -> return R.string.opt_service_port
         }
     }
-    return name
+    return null
 }
 
 /** Human readable value; [isDefault] marks values not written in the file. */

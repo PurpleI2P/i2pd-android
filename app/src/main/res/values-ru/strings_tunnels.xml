@@ -82,6 +82,26 @@
     <string name="tparam_outbound_variance">Разброс длины исходящих</string>
     <string name="tparam_leaseset_type">Тип lease set</string>
     <string name="tparam_leaseset_enc">Типы шифрования lease set</string>
+    <string name="tparam_crypto_ratchet_tags">Входящие теги ratchet</string>
+    <string name="tparam_crypto_tags">Теги ElGamal для отправки</string>
+    <string name="tparam_explicit_peers">Явно заданные узлы</string>
+    <string name="tparam_trusted_routers">Доверенные роутеры</string>
+    <string name="tparam_inbound_random_key">Ключ порядка узлов входящих туннелей</string>
+    <string name="tparam_outbound_random_key">Ключ порядка узлов исходящих туннелей</string>
+    <string name="tparam_latency_min">Мин. задержка туннеля, мс</string>
+    <string name="tparam_latency_max">Макс. задержка туннеля, мс</string>
+    <string name="tparam_leaseset_auth">Тип аутентификации lease set</string>
+    <string name="tparam_leaseset_privkey">Закрытый ключ lease set (PSK)</string>
+    <string name="tparam_streaming_ack_delay">Начальная задержка ACK, мс</string>
+    <string name="tparam_streaming_out_speed">Макс. исходящая скорость, байт/с</string>
+    <string name="tparam_streaming_in_speed">Макс. входящая скорость, байт/с</string>
+    <string name="tparam_streaming_answer_pings">Отвечать на пинги</string>
+    <string name="tparam_streaming_profile">Профиль потоков</string>
+    <string name="tparam_streaming_max_streams">Макс. одновременных потоков</string>
+    <string name="tparam_streaming_conns_minute">Макс. подключений в минуту</string>
+    <string name="tparam_streaming_window">Макс. размер окна</string>
+    <string name="tparam_streaming_resends">Макс. повторных отправок</string>
+    <string name="tparam_streaming_dont_sign">Не подписывать пакеты</string>
 
     <string name="tunnels_more_params">Дополнительные параметры</string>
     <string name="tunnels_expert_title">Параметры тонкой настройки</string>
@@ -145,7 +165,7 @@
     <string name="torrents_access_denied">Разрешение не выдано: i2pd не сможет писать в эту папку. Вместо неё можно качать в папку приложения во внутренней памяти или на карте памяти:</string>
     <string name="torrents_access_open">Подробнее</string>
     <string name="torrents_dir_grant">Разрешить</string>
-    <string name="torrents_save_to">Сохранить в…</string>
+    <string name="torrents_save_to">Экспорт файлов</string>
     <string name="torrents_saving">Копирование: %1$s</string>
     <string name="torrents_saved">Сохранено</string>
     <string name="torrents_save_failed">Не сохранено: %1$s</string>

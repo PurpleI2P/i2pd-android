@@ -20,7 +20,7 @@ import java.io.File
 import java.io.IOException
 
 /**
- * Copies of finished torrents into folders picked through SAF ("Save to…"). The torrent stays where
+ * Copies of finished torrents into folders picked through SAF ("Export files"). The torrent stays where
  * i2pd downloaded it and keeps seeding from there. Copies go on while the app process lives, also
  * after the torrents screen is closed.
  */

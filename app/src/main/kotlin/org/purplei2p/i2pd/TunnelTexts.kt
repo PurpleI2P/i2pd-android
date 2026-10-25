@@ -68,15 +68,38 @@ private val PARAM_LABELS = mapOf(
     "outbound.lengthVariance" to R.string.tparam_outbound_variance,
     "i2cp.leaseSetType" to R.string.tparam_leaseset_type,
     "i2cp.leaseSetEncType" to R.string.tparam_leaseset_enc,
+    "crypto.ratchet.inboundTags" to R.string.tparam_crypto_ratchet_tags,
+    "crypto.tagsToSend" to R.string.tparam_crypto_tags,
+    "explicitPeers" to R.string.tparam_explicit_peers,
+    "trustedRouters" to R.string.tparam_trusted_routers,
+    "inbound.randomKey" to R.string.tparam_inbound_random_key,
+    "outbound.randomKey" to R.string.tparam_outbound_random_key,
+    "latency.min" to R.string.tparam_latency_min,
+    "latency.max" to R.string.tparam_latency_max,
+    "i2cp.leaseSetAuthType" to R.string.tparam_leaseset_auth,
+    "i2cp.leaseSetPrivKey" to R.string.tparam_leaseset_privkey,
+    "i2p.streaming.initialAckDelay" to R.string.tparam_streaming_ack_delay,
+    "i2p.streaming.maxOutboundSpeed" to R.string.tparam_streaming_out_speed,
+    "i2p.streaming.maxInboundSpeed" to R.string.tparam_streaming_in_speed,
+    "i2p.streaming.answerPings" to R.string.tparam_streaming_answer_pings,
+    "i2p.streaming.profile" to R.string.tparam_streaming_profile,
+    "i2p.streaming.maxConcurrentStreams" to R.string.tparam_streaming_max_streams,
+    "i2p.streaming.maxConnsPerMinute" to R.string.tparam_streaming_conns_minute,
+    "i2p.streaming.maxWindowSize" to R.string.tparam_streaming_window,
+    "i2p.streaming.maxResends" to R.string.tparam_streaming_resends,
+    "i2p.streaming.dontSign" to R.string.tparam_streaming_dont_sign,
 )
 
 @Composable
-fun tunnelParamLabel(key: String, type: TunnelType): String {
+fun tunnelParamLabel(key: String, type: TunnelType): String = tunnelParamLabelRes(key, type)?.let { stringResource(it) } ?: key
+
+/** The translated label of a tunnel parameter, null for keys the form does not know. */
+internal fun tunnelParamLabelRes(key: String, type: TunnelType): Int? =
     if (key == "port") {
-        return stringResource(if (type.kind == TunnelType.Kind.SERVER) R.string.tparam_port_server else R.string.tparam_port_client)
+        if (type.kind == TunnelType.Kind.SERVER) R.string.tparam_port_server else R.string.tparam_port_client
+    } else {
+        PARAM_LABELS[key]
     }
-    return PARAM_LABELS[key]?.let { stringResource(it) } ?: key
-}
 
 /** One line describing where a tunnel listens and where it leads. */
 fun tunnelSummary(info: TunnelInfo): String {

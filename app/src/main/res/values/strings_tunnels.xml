@@ -84,6 +84,26 @@
     <string name="tparam_outbound_variance">Outbound length variance</string>
     <string name="tparam_leaseset_type">Lease set type</string>
     <string name="tparam_leaseset_enc">Lease set encryption types</string>
+    <string name="tparam_crypto_ratchet_tags">Ratchet inbound tags</string>
+    <string name="tparam_crypto_tags">ElGamal tags to send</string>
+    <string name="tparam_explicit_peers">Explicit peers</string>
+    <string name="tparam_trusted_routers">Trusted routers</string>
+    <string name="tparam_inbound_random_key">Inbound peer ordering key</string>
+    <string name="tparam_outbound_random_key">Outbound peer ordering key</string>
+    <string name="tparam_latency_min">Minimum tunnel latency, ms</string>
+    <string name="tparam_latency_max">Maximum tunnel latency, ms</string>
+    <string name="tparam_leaseset_auth">Lease set authentication type</string>
+    <string name="tparam_leaseset_privkey">Lease set private key (PSK)</string>
+    <string name="tparam_streaming_ack_delay">Initial ACK delay, ms</string>
+    <string name="tparam_streaming_out_speed">Max outbound speed, bytes/s</string>
+    <string name="tparam_streaming_in_speed">Max inbound speed, bytes/s</string>
+    <string name="tparam_streaming_answer_pings">Answer pings</string>
+    <string name="tparam_streaming_profile">Streaming profile</string>
+    <string name="tparam_streaming_max_streams">Max concurrent streams</string>
+    <string name="tparam_streaming_conns_minute">Max connections per minute</string>
+    <string name="tparam_streaming_window">Max window size</string>
+    <string name="tparam_streaming_resends">Max resends</string>
+    <string name="tparam_streaming_dont_sign">Don\'t sign packets</string>
 
     <string name="tunnels_more_params">Additional parameters</string>
     <string name="tunnels_expert_title">Fine-tuning parameters</string>
@@ -147,7 +167,7 @@
     <string name="torrents_access_denied">Permission was not granted: i2pd cannot write to this folder. Download into the app folder in the internal storage or on a memory card instead:</string>
     <string name="torrents_access_open">Details</string>
     <string name="torrents_dir_grant">Allow</string>
-    <string name="torrents_save_to">Save to…</string>
+    <string name="torrents_save_to">Export files</string>
     <string name="torrents_saving">Copying: %1$s</string>
     <string name="torrents_saved">Saved</string>
     <string name="torrents_save_failed">Not saved: %1$s</string>

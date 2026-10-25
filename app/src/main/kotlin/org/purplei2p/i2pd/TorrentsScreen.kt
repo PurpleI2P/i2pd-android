@@ -132,7 +132,7 @@ fun TorrentsScreen(tunnel: TunnelInfo, onBack: () -> Unit) {
         }
     }
 
-    // "Save to…": the torrent is copied into the picked folder and keeps seeding where it is
+    // "Export files": the torrent is copied into the picked folder and keeps seeding where it is
     val pickTarget = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { tree ->
         val torrent = exporting ?: return@rememberLauncherForActivityResult
         exporting = null
