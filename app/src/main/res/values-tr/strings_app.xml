@@ -19,6 +19,8 @@
     <string name="logs_empty">Kayıt yok. Ayrıntı düzeyi i2pd.conf dosyasındaki loglevel seçeneğiyle belirlenir.</string>
     <string name="logs_router_restarted">— yönlendirici yeniden başlatıldı —</string>
     <string name="logs_share_subject">i2pd günlüğü</string>
+    <string name="logs_scroll_top">Başa kaydır</string>
+    <string name="logs_scroll_end">Sona kaydır</string>
     <string name="settings_section_start">Başlatma</string>
     <string name="settings_autostart">Açılışta başlat</string>
     <string name="settings_autostart_summary">Cihaz açıldığında yönlendiriciyi başlat</string>

@@ -19,6 +19,8 @@
     <string name="logs_empty">Nenhuma entrada. O nível de detalhe é definido pela opção loglevel no i2pd.conf.</string>
     <string name="logs_router_restarted">— roteador reiniciado —</string>
     <string name="logs_share_subject">Log do i2pd</string>
+    <string name="logs_scroll_top">Rolar para o início</string>
+    <string name="logs_scroll_end">Rolar para o fim</string>
     <string name="settings_section_start">Início</string>
     <string name="settings_autostart">Iniciar com o sistema</string>
     <string name="settings_autostart_summary">Iniciar o roteador quando o dispositivo ligar</string>

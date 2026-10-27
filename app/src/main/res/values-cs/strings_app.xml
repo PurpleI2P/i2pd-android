@@ -19,6 +19,8 @@
     <string name="logs_empty">Žádné záznamy. Úroveň podrobností nastavuje volba loglevel v i2pd.conf.</string>
     <string name="logs_router_restarted">— router restartován —</string>
     <string name="logs_share_subject">Protokol i2pd</string>
+    <string name="logs_scroll_top">Posunout na začátek</string>
+    <string name="logs_scroll_end">Posunout na konec</string>
     <string name="settings_section_start">Spouštění</string>
     <string name="settings_autostart">Spouštět po startu</string>
     <string name="settings_autostart_summary">Spustit router po zapnutí zařízení</string>

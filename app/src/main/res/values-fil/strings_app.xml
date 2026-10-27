@@ -19,6 +19,8 @@
     <string name="logs_empty">Walang entry. Itinatakda ang antas ng detalye ng opsyong loglevel sa i2pd.conf.</string>
     <string name="logs_router_restarted">— na-restart ang router —</string>
     <string name="logs_share_subject">log ng i2pd</string>
+    <string name="logs_scroll_top">Mag-scroll sa simula</string>
+    <string name="logs_scroll_end">Mag-scroll sa dulo</string>
     <string name="settings_section_start">Pagsisimula</string>
     <string name="settings_autostart">Simulan sa pag-boot</string>
     <string name="settings_autostart_summary">Simulan ang router kapag nag-boot ang device</string>

@@ -19,6 +19,8 @@
     <string name="logs_empty">No hay entradas. El nivel de detalle se define con la opción loglevel en i2pd.conf.</string>
     <string name="logs_router_restarted">— router reiniciado —</string>
     <string name="logs_share_subject">Registro de i2pd</string>
+    <string name="logs_scroll_top">Desplazar al inicio</string>
+    <string name="logs_scroll_end">Desplazar al final</string>
     <string name="settings_section_start">Inicio</string>
     <string name="settings_autostart">Iniciar al arrancar</string>
     <string name="settings_autostart_summary">Iniciar el router cuando arranca el dispositivo</string>

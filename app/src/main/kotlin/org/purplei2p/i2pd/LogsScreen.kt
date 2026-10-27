@@ -2,6 +2,9 @@ package org.purplei2p.i2pd
 
 import android.content.Context
 import android.content.Intent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,25 +14,31 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
@@ -37,6 +46,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.launch
 import org.purplei2p.i2pd.service.LogEntry
 import org.purplei2p.i2pd.service.LogLevel
 import org.purplei2p.i2pd.service.RouterController
@@ -100,9 +110,31 @@ fun LogsScreen(modifier: Modifier = Modifier) {
                 Text(stringResource(R.string.logs_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         } else {
-            LazyColumn(state = listState, modifier = Modifier.fillMaxWidth().weight(1f)) {
-                items(shown, key = { it.id }) { LogRow(it) }
+            Box(Modifier.fillMaxWidth().weight(1f)) {
+                LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
+                    items(shown, key = { it.id }) { LogRow(it) }
+                }
+                ScrollButton(listState, shown.lastIndex, Modifier.align(Alignment.BottomEnd).padding(8.dp))
             }
+        }
+    }
+}
+
+/**
+ * Jumps to the start or the end of the log, whichever way it was scrolled last. Hidden at the end,
+ * where new lines are followed anyway.
+ */
+@Composable
+private fun ScrollButton(listState: LazyListState, lastIndex: Int, modifier: Modifier = Modifier) {
+    val scope = rememberCoroutineScope()
+    val visible by remember { derivedStateOf { listState.canScrollForward } }
+    val toTop by remember { derivedStateOf { listState.lastScrolledBackward && listState.canScrollBackward } }
+    AnimatedVisibility(visible, modifier, enter = fadeIn(), exit = fadeOut()) {
+        SmallFloatingActionButton(onClick = { scope.launch { listState.scrollToItem(if (toTop) 0 else lastIndex) } }) {
+            Icon(
+                painterResource(if (toTop) R.drawable.ic_action_scroll_up else R.drawable.ic_action_scroll_down),
+                contentDescription = stringResource(if (toTop) R.string.logs_scroll_top else R.string.logs_scroll_end),
+            )
         }
     }
 }

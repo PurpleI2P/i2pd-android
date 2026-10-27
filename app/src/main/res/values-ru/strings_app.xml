@@ -22,6 +22,8 @@
     <string name="logs_empty">Записей нет. Подробность задаётся параметром loglevel в i2pd.conf.</string>
     <string name="logs_router_restarted">— роутер перезапущен —</string>
     <string name="logs_share_subject">Лог i2pd</string>
+    <string name="logs_scroll_top">Прокрутить в начало</string>
+    <string name="logs_scroll_end">Прокрутить в конец</string>
 
     <string name="settings_section_start">Запуск</string>
     <string name="settings_autostart">Запускать при загрузке</string>

@@ -19,6 +19,8 @@
     <string name="logs_empty">暂无日志。详细程度由 i2pd.conf 中的 loglevel 选项设置。</string>
     <string name="logs_router_restarted">— 路由器已重启 —</string>
     <string name="logs_share_subject">i2pd 日志</string>
+    <string name="logs_scroll_top">滚动到开头</string>
+    <string name="logs_scroll_end">滚动到末尾</string>
     <string name="settings_section_start">启动</string>
     <string name="settings_autostart">开机启动</string>
     <string name="settings_autostart_summary">设备开机时启动路由器</string>

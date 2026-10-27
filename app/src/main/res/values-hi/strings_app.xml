@@ -19,6 +19,8 @@
     <string name="logs_empty">कोई प्रविष्टि नहीं। विवरण का स्तर i2pd.conf में loglevel विकल्प से तय होता है।</string>
     <string name="logs_router_restarted">— राउटर फिर से शुरू हुआ —</string>
     <string name="logs_share_subject">i2pd लॉग</string>
+    <string name="logs_scroll_top">शुरुआत तक स्क्रॉल करें</string>
+    <string name="logs_scroll_end">अंत तक स्क्रॉल करें</string>
     <string name="settings_section_start">शुरुआत</string>
     <string name="settings_autostart">डिवाइस चालू होने पर शुरू करें</string>
     <string name="settings_autostart_summary">डिवाइस बूट होने पर राउटर शुरू करें</string>

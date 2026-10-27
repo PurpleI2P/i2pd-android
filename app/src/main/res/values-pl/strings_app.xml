@@ -19,6 +19,8 @@
     <string name="logs_empty">Brak wpisów. Poziom szczegółowości ustawia opcja loglevel w i2pd.conf.</string>
     <string name="logs_router_restarted">— router uruchomiony ponownie —</string>
     <string name="logs_share_subject">Log i2pd</string>
+    <string name="logs_scroll_top">Przewiń na początek</string>
+    <string name="logs_scroll_end">Przewiń na koniec</string>
     <string name="settings_section_start">Uruchamianie</string>
     <string name="settings_autostart">Uruchamiaj przy starcie</string>
     <string name="settings_autostart_summary">Uruchamiaj router po włączeniu urządzenia</string>

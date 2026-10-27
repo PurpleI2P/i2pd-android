@@ -19,6 +19,8 @@
     <string name="logs_empty">Neniuj eroj. La detalecon difinas la opcio loglevel en i2pd.conf.</string>
     <string name="logs_router_restarted">— enkursigilo restartigita —</string>
     <string name="logs_share_subject">Protokolo de i2pd</string>
+    <string name="logs_scroll_top">Rulumi al la komenco</string>
+    <string name="logs_scroll_end">Rulumi al la fino</string>
     <string name="settings_section_start">Startigo</string>
     <string name="settings_autostart">Startigi je lanĉo de la aparato</string>
     <string name="settings_autostart_summary">Startigi la enkursigilon kiam la aparato ŝaltiĝas</string>
