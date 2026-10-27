@@ -23,8 +23,12 @@ data class SessionLog(val sessionId: Int, val chunk: LogChunk)
 
 data class SupervisorConfig(
     val gracefulTimeoutMs: Long = 10 * 60 * 1000L,
-    /** How long to wait for the router to stop by itself before killing its process. */
-    val stopTimeoutMs: Long = 8_000L,
+    /**
+     * How long to wait for the router to stop by itself before killing its process. With a torrents
+     * tunnel i2pd alone sleeps STOP_DESTINATIONS_TIMEOUT (8 s) in ClientContext::Stop before stopping
+     * the other destinations and the daemon, so this must be well above 8 s.
+     */
+    val stopTimeoutMs: Long = 15_000L,
     /** How long to wait for the process death after kill before giving up on it. */
     val killTimeoutMs: Long = 2_000L,
     val startTimeoutMs: Long = 120_000L,

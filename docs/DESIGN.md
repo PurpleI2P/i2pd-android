@@ -192,7 +192,7 @@ stateDiagram-v2
 | Режим | Поведение | Где используется |
 |---|---|---|
 | **Graceful** | `setAcceptsTransit(false)` → `Draining` с дедлайном (по умолчанию 10 мин, настраивается). Каждую секунду проверяем `transitTunnels`. При 0 или по дедлайну — быстрая остановка. Отменяется через `setAcceptsTransit(true)` | Кнопка «Остановить», действие в уведомлении |
-| **Быстрая** | `host.stop()`: в `:router` вызывается `Daemon.stop()`, затем `Process.killProcess(myPid())`. Супервизор держит watchdog (8 с): если `binderDied` не пришёл, убивает процесс по PID (`Process.killProcess` работает для процессов того же UID) | «Остановить сейчас», перезапуск, выход |
+| **Быстрая** | `host.stop()`: в `:router` вызывается `Daemon.stop()`, затем `Process.killProcess(myPid())`. Супервизор держит watchdog (15 с; с туннелем torrents i2pd только в `ClientContext::Stop` ждёт 8 с `STOP_DESTINATIONS_TIMEOUT`, при 8 с процесс убивался посреди остановки): если `binderDied` не пришёл, убивает процесс по PID (`Process.killProcess` работает для процессов того же UID) | «Остановить сейчас», перезапуск, выход |
 | **Аварийная** | Сразу `killProcess` без `Daemon.stop()` | Повторное нажатие «Остановить сейчас», зависание `stop()` |
 
 После `Stopped` супервизор выполняет `unbindService`, `stopForeground(STOP_FOREGROUND_REMOVE)` и `stopSelf()`. Главный процесс при закрытом UI система может спокойно выгрузить.
