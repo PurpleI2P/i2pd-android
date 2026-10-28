@@ -125,11 +125,15 @@ class IniDocument private constructor(
     /** Index of the header line of [section] (first one if repeated), -1 if absent. */
     fun sectionLine(section: String): Int = lines.indexOfFirst { it is Line.Section && it.name == section }
 
-    /** Lines of [section]: its header and everything up to the next header. */
+    /**
+     * Lines of [section]: its header and everything up to the next header, of a working section or of
+     * a commented one (a switched off tunnel below must not be commented out or removed with it).
+     */
     private fun sectionRange(section: String): IntRange? {
         val start = sectionLine(section)
         if (start < 0) return null
-        val next = (start + 1 until lines.size).firstOrNull { lines[it] is Line.Section } ?: lines.size
+        val commented = commentedSections.map { it.lines.first }.toSet()
+        val next = (start + 1 until lines.size).firstOrNull { lines[it] is Line.Section || it in commented } ?: lines.size
         return start until next
     }
 

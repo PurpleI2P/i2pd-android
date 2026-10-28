@@ -184,6 +184,69 @@ class TunnelsTest {
     }
 
     @Test
+    fun `switching off a tunnel above a switched off one keeps both`() {
+        val asset = java.io.File("../app/src/main/assets/tunnels.d/Telegram.conf")
+        org.junit.Assume.assumeTrue(asset.isFile)
+        val text = asset.readText()
+        val names = TunnelFile.parse("tunnels.d/Telegram.conf", text).tunnels.map { it.name }
+        val file = TunnelFile.parse("tunnels.d/Telegram.conf", text)
+        assertTrue(file.commentOut(names[2]))
+        assertTrue(file.commentOut(names[1]))
+        assertEquals(names - names[1] - names[2], file.tunnels.map { it.name })
+        assertEquals(listOf(names[1], names[2]), file.commentedTunnels.map { it.name })
+        // The lower tunnel keeps a single "#": it is not commented out a second time with the upper one
+        val lower = file.document.toString().lines().dropWhile { !it.startsWith("#[${names[2]}]") }.takeWhile { it.isNotBlank() }
+        assertEquals(listOf("#[${names[2]}]", "#type = client"), lower.take(2))
+        val reread = TunnelFile.parse("tunnels.d/Telegram.conf", file.document.toString())
+        assertEquals(listOf(names[1], names[2]), reread.commentedTunnels.map { it.name })
+        assertTrue(file.uncomment(names[1]))
+        assertTrue(file.uncomment(names[2]))
+        assertEquals(text, file.document.toString())
+    }
+
+    @Test
+    fun `switching on a tunnel brings back a switched off one that older versions commented out with it`() {
+        // [b] was switched off first, then [a] above it: older versions put a second "#" on [b]
+        val file = TunnelFile.parse("tunnels.conf", "#[a]\n#type = client\n#\n##[b]\n##type = client\n##port = 2\n")
+        assertEquals(listOf("a"), file.commentedTunnels.map { it.name })
+        assertTrue(file.uncomment("a"))
+        assertEquals("[a]\ntype = client\n\n#[b]\n#type = client\n#port = 2\n", file.document.toString())
+        assertEquals(listOf("b"), file.commentedTunnels.map { it.name })
+    }
+
+    @Test
+    fun `the bundled Telegram file damaged by older versions comes back whole`() {
+        val asset = java.io.File("../app/src/main/assets/tunnels.d/Telegram.conf")
+        org.junit.Assume.assumeTrue(asset.isFile)
+        val text = asset.readText()
+        val names = TunnelFile.parse("tunnels.d/Telegram.conf", text).tunnels.map { it.name }
+        // What older versions wrote: the lower tunnel switched off, then the upper one commented out
+        // together with it, the lower block and its comments getting one "#" more
+        val lower = TunnelFile.parse("tunnels.d/Telegram.conf", text).apply { assertTrue(commentOut(names[2])) }
+        val lines = lower.document.toString().split("\n").toMutableList()
+        val from = lines.indexOf("[${names[1]}]")
+        val to = (from until lines.indexOf("[${names[3]}]")).last { lines[it].isNotBlank() }
+        for (i in from..to) lines[i] = "#" + lines[i]
+        val file = TunnelFile.parse("tunnels.d/Telegram.conf", lines.joinToString("\n"))
+        assertEquals(listOf(names[1]), file.commentedTunnels.map { it.name })
+
+        assertTrue(file.uncomment(names[1]))
+        assertEquals(listOf(names[2]), file.commentedTunnels.map { it.name })
+        assertTrue(file.commentOut(names[1]))
+        assertEquals(listOf(names[1], names[2]), file.commentedTunnels.map { it.name })
+        assertTrue(file.uncomment(names[1]))
+        assertTrue(file.uncomment(names[2]))
+        assertEquals(text, file.document.toString())
+    }
+
+    @Test
+    fun `removing a tunnel keeps a switched off one below it`() {
+        val file = TunnelFile.parse("tunnels.conf", "[a]\ntype = client\n\n#[b]\n#type = client\n#port = 2\n")
+        assertTrue(file.document.removeSection("a"))
+        assertEquals(listOf("b"), file.commentedTunnels.map { it.name })
+    }
+
+    @Test
     fun `links with "=" in comments are not taken for entries`() {
         val file = TunnelFile.parse("tunnels.conf", "#[tg]\n#type = client\n#port = 3447\n# https://t.me/proxy?server=127.0.0.1&port=3447\n")
         assertEquals(mapOf("type" to "client", "port" to "3447"), file.commentedTunnels.single().values)
