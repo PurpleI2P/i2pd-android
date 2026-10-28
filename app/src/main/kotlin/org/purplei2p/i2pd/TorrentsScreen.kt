@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -53,6 +54,7 @@ import org.purplei2p.i2pd.config.TunnelInfo
 import org.purplei2p.i2pd.service.RouterController
 import org.purplei2p.i2pd.service.RouterStateText
 import org.purplei2p.i2pd.service.TorrentAdded
+import org.purplei2p.i2pd.service.TorrentDetails
 import org.purplei2p.i2pd.service.TorrentItem
 import org.purplei2p.i2pd.service.TorrentStatus
 import org.purplei2p.i2pd.service.TorrentsRpc
@@ -90,10 +92,22 @@ fun TorrentsScreen(tunnel: TunnelInfo, onBack: () -> Unit) {
     var removing by remember { mutableStateOf<TorrentItem?>(null) }
     var exporting by remember { mutableStateOf<TorrentItem?>(null) }
     val exports by TorrentExports.state.collectAsStateWithLifecycle()
+    // The torrent whose page is open, and what was last read for it
+    var opened by rememberSaveable { mutableStateOf<Int?>(null) }
+    var details by remember { mutableStateOf<TorrentDetails?>(null) }
+    // Kept here: back from a torrent page, the list is where it was left
+    val listState = rememberLazyListState()
 
     suspend fun refresh() {
         val client = rpc ?: return
         try {
+            opened?.let { id ->
+                details = client.details(id)
+                // Removed, here or by another client
+                if (details == null) opened = null
+                unreachable = null
+                return
+            }
             torrents = client.torrents().sortedBy { it.name.lowercase() }
             stats = client.stats()
             dhtNodes = runCatching { client.dhtNodes() }.getOrNull()
@@ -146,7 +160,10 @@ fun TorrentsScreen(tunnel: TunnelInfo, onBack: () -> Unit) {
     }
 
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(rpc, running) {
+    BackHandler(enabled = opened != null) { opened = null }
+    LaunchedEffect(opened) { if (opened == null) details = null }
+
+    LaunchedEffect(rpc, running, opened) {
         if (!running) return@LaunchedEffect
         lifecycle.repeatOnLifecycle(AndroidLifecycle.State.RESUMED) {
             while (true) {
@@ -156,12 +173,35 @@ fun TorrentsScreen(tunnel: TunnelInfo, onBack: () -> Unit) {
         }
     }
 
-    Column(Modifier.fillMaxSize()) {
+    val openedId = opened
+    if (running && openedId != null) {
+        val item = details?.item ?: torrents?.firstOrNull { it.id == openedId }
+        val exportKey = TorrentExports.key(tunnel.name, item?.name.orEmpty())
+        TorrentDetailsPage(
+            title = item?.name.orEmpty(),
+            details = details,
+            folder = tunnel.values["torrentsdir"].orEmpty(),
+            problem = failure?.let { stringResource(R.string.torrents_failed, errorText(it)) }
+                ?: unreachable?.let { stringResource(R.string.torrents_unreachable, errorText(it)) },
+            onBack = { opened = null },
+            onStart = { action { it.start(listOf(openedId)) } },
+            onStop = { action { it.stop(listOf(openedId)) } },
+            onReannounce = { action { it.reannounce(listOf(openedId)) } },
+            onRemove = { removing = item },
+            onSave = {
+                exporting = item
+                pickTarget.launch(null)
+            },
+            export = exports[exportKey],
+            onCancelExport = { TorrentExports.cancel(exportKey) },
+            onDismissExport = { TorrentExports.dismiss(exportKey) },
+        )
+    } else Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = onBack) { Text(stringResource(R.string.action_back)) }
             Text(tunnel.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        LazyColumn(Modifier.fillMaxWidth().weight(1f), contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp)) {
+        LazyColumn(Modifier.fillMaxWidth().weight(1f), state = listState, contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp)) {
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     // All downloads of the tunnel at once; each button only when it changes something
@@ -220,6 +260,7 @@ fun TorrentsScreen(tunnel: TunnelInfo, onBack: () -> Unit) {
                 items(list, key = { it.id }) { torrent ->
                     TorrentCard(
                         torrent,
+                        onOpen = { opened = torrent.id },
                         onStart = { action { it.start(listOf(torrent.id)) } },
                         onStop = { action { it.stop(listOf(torrent.id)) } },
                         onReannounce = { action { it.reannounce(listOf(torrent.id)) } },
@@ -241,7 +282,7 @@ fun TorrentsScreen(tunnel: TunnelInfo, onBack: () -> Unit) {
                             Text(
                                 stringResource(
                                     R.string.torrents_stats, s.torrentCount, s.activeCount,
-                                    RouterStateText.speed(context, s.downloadSpeed), RouterStateText.speed(context, s.uploadSpeed),
+                                    torrentSpeed(context, s.downloadSpeed), torrentSpeed(context, s.uploadSpeed),
                                 ),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -287,6 +328,7 @@ fun TorrentsScreen(tunnel: TunnelInfo, onBack: () -> Unit) {
 @Composable
 private fun TorrentCard(
     torrent: TorrentItem,
+    onOpen: () -> Unit,
     onStart: () -> Unit,
     onStop: () -> Unit,
     onReannounce: () -> Unit,
@@ -298,7 +340,7 @@ private fun TorrentCard(
 ) {
     val context = LocalContext.current
     val gettingMetadata = torrent.metadataPercent < 1.0
-    Card(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+    Card(onClick = onOpen, modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(torrent.name, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
             LinearProgressIndicator(progress = { torrent.percentDone.toFloat().coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth())
@@ -312,10 +354,10 @@ private fun TorrentCard(
             )
             Text(
                 buildList {
-                    add("↓ ${RouterStateText.speed(context, torrent.rateDownload)}  ↑ ${RouterStateText.speed(context, torrent.rateUpload)}")
+                    add("↓ ${torrentSpeed(context, torrent.rateDownload)}  ↑ ${torrentSpeed(context, torrent.rateUpload)}")
                     add(stringResource(R.string.torrents_peers, torrent.peersConnected, torrent.peersSendingToUs, torrent.peersGettingFromUs))
                     if (torrent.eta >= 0 && torrent.leftUntilDone > 0) add(stringResource(R.string.torrents_eta, RouterStateText.duration(torrent.eta)))
-                    if (torrent.uploadRatio > 0) add(stringResource(R.string.torrents_ratio, torrent.uploadRatio))
+                    torrent.sessionRatio?.let { add(stringResource(R.string.torrents_ratio, it)) }
                 }.joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -340,7 +382,7 @@ private fun TorrentCard(
 }
 
 @Composable
-private fun ExportProgress(export: TorrentExports.Progress, onCancel: () -> Unit, onDismiss: () -> Unit) {
+internal fun ExportProgress(export: TorrentExports.Progress, onCancel: () -> Unit, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val sizes = "${RouterStateText.bytes(context, export.copied)} / ${RouterStateText.bytes(context, export.total)}"
     when {
@@ -364,17 +406,6 @@ private fun ExportProgress(export: TorrentExports.Progress, onCancel: () -> Unit
         }
     }
 }
-
-private val TorrentStatus.label: Int
-    get() = when (this) {
-        TorrentStatus.STOPPED -> R.string.torrent_status_stopped
-        TorrentStatus.QUEUED_TO_VERIFY -> R.string.torrent_status_queued_verify
-        TorrentStatus.VERIFYING -> R.string.torrent_status_verifying
-        TorrentStatus.QUEUED_TO_DOWNLOAD -> R.string.torrent_status_queued_download
-        TorrentStatus.DOWNLOADING -> R.string.torrent_status_downloading
-        TorrentStatus.QUEUED_TO_SEED -> R.string.torrent_status_queued_seed
-        TorrentStatus.SEEDING -> R.string.torrent_status_seeding
-    }
 
 /** Content of a picked .torrent file, null when it is larger than any torrent metadata. */
 private suspend fun readTorrentFile(context: Context, uri: Uri): ByteArray? = withContext(Dispatchers.IO) {

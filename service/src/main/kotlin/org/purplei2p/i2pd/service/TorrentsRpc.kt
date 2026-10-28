@@ -36,12 +36,65 @@ data class TorrentItem(
     val peersGettingFromUs: Int,
     /** Seconds, negative when unknown. */
     val eta: Long,
-    val uploadRatio: Double,
+    /**
+     * Bytes since the start of the router: i2pd does not store them. Its uploadRatio is not used,
+     * it is 1.0 when nothing was downloaded, as for a torrent seeded from its own files.
+     */
+    val downloaded: Long,
+    val uploaded: Long,
     val error: String?,
 )
 
-/** A file of a torrent: [name] relative to the download folder of the tunnel, [length] in bytes. */
-data class TorrentFile(val name: String, val length: Long)
+/**
+ * A file of a torrent: [name] relative to the download folder of the tunnel, [length] in bytes,
+ * [completed] the bytes of its verified pieces.
+ */
+data class TorrentFile(val name: String, val length: Long, val completed: Long = 0)
+
+/** A connected peer: [identHash] in the Base64 of I2P, [progress] its share of the torrent from 0 to 1. */
+data class TorrentPeer(
+    val identHash: String,
+    val client: String,
+    val progress: Double,
+    /** Bytes per second from the peer to us and from us to the peer. */
+    val rateDownload: Long,
+    val rateUpload: Long,
+    val downloadingFrom: Boolean,
+    val uploadingTo: Boolean,
+    val incoming: Boolean,
+    /** Found through PEX or DHT; otherwise from a tracker or incoming. */
+    val fromPex: Boolean,
+    val fromDht: Boolean,
+)
+
+/** A tracker of a torrent, as trackerStats gives it; times in seconds since the epoch, 0 when never. */
+data class TorrentTracker(
+    val host: String,
+    val announce: String,
+    val seeders: Int,
+    val leechers: Int,
+    val peers: Int,
+    /** Error of the last announce, null when it succeeded. */
+    val error: String?,
+    val lastAnnounceTime: Long,
+    val nextAnnounceTime: Long,
+)
+
+/**
+ * Everything the torrent page shows. [pieces] is the bitfield of verified pieces, the highest bit of
+ * the first byte for piece 0.
+ */
+class TorrentDetails(
+    val item: TorrentItem,
+    val hash: String,
+    val magnet: String,
+    val pieceCount: Int,
+    val pieceSize: Long,
+    val pieces: ByteArray,
+    val files: List<TorrentFile>,
+    val peers: List<TorrentPeer>,
+    val trackers: List<TorrentTracker>,
+)
 
 data class TorrentsStats(val torrentCount: Int, val activeCount: Int, val downloadSpeed: Long, val uploadSpeed: Long)
 
@@ -77,8 +130,50 @@ class TorrentsRpc(private val post: suspend (String) -> String) {
     /** Files of a torrent, empty until the metadata of a magnet link is received. */
     suspend fun files(id: Int): List<TorrentFile> {
         val arguments = call("torrent-get", ids(listOf(id)).put("fields", JSONArray(listOf("id", "files"))))
-        val files = arguments.optJSONArray("torrents")?.optJSONObject(0)?.optJSONArray("files") ?: return emptyList()
-        return (0 until files.length()).map { files.getJSONObject(it).let { f -> TorrentFile(f.optString("name"), f.optLong("length")) } }
+        return parseFiles(arguments.optJSONArray("torrents")?.optJSONObject(0))
+    }
+
+    /** One torrent with its files, peers and trackers; null when there is no such torrent any more. */
+    suspend fun details(id: Int): TorrentDetails? {
+        val arguments = call("torrent-get", ids(listOf(id)).put("fields", JSONArray(FIELDS + DETAIL_FIELDS)))
+        val t = arguments.optJSONArray("torrents")?.optJSONObject(0) ?: return null
+        val pieces = t.optString("pieces")
+        return TorrentDetails(
+            item = parseTorrent(t),
+            hash = t.optString("hashString"),
+            magnet = t.optString("magnetLink"),
+            pieceCount = t.optInt("pieceCount"),
+            pieceSize = t.optLong("pieceSize"),
+            pieces = decodeBase64(pieces),
+            files = parseFiles(t),
+            peers = t.optJSONArray("peers").objects().map { p ->
+                val flags = p.optString("flagStr")
+                TorrentPeer(
+                    identHash = p.optString("identHash"),
+                    client = p.optString("clientName"),
+                    progress = p.optDouble("progress", 0.0),
+                    rateDownload = p.optLong("rateToClient"),
+                    rateUpload = p.optLong("rateToPeer"),
+                    downloadingFrom = p.optBoolean("isDownloadingFrom"),
+                    uploadingTo = p.optBoolean("isUploadingTo"),
+                    incoming = p.optBoolean("isIncoming"),
+                    fromPex = 'X' in flags,
+                    fromDht = 'H' in flags,
+                )
+            },
+            trackers = t.optJSONArray("trackerStats").objects().map { tr ->
+                TorrentTracker(
+                    host = tr.optString("host"),
+                    announce = tr.optString("announce"),
+                    seeders = tr.optInt("seederCount"),
+                    leechers = tr.optInt("leecherCount"),
+                    peers = tr.optInt("lastAnnouncePeerCount"),
+                    error = tr.optString("lastAnnounceResult").takeUnless { tr.optBoolean("lastAnnounceSucceeded", true) },
+                    lastAnnounceTime = tr.optLong("lastAnnounceTime"),
+                    nextAnnounceTime = tr.optLong("nextAnnounceTime"),
+                )
+            },
+        )
     }
 
     /** Adds a magnet link. */
@@ -132,6 +227,12 @@ class TorrentsRpc(private val post: suspend (String) -> String) {
         throw TorrentsRpcException("No torrent in the response")
     }
 
+    private fun parseFiles(t: JSONObject?): List<TorrentFile> = t?.optJSONArray("files").objects().map { f ->
+        TorrentFile(f.optString("name"), f.optLong("length"), f.optLong("bytesCompleted"))
+    }
+
+    private fun JSONArray?.objects(): List<JSONObject> = if (this == null) emptyList() else (0 until length()).mapNotNull { optJSONObject(it) }
+
     private fun parseTorrent(t: JSONObject) = TorrentItem(
         id = t.optInt("id"),
         name = t.optString("name"),
@@ -146,7 +247,8 @@ class TorrentsRpc(private val post: suspend (String) -> String) {
         peersSendingToUs = t.optInt("peersSendingToUs"),
         peersGettingFromUs = t.optInt("peersGettingFromUs"),
         eta = t.optLong("eta", -1),
-        uploadRatio = t.optDouble("uploadRatio", 0.0),
+        downloaded = t.optLong("downloadedEver"),
+        uploaded = t.optLong("uploadedEver"),
         error = t.optString("errorString").takeIf { t.optInt("error") != 0 && it.isNotEmpty() },
     )
 
@@ -155,7 +257,34 @@ class TorrentsRpc(private val post: suspend (String) -> String) {
         private val FIELDS = listOf(
             "id", "name", "status", "percentDone", "metadataPercentComplete", "sizeWhenDone", "leftUntilDone",
             "rateDownload", "rateUpload", "peersConnected", "peersSendingToUs", "peersGettingFromUs",
-            "eta", "uploadRatio", "error", "errorString",
+            "eta", "downloadedEver", "uploadedEver", "error", "errorString",
+        )
+
+        /**
+         * Standard Base64 with padding, as i2pd encodes "pieces". Not android.util.Base64, which unit
+         * tests do not have, nor java.util.Base64, which needs Android 8.
+         */
+        internal fun decodeBase64(text: String): ByteArray {
+            val alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+            val out = java.io.ByteArrayOutputStream(text.length * 3 / 4)
+            var buffer = 0
+            var bits = 0
+            for (c in text) {
+                val value = alphabet.indexOf(c)
+                if (value < 0) continue
+                buffer = (buffer shl 6) or value
+                bits += 6
+                if (bits >= 8) {
+                    bits -= 8
+                    out.write((buffer shr bits) and 0xFF)
+                }
+            }
+            return out.toByteArray()
+        }
+
+        /** Fields of the torrent page; "pieces" and "peers" are too heavy for the list. */
+        private val DETAIL_FIELDS = listOf(
+            "hashString", "magnetLink", "pieceCount", "pieceSize", "pieces", "files", "peers", "trackerStats",
         )
 
         /**

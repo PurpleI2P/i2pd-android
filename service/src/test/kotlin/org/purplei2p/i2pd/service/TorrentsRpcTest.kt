@@ -114,4 +114,43 @@ class TorrentsRpcTest {
         assertEquals(listOf("torrent-start", "torrent-stop"), server.requests.map { it.getString("method") })
         assertTrue(server.requests.none { it.getJSONObject("arguments").has("ids") })
     }
+
+    @Test
+    fun `torrent page reads files, peers, trackers and pieces`() = runTest {
+        val server = FakeServer(
+            """{"result":"success","arguments":{"torrents":[{"id":3,"name":"a","status":4,"percentDone":0.5,
+               "hashString":"8A3F","magnetLink":"magnet:?xt=urn:btih:8A3F","pieceCount":10,"pieceSize":524288,
+               "pieces":"wEA=","downloadedEver":2000,"uploadedEver":500,
+               "files":[{"name":"a/b.iso","length":4000,"bytesCompleted":1000}],
+               "peers":[{"address":"kX9q","identHash":"kX9q~abc","clientName":"i2psnark","progress":0.71,
+                 "rateToClient":41000,"rateToPeer":6000,"isDownloadingFrom":true,"isUploadingTo":false,
+                 "isIncoming":true,"flagStr":"DuI"},
+                 {"identHash":"Pz2a","clientName":"i2pd","progress":1.0,"flagStr":"DH"}],
+               "trackerStats":[{"id":0,"host":"opentracker.r4sas.i2p","announce":"http://opentracker.r4sas.i2p/a",
+                 "seederCount":4,"leecherCount":2,"lastAnnouncePeerCount":6,"lastAnnounceResult":"Success",
+                 "lastAnnounceSucceeded":true,"lastAnnounceTime":1000,"nextAnnounceTime":2000},
+                 {"id":1,"host":"t.i2p","lastAnnounceResult":"timeout","lastAnnounceSucceeded":false}]}]},"tag":1}""",
+            """{"result":"success","arguments":{"torrents":[]},"tag":2}""",
+        )
+        val rpc = TorrentsRpc(server.post)
+        val d = rpc.details(3)!!
+        assertEquals(listOf(3), server.requests[0].getJSONObject("arguments").getJSONArray("ids").let { a -> (0 until a.length()).map { a.getInt(it) } })
+        assertEquals(0.5, d.item.percentDone, 0.0)
+        assertEquals("8A3F", d.hash)
+        assertEquals(10, d.pieceCount)
+        // "wEA=": pieces 0, 1 and 9 of 10
+        assertEquals(listOf(0xC0.toByte(), 0x40.toByte()), d.pieces.toList())
+        assertEquals(TorrentFile("a/b.iso", 4000, 1000), d.files.single())
+        assertEquals(2000L, d.item.downloaded)
+        val (first, second) = d.peers
+        assertEquals("kX9q~abc", first.identHash)
+        assertEquals(41000L, first.rateDownload)
+        assertTrue(first.incoming && first.downloadingFrom && !first.fromDht)
+        assertTrue(second.fromDht && !second.fromPex)
+        assertNull(d.trackers[0].error)
+        assertEquals(6, d.trackers[0].peers)
+        assertEquals("timeout", d.trackers[1].error)
+        // A removed torrent
+        assertNull(rpc.details(3))
+    }
 }

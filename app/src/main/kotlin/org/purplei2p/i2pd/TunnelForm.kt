@@ -367,7 +367,7 @@ private fun AddressRow(keys: String, encrypted: Boolean, clientAuth: Boolean) {
     }
 }
 
-private fun copyToClipboard(context: Context, text: String) {
+internal fun copyToClipboard(context: Context, text: String) {
     context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("I2P address", text))
     Toast.makeText(context, R.string.tunnels_copied, Toast.LENGTH_SHORT).show()
 }
