@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -24,11 +26,8 @@ import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -48,6 +47,7 @@ import org.purplei2p.i2pd.service.TorrentItem
 import org.purplei2p.i2pd.service.TorrentPeer
 import org.purplei2p.i2pd.service.TorrentStatus
 import org.purplei2p.i2pd.service.TorrentTracker
+import kotlinx.coroutines.launch
 import java.text.NumberFormat
 import org.purplei2p.i2pd.service.R as ServiceR
 
@@ -71,7 +71,8 @@ internal fun TorrentDetailsPage(
     onCancelExport: () -> Unit,
     onDismissExport: () -> Unit,
 ) {
-    var tab by rememberSaveable { mutableIntStateOf(0) }
+    val pager = rememberPagerState { 4 }
+    val scope = rememberCoroutineScope()
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = onBack) { Text(stringResource(R.string.action_back)) }
@@ -80,55 +81,54 @@ internal fun TorrentDetailsPage(
         problem?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(horizontal = 16.dp)) }
         if (details == null) return@Column
         val torrent = details.item
-        LazyColumn(Modifier.fillMaxWidth().weight(1f), contentPadding = PaddingValues(bottom = 16.dp)) {
-            item {
-                Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    val context = LocalContext.current
-                    val gettingMetadata = torrent.metadataPercent < 1.0
-                    Text(
-                        listOf(
-                            stringResource(if (gettingMetadata) R.string.torrents_metadata else torrent.status.label),
-                            "${(torrent.percentDone * 100).toInt()}%",
-                            RouterStateText.bytes(context, torrent.sizeWhenDone),
-                        ).joinToString(" · "),
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                    LinearProgressIndicator(progress = { torrent.percentDone.toFloat().coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth())
-                    if (details.pieceCount > 0) PieceMap(details.pieces, details.pieceCount)
-                    torrent.error?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
-                    export?.let { ExportProgress(it, onCancelExport, onDismissExport) }
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        if (torrent.status == TorrentStatus.STOPPED) {
-                            TextButton(onClick = onStart) { Text(stringResource(ServiceR.string.action_start)) }
-                        } else {
-                            TextButton(onClick = onStop) { Text(stringResource(ServiceR.string.action_stop)) }
-                        }
-                        TextButton(onClick = onReannounce) { Text(stringResource(R.string.torrents_reannounce)) }
-                        val finished = !gettingMetadata && torrent.sizeWhenDone > 0 && torrent.leftUntilDone == 0L
-                        if (finished && (export == null || export.done || export.error != null)) {
-                            TextButton(onClick = onSave) { Text(stringResource(R.string.torrents_save_to)) }
-                        }
-                        TextButton(onClick = onRemove) { Text(stringResource(R.string.action_remove), color = MaterialTheme.colorScheme.error) }
-                    }
+        // Progress and actions stay in place; the tabs below are swiped through
+        Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            val context = LocalContext.current
+            val gettingMetadata = torrent.metadataPercent < 1.0
+            Text(
+                listOf(
+                    stringResource(if (gettingMetadata) R.string.torrents_metadata else torrent.status.label),
+                    "${(torrent.percentDone * 100).toInt()}%",
+                    RouterStateText.bytes(context, torrent.sizeWhenDone),
+                ).joinToString(" · "),
+                style = MaterialTheme.typography.bodySmall,
+            )
+            LinearProgressIndicator(progress = { torrent.percentDone.toFloat().coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth())
+            if (details.pieceCount > 0) PieceMap(details.pieces, details.pieceCount)
+            torrent.error?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
+            export?.let { ExportProgress(it, onCancelExport, onDismissExport) }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                if (torrent.status == TorrentStatus.STOPPED) {
+                    TextButton(onClick = onStart) { Text(stringResource(ServiceR.string.action_start)) }
+                } else {
+                    TextButton(onClick = onStop) { Text(stringResource(ServiceR.string.action_stop)) }
                 }
-            }
-            item {
-                PrimaryScrollableTabRow(selectedTabIndex = tab, edgePadding = 8.dp) {
-                    listOf(
-                        stringResource(R.string.torrent_tab_overview),
-                        stringResource(R.string.torrent_tab_files, details.files.size),
-                        stringResource(R.string.torrent_tab_peers, details.peers.size),
-                        stringResource(R.string.torrent_tab_trackers, details.trackers.size),
-                    ).forEachIndexed { index, label ->
-                        Tab(selected = tab == index, onClick = { tab = index }, text = { Text(label) })
-                    }
+                TextButton(onClick = onReannounce) { Text(stringResource(R.string.torrents_reannounce)) }
+                val finished = !gettingMetadata && torrent.sizeWhenDone > 0 && torrent.leftUntilDone == 0L
+                if (finished && (export == null || export.done || export.error != null)) {
+                    TextButton(onClick = onSave) { Text(stringResource(R.string.torrents_save_to)) }
                 }
+                TextButton(onClick = onRemove) { Text(stringResource(R.string.action_remove), color = MaterialTheme.colorScheme.error) }
             }
-            when (tab) {
-                0 -> overview(details, folder)
-                1 -> files(details)
-                2 -> peers(details.peers)
-                else -> trackers(details.trackers)
+        }
+        PrimaryScrollableTabRow(selectedTabIndex = pager.currentPage, edgePadding = 8.dp) {
+            listOf(
+                stringResource(R.string.torrent_tab_overview),
+                stringResource(R.string.torrent_tab_files, details.files.size),
+                stringResource(R.string.torrent_tab_peers, details.peers.size),
+                stringResource(R.string.torrent_tab_trackers, details.trackers.size),
+            ).forEachIndexed { index, label ->
+                Tab(selected = pager.currentPage == index, onClick = { scope.launch { pager.animateScrollToPage(index) } }, text = { Text(label) })
+            }
+        }
+        HorizontalPager(pager, Modifier.fillMaxWidth().weight(1f), verticalAlignment = Alignment.Top) { page ->
+            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp)) {
+                when (page) {
+                    0 -> overview(details, folder)
+                    1 -> files(details)
+                    2 -> peers(details.peers)
+                    else -> trackers(details.trackers)
+                }
             }
         }
     }
