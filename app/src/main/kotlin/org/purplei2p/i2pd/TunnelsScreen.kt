@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
@@ -22,10 +23,12 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -38,6 +41,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -350,6 +354,9 @@ private fun TunnelRow(
     Column(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(info.name, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+            // The row opens the tunnel; the switch apart, behind a divider, as in the system settings
+            OpensIndicator()
+            VerticalDivider(Modifier.padding(horizontal = 12.dp).height(24.dp))
             // Switches only this tunnel off, by commenting out its section
             Switch(
                 checked = true,
@@ -372,6 +379,12 @@ private fun TunnelRow(
             Button(onClick = onTorrents, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.torrents_open)) }
         }
     }
+}
+
+/** Chevron of a row or card that opens its own page. */
+@Composable
+internal fun OpensIndicator() {
+    Icon(painterResource(R.drawable.ic_action_chevron_right), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 @Composable
