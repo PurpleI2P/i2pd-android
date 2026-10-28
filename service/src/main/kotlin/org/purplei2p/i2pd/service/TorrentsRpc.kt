@@ -137,14 +137,13 @@ class TorrentsRpc(private val post: suspend (String) -> String) {
     suspend fun details(id: Int): TorrentDetails? {
         val arguments = call("torrent-get", ids(listOf(id)).put("fields", JSONArray(FIELDS + DETAIL_FIELDS)))
         val t = arguments.optJSONArray("torrents")?.optJSONObject(0) ?: return null
-        val pieces = t.optString("pieces")
         return TorrentDetails(
             item = parseTorrent(t),
             hash = t.optString("hashString"),
             magnet = t.optString("magnetLink"),
             pieceCount = t.optInt("pieceCount"),
             pieceSize = t.optLong("pieceSize"),
-            pieces = decodeBase64(pieces),
+            pieces = decodeBase64(t.optString("pieces")),
             files = parseFiles(t),
             peers = t.optJSONArray("peers").objects().map { p ->
                 val flags = p.optString("flagStr")
@@ -260,11 +259,16 @@ class TorrentsRpc(private val post: suspend (String) -> String) {
             "eta", "downloadedEver", "uploadedEver", "error", "errorString",
         )
 
+        /** Fields of the torrent page; "pieces" and "peers" are too heavy for the list. */
+        private val DETAIL_FIELDS = listOf(
+            "hashString", "magnetLink", "pieceCount", "pieceSize", "pieces", "files", "peers", "trackerStats",
+        )
+
         /**
          * Standard Base64 with padding, as i2pd encodes "pieces". Not android.util.Base64, which unit
          * tests do not have, nor java.util.Base64, which needs Android 8.
          */
-        internal fun decodeBase64(text: String): ByteArray {
+        private fun decodeBase64(text: String): ByteArray {
             val alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
             val out = java.io.ByteArrayOutputStream(text.length * 3 / 4)
             var buffer = 0
@@ -281,11 +285,6 @@ class TorrentsRpc(private val post: suspend (String) -> String) {
             }
             return out.toByteArray()
         }
-
-        /** Fields of the torrent page; "pieces" and "peers" are too heavy for the list. */
-        private val DETAIL_FIELDS = listOf(
-            "hashString", "magnetLink", "pieceCount", "pieceSize", "pieces", "files", "peers", "trackerStats",
-        )
 
         /**
          * Client for torrents tunnel [tunnel], null without an RPC port. A wildcard RPC address is

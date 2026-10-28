@@ -39,6 +39,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
 import org.purplei2p.i2pd.config.I2pAddress
 import org.purplei2p.i2pd.service.RouterStateText
 import org.purplei2p.i2pd.service.TorrentDetails
@@ -47,7 +48,6 @@ import org.purplei2p.i2pd.service.TorrentItem
 import org.purplei2p.i2pd.service.TorrentPeer
 import org.purplei2p.i2pd.service.TorrentStatus
 import org.purplei2p.i2pd.service.TorrentTracker
-import kotlinx.coroutines.launch
 import java.text.NumberFormat
 import org.purplei2p.i2pd.service.R as ServiceR
 
@@ -185,7 +185,7 @@ private fun LazyListScope.files(details: TorrentDetails) {
         item { Placeholder(stringResource(R.string.torrents_metadata)) }
         return
     }
-    items(details.files, key = { it.name }) { file -> FileRow(file) }
+    items(details.files) { file -> FileRow(file) }
 }
 
 @Composable
@@ -209,7 +209,8 @@ private fun LazyListScope.peers(peers: List<TorrentPeer>) {
         item { Placeholder(stringResource(R.string.torrent_peers_none)) }
         return
     }
-    items(peers.sortedByDescending { it.rateDownload + it.rateUpload }, key = { it.identHash }) { peer -> PeerRow(peer) }
+    // No keys: a peer can be connected twice and a tracker listed twice, and a repeated key crashes the list
+    items(peers.sortedByDescending { it.rateDownload + it.rateUpload }) { peer -> PeerRow(peer) }
 }
 
 @Composable
@@ -262,7 +263,7 @@ private fun LazyListScope.trackers(trackers: List<TorrentTracker>) {
         item { Placeholder(stringResource(R.string.torrent_trackers_none)) }
         return
     }
-    items(trackers, key = { it.announce }) { tracker -> TrackerRow(tracker) }
+    items(trackers) { tracker -> TrackerRow(tracker) }
 }
 
 @Composable
@@ -278,8 +279,9 @@ private fun TrackerRow(tracker: TorrentTracker) {
             )
         }
         Column(Modifier.padding(start = 8.dp), horizontalAlignment = Alignment.End) {
+            val error = tracker.error
             when {
-                tracker.error != null -> Text(tracker.error!!, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.End)
+                error != null -> Text(error, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.End)
                 tracker.lastAnnounceTime == 0L -> Text(stringResource(R.string.torrent_tracker_waiting), style = MaterialTheme.typography.bodySmall)
                 else -> Text(stringResource(R.string.torrent_tracker_ok), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
             }

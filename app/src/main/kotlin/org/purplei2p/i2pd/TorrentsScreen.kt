@@ -161,7 +161,6 @@ fun TorrentsScreen(tunnel: TunnelInfo, onBack: () -> Unit) {
 
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     BackHandler(enabled = opened != null) { opened = null }
-    LaunchedEffect(opened) { if (opened == null) details = null }
 
     LaunchedEffect(rpc, running, opened) {
         if (!running) return@LaunchedEffect
@@ -175,11 +174,13 @@ fun TorrentsScreen(tunnel: TunnelInfo, onBack: () -> Unit) {
 
     val openedId = opened
     if (running && openedId != null) {
-        val item = details?.item ?: torrents?.firstOrNull { it.id == openedId }
+        // What was read for a torrent opened before is not shown for this one
+        val shown = details?.takeIf { it.item.id == openedId }
+        val item = shown?.item ?: torrents?.firstOrNull { it.id == openedId }
         val exportKey = TorrentExports.key(tunnel.name, item?.name.orEmpty())
         TorrentDetailsPage(
             title = item?.name.orEmpty(),
-            details = details,
+            details = shown,
             folder = tunnel.values["torrentsdir"].orEmpty(),
             problem = failure?.let { stringResource(R.string.torrents_failed, errorText(it)) }
                 ?: unreachable?.let { stringResource(R.string.torrents_unreachable, errorText(it)) },
