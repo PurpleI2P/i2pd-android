@@ -11,7 +11,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
@@ -122,6 +124,8 @@ fun TunnelsScreen(target: String?, onTargetOpened: () -> Unit, modifier: Modifie
     val revision by tunnels.revision.collectAsStateWithLifecycle()
     LaunchedEffect(revision) { session.reload() }
     var page by rememberSaveable(stateSaver = TunnelsPage.Saver) { mutableStateOf(TunnelsPage.LIST) }
+    // Kept here, not in the list: coming back from a tunnel or a file, the list is where it was left
+    val listState = rememberLazyListState()
     LaunchedEffect(target) {
         target?.let(TunnelsTarget::pageOf)?.let { page = it }
         if (target != null) onTargetOpened()
@@ -143,7 +147,7 @@ fun TunnelsScreen(target: String?, onTargetOpened: () -> Unit, modifier: Modifie
             return@Column
         }
         when (page.kind) {
-            TunnelsPage.Kind.LIST -> TunnelList(set, session, onOpen = { page = it })
+            TunnelsPage.Kind.LIST -> TunnelList(set, session, listState, onOpen = { page = it })
             TunnelsPage.Kind.EDIT -> {
                 val file = set.file(page.path)
                 val info = file?.get(page.name)
@@ -189,7 +193,7 @@ private fun ApplyBanner() {
 }
 
 @Composable
-private fun TunnelList(set: TunnelSet, session: TunnelsSession, onOpen: (TunnelsPage) -> Unit) {
+private fun TunnelList(set: TunnelSet, session: TunnelsSession, listState: LazyListState, onOpen: (TunnelsPage) -> Unit) {
     // Type dialog for a new tunnel: "" — new file in tunnels.d, otherwise the file to append it to
     var choosingTypeFor by rememberSaveable { mutableStateOf<String?>(null) }
     var deleting by rememberSaveable { mutableStateOf<String?>(null) }
@@ -200,7 +204,7 @@ private fun TunnelList(set: TunnelSet, session: TunnelsSession, onOpen: (Tunnels
     // Banners stay outside the lazy list: an item growing from zero height would be scrolled out of view
     Column(Modifier.fillMaxSize()) {
         ApplyBanner()
-        LazyColumn(Modifier.fillMaxWidth().weight(1f)) {
+        LazyColumn(Modifier.fillMaxWidth().weight(1f), state = listState) {
             if (set.files.all { it.tunnels.isEmpty() }) {
                 item { Text(stringResource(R.string.tunnels_empty), Modifier.padding(16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
