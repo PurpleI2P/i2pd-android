@@ -240,6 +240,17 @@ class TunnelsTest {
     }
 
     @Test
+    fun `a commented block inside a section is switched off with the section`() {
+        val text = "[a]\ntype = client\n#[old]\n#port = 1\nport = 2\n\n[b]\ntype = client\n"
+        val file = TunnelFile.parse("tunnels.conf", text)
+        assertTrue(file.commentOut("a"))
+        // "port = 2" belongs to [a]: left uncommented, it would become an entry of nothing
+        assertEquals(listOf("b"), file.tunnels.map { it.name })
+        assertTrue(file.uncomment("a"))
+        assertEquals(text, file.document.toString())
+    }
+
+    @Test
     fun `removing a tunnel keeps a switched off one below it`() {
         val file = TunnelFile.parse("tunnels.conf", "[a]\ntype = client\n\n#[b]\n#type = client\n#port = 2\n")
         assertTrue(file.document.removeSection("a"))

@@ -126,15 +126,18 @@ class IniDocument private constructor(
     fun sectionLine(section: String): Int = lines.indexOfFirst { it is Line.Section && it.name == section }
 
     /**
-     * Lines of [section]: its header and everything up to the next header, of a working section or of
-     * a commented one (a switched off tunnel below must not be commented out or removed with it).
+     * Lines of [section]: its header and everything up to the next header. A switched off tunnel below
+     * it is not part of it, so it is not commented out or removed with it; a commented block followed
+     * by more entries of [section] is only a comment inside it.
      */
     private fun sectionRange(section: String): IntRange? {
         val start = sectionLine(section)
         if (start < 0) return null
-        val commented = commentedSections.map { it.lines.first }.toSet()
-        val next = (start + 1 until lines.size).firstOrNull { lines[it] is Line.Section || it in commented } ?: lines.size
-        return start until next
+        val next = (start + 1 until lines.size).firstOrNull { lines[it] is Line.Section } ?: lines.size
+        val commented = commentedSections.map { it.lines.first }.firstOrNull { first ->
+            first in start + 1 until next && (first until next).all { lines[it] is Line.Other }
+        }
+        return start until (commented ?: next)
     }
 
     /** Raw text of [section] with its header, as in the file. */
