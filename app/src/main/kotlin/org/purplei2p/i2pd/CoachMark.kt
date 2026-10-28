@@ -96,10 +96,12 @@ fun CoachMark(target: Rect, text: String, action: String, onDismiss: () -> Unit)
                     }
                 },
             ) { measurables, constraints ->
-                val maxWidth = minOf(constraints.maxWidth - 2 * margin.toInt(), 360.dp.roundToPx())
+                // The dialog window can be measured narrower than the margins (0 wide at first):
+                // a negative width or an empty range for coerceIn would crash the app
+                val maxWidth = minOf(constraints.maxWidth - 2 * margin.toInt(), 360.dp.roundToPx()).coerceAtLeast(0)
                 val card = measurables.single().measure(Constraints(maxWidth = maxWidth))
                 layout(constraints.maxWidth, constraints.maxHeight) {
-                    val x = (target.center.x - card.width / 2f).coerceIn(margin, constraints.maxWidth - margin - card.width)
+                    val x = (target.center.x - card.width / 2f).coerceIn(margin, maxOf(margin, constraints.maxWidth - margin - card.width))
                     val y = if (calloutBelow(hole, constraints.maxHeight.toFloat())) hole.bottom + arrow else hole.top - arrow - card.height
                     card.place(x.toInt(), y.toInt())
                 }
