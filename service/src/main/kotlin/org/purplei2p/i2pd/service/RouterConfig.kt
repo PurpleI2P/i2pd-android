@@ -115,10 +115,17 @@ class RouterConfig private constructor(private val context: Context) {
     private suspend fun loadSchema(): OptionSchema {
         schema?.let { return it }
         val loaded = withContext(Dispatchers.IO) {
-            // Cached per i2pd version: loading it initializes i2pd options in this process
-            val cache = File(context.filesDir, "schema-${I2pdNative.version()}.tsv")
+            // Cached per i2pd version, which is "git describe" of the submodule: loading it initializes
+            // i2pd options in this process. Written whole or not at all, caches of other versions removed
+            val name = "$SCHEMA_PREFIX${I2pdNative.version()}.tsv"
+            val cache = File(context.filesDir, name)
             val text = cache.takeIf { it.exists() }?.readText()
-                ?: (I2pdNative.describeOptions() ?: throw IOException("Cannot read i2pd options")).also { cache.writeText(it) }
+                ?: (I2pdNative.describeOptions() ?: throw IOException("Cannot read i2pd options")).also { text ->
+                    val tmp = File(context.filesDir, "$name.tmp")
+                    tmp.writeText(text)
+                    if (!tmp.renameTo(cache)) tmp.delete()
+                    context.filesDir.listFiles { f -> f.name.startsWith(SCHEMA_PREFIX) && f.name != name }?.forEach { it.delete() }
+                }
             OptionSchema.parse(text)
         }
         schema = loaded
@@ -127,6 +134,7 @@ class RouterConfig private constructor(private val context: Context) {
 
     companion object {
         const val CONFIG_FILE = "i2pd.conf"
+        private const val SCHEMA_PREFIX = "schema-"
 
         @SuppressLint("StaticFieldLeak") // holds the application context only
         @Volatile

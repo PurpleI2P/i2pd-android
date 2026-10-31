@@ -30,6 +30,8 @@ jobs:
     - uses: actions/checkout@v7
       with:
         submodules: 'recursive'
+        # Tags of the i2pd submodule: its version is "git describe --tags" (native/build.gradle.kts)
+        fetch-depth: 0
 
     - uses: actions/setup-java@v6
       with:
@@ -80,11 +82,13 @@ jobs:
       with:
         path: a
         submodules: 'recursive'
+        fetch-depth: 0
 
     - uses: actions/checkout@v7
       with:
         path: other/place/b
         submodules: 'recursive'
+        fetch-depth: 0
 
     - uses: actions/setup-java@v6
       with:

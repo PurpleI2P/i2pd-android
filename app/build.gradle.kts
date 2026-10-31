@@ -12,6 +12,17 @@ val keystoreProperties = rootProject.file("keystore.properties").takeIf { it.exi
     Properties().apply { file.inputStream().use { load(it) } }
 }
 
+// Version name as "git describe --tags", like the i2pd version (native/build.gradle.kts): "3.0.0" on a
+// release tag, "3.0.0-17-g67ccb9e" between releases. No "--dirty": F-Droid may patch the sources in
+// prebuild, and a release built there must get the same name. Without git or tags, the name below.
+val gitVersionName: String? = runCatching {
+    val describe = providers.exec {
+        commandLine("git", "-C", rootDir.absolutePath, "describe", "--tags")
+        isIgnoreExitValue = true
+    }
+    describe.standardOutput.asText.get().trim().takeIf { describe.result.get().exitValue == 0 && it.isNotEmpty() }
+}.getOrNull()
+
 android {
     namespace = "org.purplei2p.i2pd"
     compileSdk = libs.versions.compileSdk.get().toInt()
@@ -23,7 +34,7 @@ android {
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = 3000000
-        versionName = "3.0.0"
+        versionName = gitVersionName ?: "3.0.0"
     }
 
     splits {
