@@ -60,7 +60,8 @@ jobs:
     # Release is what gets published: R8, resource shrinking and locale filters only run there.
     # Without keystore.properties the release APKs are unsigned.
     - name: Build with Gradle
-      run: ./gradlew --no-daemon assembleDebug assembleRelease testDebugUnitTest lintRelease
+      # :config:test runs the tests of the JVM config module, which testDebugUnitTest does not include
+      run: ./gradlew --no-daemon assembleDebug assembleRelease testDebugUnitTest :config:test lintRelease
 
     - name: Upload APKs
       uses: actions/upload-artifact@v4
