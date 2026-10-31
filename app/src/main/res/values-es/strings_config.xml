@@ -63,6 +63,7 @@
     <string name="error_not_number">Se esperaba un número</string>
     <string name="error_out_of_range">Fuera de rango</string>
     <string name="error_not_allowed">Valor no permitido</string>
+    <string name="error_comment_mark">i2pd lee todo lo que va después de # como un comentario: este carácter no puede formar parte de un valor</string>
     <string name="warning_title">Comprueba el valor</string>
     <string name="warning_router_port_range">El puerto elegido está fuera del rango recomendado (9111–30776). ¿Guardarlo de todos modos?</string>
     <string name="warning_reserved_port">El puerto elegido está reservado para otro software. ¿Guardarlo de todos modos?</string>

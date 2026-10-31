@@ -63,6 +63,7 @@
     <string name="error_not_number">Inaasahan ang numero</string>
     <string name="error_out_of_range">Labas sa saklaw</string>
     <string name="error_not_allowed">Hindi pinapayagang value</string>
+    <string name="error_comment_mark">Itinuturing ng i2pd na komento ang lahat ng kasunod ng #: hindi maaaring bahagi ng value ang character na ito</string>
     <string name="warning_title">Suriin ang value</string>
     <string name="warning_router_port_range">Labas sa inirerekomendang saklaw (9111–30776) ang napiling port. I-save pa rin?</string>
     <string name="warning_reserved_port">Nakalaan para sa ibang software ang napiling port. I-save pa rin?</string>

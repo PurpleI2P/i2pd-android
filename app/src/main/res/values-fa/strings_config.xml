@@ -63,6 +63,7 @@
     <string name="error_not_number">باید عدد باشد</string>
     <string name="error_out_of_range">خارج از محدوده</string>
     <string name="error_not_allowed">مقدار مجاز نیست</string>
+    <string name="error_comment_mark">i2pd هر چیزی را که پس از # بیاید توضیح در نظر می‌گیرد: این نویسه نمی‌تواند بخشی از مقدار باشد</string>
     <string name="warning_title">مقدار را بررسی کنید</string>
     <string name="warning_router_port_range">درگاه انتخاب‌شده خارج از محدودهٔ پیشنهادی (9111–30776) است. با این حال ذخیره شود؟</string>
     <string name="warning_reserved_port">درگاه انتخاب‌شده برای نرم‌افزار دیگری رزرو شده است. با این حال ذخیره شود؟</string>

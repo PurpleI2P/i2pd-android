@@ -63,6 +63,7 @@
     <string name="error_not_number">संख्या अपेक्षित</string>
     <string name="error_out_of_range">सीमा से बाहर</string>
     <string name="error_not_allowed">अनुमत मान नहीं</string>
+    <string name="error_comment_mark">i2pd # के बाद की हर चीज़ को टिप्पणी मानता है: यह वर्ण मान का हिस्सा नहीं हो सकता</string>
     <string name="warning_title">मान जाँचें</string>
     <string name="warning_router_port_range">चुना गया पोर्ट अनुशंसित सीमा (9111–30776) से बाहर है। फिर भी सहेजें?</string>
     <string name="warning_reserved_port">चुना गया पोर्ट अन्य सॉफ़्टवेयर के लिए आरक्षित है। फिर भी सहेजें?</string>

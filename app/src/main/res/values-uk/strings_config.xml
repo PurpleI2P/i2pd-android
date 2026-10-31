@@ -63,6 +63,7 @@
     <string name="error_not_number">Очікується число</string>
     <string name="error_out_of_range">Поза допустимими межами</string>
     <string name="error_not_allowed">Недопустиме значення</string>
+    <string name="error_comment_mark">Усе після # i2pd вважає коментарем: цього символу в значенні бути не може</string>
     <string name="warning_title">Перевірте значення</string>
     <string name="warning_router_port_range">Вибрано порт поза рекомендованим діапазоном (9111–30776). Усе одно зберегти?</string>
     <string name="warning_reserved_port">Вибраний порт зарезервовано для іншого ПЗ. Усе одно зберегти?</string>

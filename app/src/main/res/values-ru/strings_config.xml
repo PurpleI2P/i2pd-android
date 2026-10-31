@@ -71,6 +71,7 @@
     <string name="error_not_number">Нужно число</string>
     <string name="error_out_of_range">Вне допустимого диапазона</string>
     <string name="error_not_allowed">Недопустимое значение</string>
+    <string name="error_comment_mark">Всё после # i2pd считает комментарием: этого символа в значении быть не может</string>
     <string name="warning_title">Проверьте значение</string>
     <string name="warning_router_port_range">Выбран порт, который находится за пределами рекомендуемого диапазона (9111–30776). Всё равно сохранить?</string>
     <string name="warning_reserved_port">Выбранный порт зарезервирован другими программами. Всё равно сохранить?</string>

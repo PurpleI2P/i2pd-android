@@ -98,6 +98,9 @@ class ConfigEditorTest {
         assertEquals(emptyList<ConfigIssue>(), ok)
         val badChoice = editor("loglevel = verbose\n").validate()
         assertEquals(listOf(ConfigIssue.InvalidValue("loglevel", "verbose", ValueError.NOT_ALLOWED)), badChoice)
+
+        // i2pd would read only "warn" of it
+        assertEquals(ValueError.COMMENT_MARK, editor("").validateValue(schema["loglevel"]!!, "warn#info"))
     }
 
     @Test

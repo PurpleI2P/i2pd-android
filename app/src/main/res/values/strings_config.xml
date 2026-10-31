@@ -79,6 +79,7 @@
     <string name="error_out_of_range">Out of range</string>
     <string name="error_out_of_range_port" translatable="false">1–65535</string>
     <string name="error_not_allowed">Not an allowed value</string>
+    <string name="error_comment_mark">i2pd reads everything after # as a comment: this character cannot be part of a value</string>
     <string name="warning_title">Check the value</string>
     <string name="warning_router_port_range">The selected port is outside the recommended range (9111–30776). Save it anyway?</string>
     <string name="warning_reserved_port">The selected port is reserved for other software. Save it anyway?</string>

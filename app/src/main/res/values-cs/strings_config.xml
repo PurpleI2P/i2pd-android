@@ -63,6 +63,7 @@
     <string name="error_not_number">Očekáváno číslo</string>
     <string name="error_out_of_range">Mimo rozsah</string>
     <string name="error_not_allowed">Nepovolená hodnota</string>
+    <string name="error_comment_mark">i2pd považuje vše za # za komentář: tento znak nemůže být součástí hodnoty</string>
     <string name="warning_title">Zkontrolujte hodnotu</string>
     <string name="warning_router_port_range">Zvolený port je mimo doporučený rozsah (9111–30776). Přesto uložit?</string>
     <string name="warning_reserved_port">Zvolený port je vyhrazen pro jiný software. Přesto uložit?</string>

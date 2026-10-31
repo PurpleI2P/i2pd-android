@@ -86,6 +86,7 @@ fun valueErrorText(name: String, error: ValueError): String = stringResource(
         ValueError.NOT_NUMBER -> R.string.error_not_number
         ValueError.OUT_OF_RANGE -> if (name.endsWith("port")) R.string.error_out_of_range_port else R.string.error_out_of_range
         ValueError.NOT_ALLOWED -> R.string.error_not_allowed
+        ValueError.COMMENT_MARK -> R.string.error_comment_mark
         ValueError.OUTSIDE_RECOMMENDED_RANGE -> R.string.warning_router_port_range
         ValueError.RESERVED_PORT -> R.string.warning_reserved_port
     },
@@ -101,7 +102,8 @@ fun issueText(issue: ConfigIssue): String = when (issue) {
             ValueError.NOT_BOOLEAN -> R.string.issue_not_boolean
             ValueError.NOT_NUMBER -> R.string.issue_not_number
             ValueError.OUT_OF_RANGE -> R.string.issue_out_of_range
-            ValueError.NOT_ALLOWED -> R.string.issue_not_allowed
+            // A value read from the file never has "#": the parser takes it as the start of a comment
+            ValueError.NOT_ALLOWED, ValueError.COMMENT_MARK -> R.string.issue_not_allowed
             ValueError.OUTSIDE_RECOMMENDED_RANGE -> R.string.issue_outside_range
             ValueError.RESERVED_PORT -> R.string.issue_reserved_port
         },

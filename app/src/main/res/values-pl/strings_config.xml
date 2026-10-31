@@ -63,6 +63,7 @@
     <string name="error_not_number">Oczekiwano liczby</string>
     <string name="error_out_of_range">Poza zakresem</string>
     <string name="error_not_allowed">Niedozwolona wartość</string>
+    <string name="error_comment_mark">i2pd traktuje wszystko po # jako komentarz: ten znak nie może być częścią wartości</string>
     <string name="warning_title">Sprawdź wartość</string>
     <string name="warning_router_port_range">Wybrany port jest poza zalecanym zakresem (9111–30776). Zapisać mimo to?</string>
     <string name="warning_reserved_port">Wybrany port jest zarezerwowany dla innego oprogramowania. Zapisać mimo to?</string>

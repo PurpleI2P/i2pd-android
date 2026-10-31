@@ -63,6 +63,7 @@
     <string name="error_not_number">Atteso un numero</string>
     <string name="error_out_of_range">Fuori intervallo</string>
     <string name="error_not_allowed">Valore non consentito</string>
+    <string name="error_comment_mark">i2pd legge tutto ciò che segue # come un commento: questo carattere non può far parte di un valore</string>
     <string name="warning_title">Controlla il valore</string>
     <string name="warning_router_port_range">La porta scelta è fuori dall\'intervallo consigliato (9111–30776). Salvarla comunque?</string>
     <string name="warning_reserved_port">La porta scelta è riservata ad altri software. Salvarla comunque?</string>

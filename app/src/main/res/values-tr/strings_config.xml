@@ -63,6 +63,7 @@
     <string name="error_not_number">Sayı bekleniyor</string>
     <string name="error_out_of_range">Aralık dışında</string>
     <string name="error_not_allowed">İzin verilmeyen değer</string>
+    <string name="error_comment_mark">i2pd, # işaretinden sonraki her şeyi yorum olarak okur: bu karakter bir değerin parçası olamaz</string>
     <string name="warning_title">Değeri kontrol edin</string>
     <string name="warning_router_port_range">Seçilen bağlantı noktası önerilen aralığın (9111–30776) dışında. Yine de kaydedilsin mi?</string>
     <string name="warning_reserved_port">Seçilen bağlantı noktası başka yazılımlara ayrılmış. Yine de kaydedilsin mi?</string>

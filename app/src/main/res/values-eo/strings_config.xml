@@ -63,6 +63,7 @@
     <string name="error_not_number">Atendata nombro</string>
     <string name="error_out_of_range">Ekster la intervalo</string>
     <string name="error_not_allowed">Nepermesata valoro</string>
+    <string name="error_comment_mark">i2pd legas ĉion post # kiel komenton: ĉi tiu signo ne povas esti parto de valoro</string>
     <string name="warning_title">Kontrolu la valoron</string>
     <string name="warning_router_port_range">La elektita pordo estas ekster la rekomendata intervalo (9111–30776). Ĉu tamen konservi?</string>
     <string name="warning_reserved_port">La elektita pordo estas rezervita por alia programaro. Ĉu tamen konservi?</string>

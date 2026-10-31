@@ -63,6 +63,7 @@
     <string name="error_not_number">Son kutilgan</string>
     <string name="error_out_of_range">Oraliqdan tashqarida</string>
     <string name="error_not_allowed">Ruxsat etilmagan qiymat</string>
+    <string name="error_comment_mark">i2pd # belgisidan keyingi hamma narsani izoh deb o‘qiydi: bu belgi qiymat tarkibida bo‘la olmaydi</string>
     <string name="warning_title">Qiymatni tekshiring</string>
     <string name="warning_router_port_range">Tanlangan port tavsiya etilgan oraliqdan (9111–30776) tashqarida. Baribir saqlansinmi?</string>
     <string name="warning_reserved_port">Tanlangan port boshqa dasturlar uchun ajratilgan. Baribir saqlansinmi?</string>

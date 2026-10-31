@@ -63,6 +63,7 @@
     <string name="error_not_number">Se aștepta un număr</string>
     <string name="error_out_of_range">În afara intervalului</string>
     <string name="error_not_allowed">Valoare nepermisă</string>
+    <string name="error_comment_mark">i2pd citește tot ce urmează după # drept comentariu: acest caracter nu poate face parte dintr-o valoare</string>
     <string name="warning_title">Verifică valoarea</string>
     <string name="warning_router_port_range">Portul ales este în afara intervalului recomandat (9111–30776). Îl salvezi oricum?</string>
     <string name="warning_reserved_port">Portul ales este rezervat pentru alte programe. Îl salvezi oricum?</string>

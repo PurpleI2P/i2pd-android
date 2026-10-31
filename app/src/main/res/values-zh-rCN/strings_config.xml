@@ -63,6 +63,7 @@
     <string name="error_not_number">应为数字</string>
     <string name="error_out_of_range">超出范围</string>
     <string name="error_not_allowed">不允许的值</string>
+    <string name="error_comment_mark">i2pd 会把 # 之后的所有内容视为注释：值中不能包含此字符</string>
     <string name="warning_title">请检查该值</string>
     <string name="warning_router_port_range">所选端口超出推荐范围 (9111–30776)。仍要保存吗？</string>
     <string name="warning_reserved_port">所选端口为其他软件保留。仍要保存吗？</string>

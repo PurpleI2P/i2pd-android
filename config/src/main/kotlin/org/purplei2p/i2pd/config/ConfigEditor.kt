@@ -14,15 +14,18 @@ sealed interface ConfigIssue {
     data class PortConflict(val port: Int, val options: List<String>) : ConfigIssue
 }
 
-/** Why a value is rejected; a [warning] is accepted by i2pd but needs confirmation from the user. */
 /** Effective value of an option before and after an edit; null means not set and without default. */
 data class OptionChange(val name: String, val before: String?, val after: String?)
 
+/** Why a value is rejected; a [warning] is accepted by i2pd but needs confirmation from the user. */
 enum class ValueError(val warning: Boolean = false) {
     NOT_BOOLEAN,
     NOT_NUMBER,
     OUT_OF_RANGE,
     NOT_ALLOWED,
+
+    /** "#" in a value of i2pd.conf: boost::program_options cuts the line there, there is no escaping. */
+    COMMENT_MARK,
 
     /** Router port outside the range i2pd picks from itself. */
     OUTSIDE_RECOMMENDED_RANGE(warning = true),
@@ -142,6 +145,7 @@ class ConfigEditor(val document: IniDocument, val schema: OptionSchema) {
         fun parseBool(value: String?): Boolean = value?.lowercase() in TRUE
 
         fun validateValue(spec: OptionSpec, widget: OptionWidget, value: String): ValueError? {
+            if ('#' in value) return ValueError.COMMENT_MARK
             when (spec.type) {
                 OptionType.BOOL -> {
                     val lower = value.lowercase()
