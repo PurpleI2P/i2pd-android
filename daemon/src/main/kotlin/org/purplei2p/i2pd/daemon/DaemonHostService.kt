@@ -159,7 +159,8 @@ class DaemonHostService : Service() {
 
     private fun readWebConsoleUrl(): String? {
         if (I2pdNative.option("http.enabled") != "true") return null
-        val address = I2pdNative.option("http.address") ?: return null
+        // A console listening on all interfaces is reached through loopback, as the torrents RPC
+        val address = I2pdNative.option("http.address")?.let { if (it == "0.0.0.0" || it == "::") "127.0.0.1" else it } ?: return null
         val port = I2pdNative.option("http.port") ?: return null
         val host = if (address.contains(':')) "[$address]" else address
         return "http://$host:$port/"
