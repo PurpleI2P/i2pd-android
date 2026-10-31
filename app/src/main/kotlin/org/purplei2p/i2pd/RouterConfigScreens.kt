@@ -65,6 +65,7 @@ import org.purplei2p.i2pd.config.OptionUi
 import org.purplei2p.i2pd.config.OptionWidget
 import org.purplei2p.i2pd.service.RouterConfig
 import org.purplei2p.i2pd.service.RouterController
+import java.io.IOException
 
 /** Loaded i2pd.conf with edit operations; every edit is saved to the file at once. */
 class ConfigSession(private val config: RouterConfig, private val scope: CoroutineScope) {
@@ -130,6 +131,7 @@ fun RestartBanner() {
     val scope = rememberCoroutineScope()
     val flow = remember { RouterController.pendingChanges(context) }
     val changes by flow.collectAsStateWithLifecycle(emptyList())
+    var revertError by remember { mutableStateOf<Exception?>(null) }
     if (changes.isEmpty()) return
     Card(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
@@ -148,8 +150,18 @@ fun RestartBanner() {
                 val more = changes.size - MAX_SHOWN_CHANGES
                 Text(pluralStringResource(R.plurals.changes_more, more, more), style = MaterialTheme.typography.bodySmall)
             }
+            revertError?.let { Text(stringResource(R.string.data_failed, errorText(it)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
             Row(Modifier.align(Alignment.End)) {
-                TextButton(onClick = { scope.launch { RouterController.config(context).revertToStarted() } }) {
+                TextButton(onClick = {
+                    scope.launch {
+                        revertError = try {
+                            RouterController.config(context).revertToStarted()
+                            null
+                        } catch (e: IOException) {
+                            e
+                        }
+                    }
+                }) {
                     Text(stringResource(R.string.action_revert_changes))
                 }
                 TextButton(onClick = { RouterController.restart(context) }) {

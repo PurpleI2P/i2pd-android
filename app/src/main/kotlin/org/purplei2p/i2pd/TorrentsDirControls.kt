@@ -93,7 +93,7 @@ internal fun TorrentsDirControls(values: MutableMap<String, String>) {
                 context.startActivity(TorrentsStorage.allFilesAccessIntent(context))
             } catch (_: ActivityNotFoundException) {
                 // Some firmwares only have the list of all apps
-                context.startActivity(Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION))
+                startSettings(context, Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION))
             }
         }
     }

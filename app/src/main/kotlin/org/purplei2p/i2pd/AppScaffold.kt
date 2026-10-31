@@ -1,11 +1,13 @@
 package org.purplei2p.i2pd
 
 import android.annotation.SuppressLint
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
+import android.util.Log
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -185,8 +187,8 @@ fun requestIgnoreBatteryOptimizations(context: Context) {
     val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, "package:${context.packageName}".toUri())
     try {
         context.startActivity(intent)
-    } catch (e: android.content.ActivityNotFoundException) {
-        context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+    } catch (e: ActivityNotFoundException) {
+        startSettings(context, Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
     }
 }
 
@@ -196,5 +198,14 @@ fun openNotificationSettings(context: Context) {
     } else {
         Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:${context.packageName}".toUri())
     }
-    context.startActivity(intent)
+    startSettings(context, intent)
+}
+
+/** Some firmwares lack system settings screens: nothing opens then instead of a crash. */
+fun startSettings(context: Context, intent: Intent) {
+    try {
+        context.startActivity(intent)
+    } catch (e: ActivityNotFoundException) {
+        Log.w("i2pd-ui", "No settings screen ${intent.action}", e)
+    }
 }
