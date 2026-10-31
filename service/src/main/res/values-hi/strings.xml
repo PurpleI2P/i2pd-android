@@ -30,7 +30,9 @@
     <string name="network_error_symmetric_nat">सिमेट्रिक NAT</string>
     <string name="network_error_full_cone_nat">फ़ुल कोन NAT</string>
     <string name="network_error_no_descriptors">कोई डिस्क्रिप्टर नहीं</string>
-    <string name="speed">%1$s/से</string>
+    <string name="speed_kb">%1$s kB/से</string>
+    <string name="speed_mb">%1$s MB/से</string>
+    <string name="speed_gb">%1$s GB/से</string>
     <string name="action_start">शुरू करें</string>
     <string name="action_stop">रोकें</string>
     <string name="action_stop_now">अभी रोकें</string>

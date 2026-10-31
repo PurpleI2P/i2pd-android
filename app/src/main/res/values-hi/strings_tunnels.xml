@@ -165,9 +165,6 @@
     <string name="torrents_saving">कॉपी हो रहा है: %1$s</string>
     <string name="torrents_saved">सहेजा गया</string>
     <string name="torrents_save_failed">सहेजा नहीं गया: %1$s</string>
-    <string name="torrents_speed_kb">%1$s kB/से</string>
-    <string name="torrents_speed_mb">%1$s MB/से</string>
-    <string name="torrents_speed_gb">%1$s GB/से</string>
     <string name="torrent_tab_overview">अवलोकन</string>
     <string name="torrent_tab_files">फ़ाइलें (%1$d)</string>
     <string name="torrent_tab_peers">पीयर (%1$d)</string>

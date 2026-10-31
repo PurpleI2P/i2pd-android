@@ -30,7 +30,9 @@
     <string name="network_error_symmetric_nat">对称型 NAT</string>
     <string name="network_error_full_cone_nat">完全锥形 NAT</string>
     <string name="network_error_no_descriptors">无描述符</string>
-    <string name="speed">%1$s/秒</string>
+    <string name="speed_kb">%1$s kB/s</string>
+    <string name="speed_mb">%1$s MB/s</string>
+    <string name="speed_gb">%1$s GB/s</string>
     <string name="action_start">启动</string>
     <string name="action_stop">停止</string>
     <string name="action_stop_now">立即停止</string>

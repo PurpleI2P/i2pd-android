@@ -35,7 +35,9 @@
     <string name="network_error_full_cone_nat">full cone NAT</string>
     <string name="network_error_no_descriptors">нет дескрипторов</string>
 
-    <string name="speed">%1$s/с</string>
+    <string name="speed_kb">%1$s кБ/с</string>
+    <string name="speed_mb">%1$s МБ/с</string>
+    <string name="speed_gb">%1$s ГБ/с</string>
 
     <string name="action_start">Запустить</string>
     <string name="action_stop">Остановить</string>

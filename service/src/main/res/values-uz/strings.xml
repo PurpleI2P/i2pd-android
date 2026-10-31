@@ -30,7 +30,9 @@
     <string name="network_error_symmetric_nat">simmetrik NAT</string>
     <string name="network_error_full_cone_nat">full cone NAT</string>
     <string name="network_error_no_descriptors">deskriptorlar yo‘q</string>
-    <string name="speed">%1$s/s</string>
+    <string name="speed_kb">%1$s kB/s</string>
+    <string name="speed_mb">%1$s MB/s</string>
+    <string name="speed_gb">%1$s GB/s</string>
     <string name="action_start">Ishga tushirish</string>
     <string name="action_stop">To‘xtatish</string>
     <string name="action_stop_now">Hozir to‘xtatish</string>

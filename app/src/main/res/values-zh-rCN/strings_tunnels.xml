@@ -165,9 +165,6 @@
     <string name="torrents_saving">正在复制：%1$s</string>
     <string name="torrents_saved">已保存</string>
     <string name="torrents_save_failed">未保存：%1$s</string>
-    <string name="torrents_speed_kb">%1$s kB/s</string>
-    <string name="torrents_speed_mb">%1$s MB/s</string>
-    <string name="torrents_speed_gb">%1$s GB/s</string>
     <string name="torrent_tab_overview">概览</string>
     <string name="torrent_tab_files">文件 (%1$d)</string>
     <string name="torrent_tab_peers">节点 (%1$d)</string>

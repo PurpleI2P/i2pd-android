@@ -30,7 +30,9 @@
     <string name="network_error_symmetric_nat">симетричний NAT</string>
     <string name="network_error_full_cone_nat">full cone NAT</string>
     <string name="network_error_no_descriptors">немає дескрипторів</string>
-    <string name="speed">%1$s/с</string>
+    <string name="speed_kb">%1$s кБ/с</string>
+    <string name="speed_mb">%1$s МБ/с</string>
+    <string name="speed_gb">%1$s ГБ/с</string>
     <string name="action_start">Запустити</string>
     <string name="action_stop">Зупинити</string>
     <string name="action_stop_now">Зупинити зараз</string>

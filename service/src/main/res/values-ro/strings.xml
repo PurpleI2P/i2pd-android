@@ -30,7 +30,9 @@
     <string name="network_error_symmetric_nat">NAT simetric</string>
     <string name="network_error_full_cone_nat">NAT full cone</string>
     <string name="network_error_no_descriptors">fără descriptori</string>
-    <string name="speed">%1$s/s</string>
+    <string name="speed_kb">%1$s kB/s</string>
+    <string name="speed_mb">%1$s MB/s</string>
+    <string name="speed_gb">%1$s GB/s</string>
     <string name="action_start">Pornește</string>
     <string name="action_stop">Oprește</string>
     <string name="action_stop_now">Oprește acum</string>

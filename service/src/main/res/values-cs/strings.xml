@@ -30,7 +30,9 @@
     <string name="network_error_symmetric_nat">symetrický NAT</string>
     <string name="network_error_full_cone_nat">full cone NAT</string>
     <string name="network_error_no_descriptors">žádné deskriptory</string>
-    <string name="speed">%1$s/s</string>
+    <string name="speed_kb">%1$s kB/s</string>
+    <string name="speed_mb">%1$s MB/s</string>
+    <string name="speed_gb">%1$s GB/s</string>
     <string name="action_start">Spustit</string>
     <string name="action_stop">Zastavit</string>
     <string name="action_stop_now">Zastavit hned</string>

@@ -169,9 +169,6 @@
     <string name="torrents_saving">Копирование: %1$s</string>
     <string name="torrents_saved">Сохранено</string>
     <string name="torrents_save_failed">Не сохранено: %1$s</string>
-    <string name="torrents_speed_kb">%1$s кБ/с</string>
-    <string name="torrents_speed_mb">%1$s МБ/с</string>
-    <string name="torrents_speed_gb">%1$s ГБ/с</string>
     <string name="torrent_tab_overview">Обзор</string>
     <string name="torrent_tab_files">Файлы (%1$d)</string>
     <string name="torrent_tab_peers">Пиры (%1$d)</string>

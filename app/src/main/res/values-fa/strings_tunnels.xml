@@ -165,9 +165,6 @@
     <string name="torrents_saving">در حال کپی: %1$s</string>
     <string name="torrents_saved">ذخیره شد</string>
     <string name="torrents_save_failed">ذخیره نشد: %1$s</string>
-    <string name="torrents_speed_kb">%1$s کیلوبایت/ثانیه</string>
-    <string name="torrents_speed_mb">%1$s مگابایت/ثانیه</string>
-    <string name="torrents_speed_gb">%1$s گیگابایت/ثانیه</string>
     <string name="torrent_tab_overview">نمای کلی</string>
     <string name="torrent_tab_files">فایل‌ها (%1$d)</string>
     <string name="torrent_tab_peers">همتاها (%1$d)</string>

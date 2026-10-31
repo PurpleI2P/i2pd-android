@@ -22,7 +22,10 @@ enum class TorrentStatus(val code: Int) {
 /** One torrent of a torrents tunnel, as torrent-get gives it. Sizes in bytes, rates in bytes per second. */
 data class TorrentItem(
     val id: Int,
+    /** Empty for a magnet link without a name until its metadata is received. */
     val name: String,
+    /** Info hash in hex. */
+    val hash: String,
     val status: TorrentStatus,
     val percentDone: Double,
     /** 0 until the metadata of a magnet link is received. */
@@ -86,7 +89,6 @@ data class TorrentTracker(
  */
 class TorrentDetails(
     val item: TorrentItem,
-    val hash: String,
     val magnet: String,
     val pieceCount: Int,
     val pieceSize: Long,
@@ -139,7 +141,6 @@ class TorrentsRpc(private val post: suspend (String) -> String) {
         val t = arguments.optJSONArray("torrents")?.optJSONObject(0) ?: return null
         return TorrentDetails(
             item = parseTorrent(t),
-            hash = t.optString("hashString"),
             magnet = t.optString("magnetLink"),
             pieceCount = t.optInt("pieceCount"),
             pieceSize = t.optLong("pieceSize"),
@@ -235,6 +236,7 @@ class TorrentsRpc(private val post: suspend (String) -> String) {
     private fun parseTorrent(t: JSONObject) = TorrentItem(
         id = t.optInt("id"),
         name = t.optString("name"),
+        hash = t.optString("hashString").lowercase(),
         status = TorrentStatus.of(t.optInt("status")),
         percentDone = t.optDouble("percentDone", 0.0),
         metadataPercent = t.optDouble("metadataPercentComplete", 1.0),
@@ -254,14 +256,14 @@ class TorrentsRpc(private val post: suspend (String) -> String) {
     companion object {
         /** Fields i2pd fills for real (others of Transmission are constants there). */
         private val FIELDS = listOf(
-            "id", "name", "status", "percentDone", "metadataPercentComplete", "sizeWhenDone", "leftUntilDone",
+            "id", "name", "hashString", "status", "percentDone", "metadataPercentComplete", "sizeWhenDone", "leftUntilDone",
             "rateDownload", "rateUpload", "peersConnected", "peersSendingToUs", "peersGettingFromUs",
             "eta", "downloadedEver", "uploadedEver", "error", "errorString",
         )
 
         /** Fields of the torrent page; "pieces" and "peers" are too heavy for the list. */
         private val DETAIL_FIELDS = listOf(
-            "hashString", "magnetLink", "pieceCount", "pieceSize", "pieces", "files", "peers", "trackerStats",
+            "magnetLink", "pieceCount", "pieceSize", "pieces", "files", "peers", "trackerStats",
         )
 
         /**

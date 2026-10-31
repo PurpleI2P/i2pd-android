@@ -5,6 +5,7 @@ import android.text.format.Formatter
 import org.purplei2p.i2pd.daemon.api.RouterError
 import org.purplei2p.i2pd.daemon.api.RouterStatus
 import org.purplei2p.i2pd.daemon.api.StatusSnapshot
+import java.text.NumberFormat
 
 /** Human readable texts for [RouterState], shared by the notification and the UI. */
 object RouterStateText {
@@ -92,8 +93,19 @@ object RouterStateText {
         return listOfNotNull(base, testingText, errorText).joinToString(", ")
     }
 
-    fun speed(context: Context, bytesPerSecond: Long): String =
-        context.getString(R.string.speed, Formatter.formatShortFileSize(context, bytesPerSecond))
+    /**
+     * Speed in kB/s at least, so that an idle router or peer shows "0 kB/s" rather than bytes; kilo is
+     * 1000, as in the file sizes of Android and the units the torrents RPC of i2pd reports.
+     */
+    fun speed(context: Context, bytesPerSecond: Long): String {
+        val (value, unit) = when {
+            bytesPerSecond >= 1_000_000_000 -> bytesPerSecond / 1e9 to R.string.speed_gb
+            bytesPerSecond >= 1_000_000 -> bytesPerSecond / 1e6 to R.string.speed_mb
+            else -> bytesPerSecond / 1e3 to R.string.speed_kb
+        }
+        val format = NumberFormat.getNumberInstance().apply { maximumFractionDigits = if (value != 0.0 && value < 10) 1 else 0 }
+        return context.getString(unit, format.format(value))
+    }
 
     fun bytes(context: Context, bytes: Long): String = Formatter.formatShortFileSize(context, bytes)
 

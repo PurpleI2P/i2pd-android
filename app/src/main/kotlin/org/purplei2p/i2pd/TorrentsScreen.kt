@@ -108,7 +108,7 @@ fun TorrentsScreen(tunnel: TunnelInfo, onBack: () -> Unit) {
                 unreachable = null
                 return
             }
-            torrents = client.torrents().sortedBy { it.name.lowercase() }
+            torrents = client.torrents().sortedBy { it.displayName.lowercase() }
             stats = client.stats()
             dhtNodes = runCatching { client.dhtNodes() }.getOrNull()
             unreachable = null
@@ -179,7 +179,7 @@ fun TorrentsScreen(tunnel: TunnelInfo, onBack: () -> Unit) {
         val item = shown?.item ?: torrents?.firstOrNull { it.id == openedId }
         val exportKey = TorrentExports.key(tunnel.name, item?.name.orEmpty())
         TorrentDetailsPage(
-            title = item?.name.orEmpty(),
+            title = item?.displayName.orEmpty(),
             details = shown,
             folder = tunnel.values["torrentsdir"].orEmpty(),
             problem = failure?.let { stringResource(R.string.torrents_failed, errorText(it)) }
@@ -283,7 +283,7 @@ fun TorrentsScreen(tunnel: TunnelInfo, onBack: () -> Unit) {
                             Text(
                                 stringResource(
                                     R.string.torrents_stats, s.torrentCount, s.activeCount,
-                                    torrentSpeed(context, s.downloadSpeed), torrentSpeed(context, s.uploadSpeed),
+                                    RouterStateText.speed(context, s.downloadSpeed), RouterStateText.speed(context, s.uploadSpeed),
                                 ),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -304,7 +304,7 @@ fun TorrentsScreen(tunnel: TunnelInfo, onBack: () -> Unit) {
             onDismissRequest = { removing = null },
             text = {
                 Column {
-                    Text(stringResource(R.string.torrents_remove_confirm, torrent.name))
+                    Text(stringResource(R.string.torrents_remove_confirm, torrent.displayName))
                     Row(
                         Modifier.fillMaxWidth().toggleable(deleteData, role = Role.Checkbox) { deleteData = it }.padding(top = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -344,7 +344,7 @@ private fun TorrentCard(
     Card(onClick = onOpen, modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(torrent.name, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                Text(torrent.displayName, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                 OpensIndicator()
             }
             LinearProgressIndicator(progress = { torrent.percentDone.toFloat().coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth())
@@ -358,7 +358,7 @@ private fun TorrentCard(
             )
             Text(
                 buildList {
-                    add("↓ ${torrentSpeed(context, torrent.rateDownload)}  ↑ ${torrentSpeed(context, torrent.rateUpload)}")
+                    add("↓ ${RouterStateText.speed(context, torrent.rateDownload)}  ↑ ${RouterStateText.speed(context, torrent.rateUpload)}")
                     add(stringResource(R.string.torrents_peers, torrent.peersConnected, torrent.peersSendingToUs, torrent.peersGettingFromUs))
                     if (torrent.eta >= 0 && torrent.leftUntilDone > 0) add(stringResource(R.string.torrents_eta, RouterStateText.duration(torrent.eta)))
                     torrent.sessionRatio?.let { add(stringResource(R.string.torrents_ratio, it)) }

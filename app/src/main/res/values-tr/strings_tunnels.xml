@@ -165,9 +165,6 @@
     <string name="torrents_saving">Kopyalanıyor: %1$s</string>
     <string name="torrents_saved">Kaydedildi</string>
     <string name="torrents_save_failed">Kaydedilmedi: %1$s</string>
-    <string name="torrents_speed_kb">%1$s kB/sn</string>
-    <string name="torrents_speed_mb">%1$s MB/sn</string>
-    <string name="torrents_speed_gb">%1$s GB/sn</string>
     <string name="torrent_tab_overview">Genel bakış</string>
     <string name="torrent_tab_files">Dosyalar (%1$d)</string>
     <string name="torrent_tab_peers">Eşler (%1$d)</string>

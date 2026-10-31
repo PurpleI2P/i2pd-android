@@ -171,9 +171,6 @@
     <string name="torrents_saving">Copying: %1$s</string>
     <string name="torrents_saved">Saved</string>
     <string name="torrents_save_failed">Not saved: %1$s</string>
-    <string name="torrents_speed_kb">%1$s kB/s</string>
-    <string name="torrents_speed_mb">%1$s MB/s</string>
-    <string name="torrents_speed_gb">%1$s GB/s</string>
     <string name="torrent_tab_overview">Overview</string>
     <string name="torrent_tab_files">Files (%1$d)</string>
     <string name="torrent_tab_peers">Peers (%1$d)</string>

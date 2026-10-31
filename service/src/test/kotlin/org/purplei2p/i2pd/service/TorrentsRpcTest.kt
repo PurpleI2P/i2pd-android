@@ -121,7 +121,8 @@ class TorrentsRpcTest {
             """{"result":"success","arguments":{"torrents":[{"id":3,"name":"a","status":4,"percentDone":0.5,
                "hashString":"8A3F","magnetLink":"magnet:?xt=urn:btih:8A3F","pieceCount":10,"pieceSize":524288,
                "pieces":"wEA=","downloadedEver":2000,"uploadedEver":500,
-               "files":[{"name":"a/b.iso","length":4000,"bytesCompleted":1000}],
+               "files":[{"name":"a/b.iso","length":4000,"bytesCompleted":1000},
+                 {"name":"a/c.txt","length":0,"bytesCompleted":0}],
                "peers":[{"address":"kX9q","identHash":"kX9q~abc","clientName":"i2psnark","progress":0.71,
                  "rateToClient":41000,"rateToPeer":6000,"isDownloadingFrom":true,"isUploadingTo":false,
                  "isIncoming":true,"flagStr":"DuI"},
@@ -136,11 +137,11 @@ class TorrentsRpcTest {
         val d = rpc.details(3)!!
         assertEquals(listOf(3), server.requests[0].getJSONObject("arguments").getJSONArray("ids").let { a -> (0 until a.length()).map { a.getInt(it) } })
         assertEquals(0.5, d.item.percentDone, 0.0)
-        assertEquals("8A3F", d.hash)
+        assertEquals("8a3f", d.item.hash)
         assertEquals(10, d.pieceCount)
         // "wEA=": pieces 0, 1 and 9 of 10
         assertEquals(listOf(0xC0.toByte(), 0x40.toByte()), d.pieces.toList())
-        assertEquals(TorrentFile("a/b.iso", 4000, 1000), d.files.single())
+        assertEquals(listOf(TorrentFile("a/b.iso", 4000, 1000), TorrentFile("a/c.txt", 0, 0)), d.files)
         assertEquals(2000L, d.item.downloaded)
         val (first, second) = d.peers
         assertEquals("kX9q~abc", first.identHash)

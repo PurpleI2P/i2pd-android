@@ -1,6 +1,5 @@
 package org.purplei2p.i2pd
 
-import android.content.Context
 import android.util.Base64
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
@@ -48,7 +47,6 @@ import org.purplei2p.i2pd.service.TorrentItem
 import org.purplei2p.i2pd.service.TorrentPeer
 import org.purplei2p.i2pd.service.TorrentStatus
 import org.purplei2p.i2pd.service.TorrentTracker
-import java.text.NumberFormat
 import org.purplei2p.i2pd.service.R as ServiceR
 
 /**
@@ -76,7 +74,7 @@ internal fun TorrentDetailsPage(
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = onBack) { Text(stringResource(R.string.action_back)) }
-            Text(details?.item?.name ?: title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(details?.item?.displayName ?: title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
         problem?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(horizontal = 16.dp)) }
         if (details == null) return@Column
@@ -158,7 +156,7 @@ private fun LazyListScope.overview(details: TorrentDetails, folder: String) {
     item {
         val context = LocalContext.current
         Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-            InfoRow(stringResource(R.string.torrent_speed), "↓ ${torrentSpeed(context, torrent.rateDownload)}  ↑ ${torrentSpeed(context, torrent.rateUpload)}")
+            InfoRow(stringResource(R.string.torrent_speed), "↓ ${RouterStateText.speed(context, torrent.rateDownload)}  ↑ ${RouterStateText.speed(context, torrent.rateUpload)}")
             if (torrent.leftUntilDone > 0) {
                 val left = RouterStateText.bytes(context, torrent.leftUntilDone)
                 InfoRow(
@@ -173,7 +171,7 @@ private fun LazyListScope.overview(details: TorrentDetails, folder: String) {
             if (details.pieceCount > 0) {
                 InfoRow(stringResource(R.string.torrent_pieces), stringResource(R.string.torrent_pieces_value, details.pieceCount, RouterStateText.bytes(context, details.pieceSize)))
             }
-            if (details.hash.isNotEmpty()) InfoRow(stringResource(R.string.torrent_hash), details.hash.lowercase(), monospace = true, copy = details.hash.lowercase())
+            if (torrent.hash.isNotEmpty()) InfoRow(stringResource(R.string.torrent_hash), torrent.hash, monospace = true, copy = torrent.hash)
             if (details.magnet.isNotEmpty()) InfoRow(stringResource(R.string.torrents_magnet), details.magnet, monospace = true, copy = details.magnet, maxLines = 2)
             if (folder.isNotEmpty()) InfoRow(stringResource(R.string.torrent_folder), folder, copy = folder, maxLines = 3)
         }
@@ -191,12 +189,14 @@ private fun LazyListScope.files(details: TorrentDetails) {
 @Composable
 private fun FileRow(file: TorrentFile) {
     val context = LocalContext.current
-    val share = if (file.length > 0) file.completed.toDouble() / file.length else 1.0
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(file.name, style = MaterialTheme.typography.bodyMedium)
-        LinearProgressIndicator(progress = { share.toFloat().coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth())
+        Text(file.name.ifEmpty { "—" }, style = MaterialTheme.typography.bodyMedium)
+        // An empty file has nothing to download: its size alone
+        val share = if (file.length > 0) (file.completed.toDouble() / file.length).coerceIn(0.0, 1.0) else null
+        share?.let { LinearProgressIndicator(progress = { it.toFloat() }, modifier = Modifier.fillMaxWidth()) }
         Text(
-            "${RouterStateText.bytes(context, file.completed)} / ${RouterStateText.bytes(context, file.length)} · ${(share * 100).toInt()}%",
+            if (share == null) RouterStateText.bytes(context, file.length)
+            else "${RouterStateText.bytes(context, file.completed)} / ${RouterStateText.bytes(context, file.length)} · ${(share * 100).toInt()}%",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -225,7 +225,7 @@ private fun PeerRow(peer: TorrentPeer) {
     ) {
         Column(Modifier.weight(1f)) {
             Text(
-                listOfNotNull(address?.take(8)?.plus("…"), peer.client.ifEmpty { null }).joinToString(" · "),
+                listOfNotNull(address?.take(8)?.plus("…"), peer.client.ifEmpty { null }).joinToString(" · ").ifEmpty { "—" },
                 style = MaterialTheme.typography.bodyMedium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -243,12 +243,12 @@ private fun PeerRow(peer: TorrentPeer) {
         }
         Column(horizontalAlignment = Alignment.End) {
             Text(
-                "↓ ${torrentSpeed(context, peer.rateDownload)}",
+                "↓ ${RouterStateText.speed(context, peer.rateDownload)}",
                 style = MaterialTheme.typography.bodySmall,
                 fontWeight = if (peer.downloadingFrom) FontWeight.Medium else null,
             )
             Text(
-                "↑ ${torrentSpeed(context, peer.rateUpload)}",
+                "↑ ${RouterStateText.speed(context, peer.rateUpload)}",
                 style = MaterialTheme.typography.bodySmall,
                 fontWeight = if (peer.uploadingTo) FontWeight.Medium else null,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -271,7 +271,7 @@ private fun TrackerRow(tracker: TorrentTracker) {
     val now = System.currentTimeMillis() / 1000
     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text(tracker.host.ifEmpty { tracker.announce }, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(tracker.host.ifEmpty { tracker.announce }.ifEmpty { "—" }, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
                 stringResource(R.string.torrent_tracker_counts, tracker.seeders, tracker.leechers, tracker.peers),
                 style = MaterialTheme.typography.bodySmall,
@@ -330,19 +330,9 @@ private fun b32OfIdentHash(identHash: String): String? = runCatching {
     if (hash.size == 32) I2pAddress.base32(hash) + ".b32.i2p" else null
 }.getOrNull()
 
-/**
- * Speed of torrents in kB/s at least, so that a stalled peer shows "0 kB/s" rather than bytes:
- * kilo is 1000, as the RPC of i2pd reports its units.
- */
-internal fun torrentSpeed(context: Context, bytesPerSecond: Long): String {
-    val (value, unit) = when {
-        bytesPerSecond >= 1_000_000_000 -> bytesPerSecond / 1e9 to R.string.torrents_speed_gb
-        bytesPerSecond >= 1_000_000 -> bytesPerSecond / 1e6 to R.string.torrents_speed_mb
-        else -> bytesPerSecond / 1e3 to R.string.torrents_speed_kb
-    }
-    val format = NumberFormat.getNumberInstance().apply { maximumFractionDigits = if (value != 0.0 && value < 10) 1 else 0 }
-    return context.getString(unit, format.format(value))
-}
+/** The name, or the info hash of a magnet link without a name until its metadata is received. */
+internal val TorrentItem.displayName: String
+    get() = name.ifEmpty { hash }
 
 /** Uploaded to downloaded since the start of the router; null when nothing was downloaded. */
 internal val TorrentItem.sessionRatio: Double?

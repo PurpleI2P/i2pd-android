@@ -30,7 +30,9 @@
     <string name="network_error_symmetric_nat">simetrik NAT</string>
     <string name="network_error_full_cone_nat">full cone NAT</string>
     <string name="network_error_no_descriptors">tanımlayıcı yok</string>
-    <string name="speed">%1$s/sn</string>
+    <string name="speed_kb">%1$s kB/sn</string>
+    <string name="speed_mb">%1$s MB/sn</string>
+    <string name="speed_gb">%1$s GB/sn</string>
     <string name="action_start">Başlat</string>
     <string name="action_stop">Durdur</string>
     <string name="action_stop_now">Hemen durdur</string>
