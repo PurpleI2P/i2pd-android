@@ -79,13 +79,13 @@ object OptionOverlay {
     /**
      * Options that make no sense in the app: paths and logging set by the app itself
      * (the log goes to the app, see docs/DESIGN.md §5.5), daemon mode, other platforms.
+     * Obsolete options ([OptionSpec.obsolete]) are hidden too.
      */
     private val hidden = setOf(
         "help", "version", "conf", "tunconf", "tunnelsdir", "certsdir", "pidfile", "datadir",
-        "log", "logfile", "logclftime", "daemon", "service", "svcctl", "insomnia", "close",
-        "ntcp", "ssu",
+        "log", "logfile", "logclftime", "daemon", "service", "insomnia", "close",
     )
-    private val hiddenSections = setOf("unix", "openbsd", "cpuext")
+    private val hiddenSections = setOf("unix", "openbsd")
 
     private val byName = basic.associateBy { it.name }
 
@@ -97,7 +97,7 @@ object OptionOverlay {
 
     fun uiFor(spec: OptionSpec): OptionUi = byName[spec.name] ?: OptionUi(
         name = spec.name,
-        level = if (spec.name in hidden || spec.section in hiddenSections) OptionLevel.HIDDEN else OptionLevel.ADVANCED,
+        level = if (spec.obsolete || spec.name in hidden || spec.section in hiddenSections) OptionLevel.HIDDEN else OptionLevel.ADVANCED,
         widget = defaultWidget(spec),
     )
 

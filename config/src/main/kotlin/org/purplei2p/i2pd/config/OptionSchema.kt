@@ -15,6 +15,9 @@ data class OptionSpec(
 
     /** Key inside [section]. */
     val key: String get() = if ('.' in name) name.substringAfter('.') else name
+
+    /** i2pd still accepts the option but does nothing with it: its description says "Ignored…" or "Deprecated option". */
+    val obsolete: Boolean get() = description.startsWith("Ignored") || description.startsWith("Deprecated")
 }
 
 /** All options of the i2pd build in this APK. */

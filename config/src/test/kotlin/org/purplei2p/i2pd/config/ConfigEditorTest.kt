@@ -117,6 +117,8 @@ class ConfigEditorTest {
         assertEquals(OptionWidget.RouterPort, OptionOverlay.uiFor(schema["ntcp2.port"]!!).widget)
         assertEquals(OptionWidget.RouterPort, OptionOverlay.uiFor(schema["port"]!!).widget)
         assertEquals(OptionLevel.ADVANCED, OptionOverlay.uiFor(OptionSpec("reseed.urls", OptionType.STRING, "", "")).level)
+        assertEquals(OptionLevel.HIDDEN, OptionOverlay.uiFor(OptionSpec("ntcpproxy", OptionType.STRING, "", "Ignored")).level)
+        assertEquals(OptionLevel.HIDDEN, OptionOverlay.uiFor(OptionSpec("websockets.port", OptionType.UINT16, "0", "Deprecated option")).level)
         assertNull(OptionOverlay.basicOptions(schema).find { it.name == "ntcp2.enabled" })
     }
 
