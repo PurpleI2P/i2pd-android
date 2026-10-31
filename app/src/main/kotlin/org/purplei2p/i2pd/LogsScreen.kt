@@ -78,9 +78,10 @@ fun LogsScreen(modifier: Modifier = Modifier) {
     }
 
     val listState = rememberLazyListState()
-    // Follow new lines while the list is scrolled to its end
+    // Follow new lines while the list is scrolled to its end. By the last line, not the count: once the
+    // buffer is full, every new line pushes an old one out and the count stays the same
     val atEnd = !listState.canScrollForward
-    LaunchedEffect(shown.size) {
+    LaunchedEffect(shown.lastOrNull()?.id) {
         if (atEnd && shown.isNotEmpty()) listState.scrollToItem(shown.lastIndex)
     }
 
