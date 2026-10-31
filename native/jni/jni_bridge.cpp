@@ -12,6 +12,7 @@
 #include <exception>
 #include <memory>
 #include <mutex>
+#include <shared_mutex>
 #include <sstream>
 #include <string>
 #include <type_traits>
@@ -80,6 +81,9 @@ namespace
 	std::mutex g_ConfigInitMutex;
 	bool g_ConfigInitCalled = false;
 	std::atomic<bool> g_Running { false };
+	// Status reads router objects that Daemon.stop tears down: Stop clears g_Running only after
+	// status reads in progress have finished, and later reads see it cleared
+	std::shared_mutex g_RunningMutex;
 
 	std::string ToString (JNIEnv * env, jstring s)
 	{
@@ -227,7 +231,10 @@ namespace
 
 	void Stop (JNIEnv * env, jclass)
 	{
-		if (!g_Running.exchange (false)) return;
+		{
+			std::unique_lock<std::shared_mutex> l(g_RunningMutex);
+			if (!g_Running.exchange (false)) return;
+		}
 		try
 		{
 			Daemon.stop ();
@@ -240,7 +247,9 @@ namespace
 
 	jboolean Status (JNIEnv * env, jclass, jlongArray jout)
 	{
-		if (!g_Running || !jout || env->GetArrayLength (jout) < eStatusSize) return JNI_FALSE;
+		if (!jout || env->GetArrayLength (jout) < eStatusSize) return JNI_FALSE;
+		std::shared_lock<std::shared_mutex> l(g_RunningMutex);
+		if (!g_Running) return JNI_FALSE;
 
 		jlong s[eStatusSize] = {};
 		s[eStatusV4] = i2p::context.GetStatus ();
