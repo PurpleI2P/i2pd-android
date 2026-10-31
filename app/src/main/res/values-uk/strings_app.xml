@@ -47,6 +47,9 @@
     <string name="settings_theme_dark">Темна</string>
     <string name="settings_secure_screen">Заборонити знімки екрана</string>
     <string name="settings_secure_screen_summary">Адреси, ключі та журнал не можна зняти з екрана, у недавніх застосунках вміст приховано</string>
+    <string name="settings_hints_reset">Показати підказки знову</string>
+    <string name="settings_hints_reset_summary">Підказки на екрані стану з’являться знову, наприклад як зупинити роутер одразу</string>
+    <string name="settings_hints_reset_done">Підказки з’являться на екрані стану, поки роутер працює</string>
     <string name="settings_section_about">Про застосунок</string>
     <string name="error_with_detail">%1$s (%2$s)</string>
     <string name="error_no_space">Недостатньо вільного місця</string>

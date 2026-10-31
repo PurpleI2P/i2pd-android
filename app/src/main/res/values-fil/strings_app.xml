@@ -47,6 +47,9 @@
     <string name="settings_theme_dark">Madilim</string>
     <string name="settings_secure_screen">I-block ang mga screenshot</string>
     <string name="settings_secure_screen_summary">Hindi makukuhanan ang mga address, key at log, at nakatago ang app sa mga kamakailang app</string>
+    <string name="settings_hints_reset">Ipakita muli ang mga tip</string>
+    <string name="settings_hints_reset_summary">Muling ipapakita ang mga tip sa status screen, gaya ng kung paano agad ihinto ang router</string>
+    <string name="settings_hints_reset_done">Ipapakita ang mga tip sa status screen habang tumatakbo ang router</string>
     <string name="settings_section_about">Tungkol dito</string>
     <string name="error_with_detail">%1$s (%2$s)</string>
     <string name="error_no_space">Kulang ang libreng espasyo</string>

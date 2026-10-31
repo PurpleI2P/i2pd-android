@@ -51,6 +51,9 @@
     <string name="settings_theme_dark">Тёмная</string>
     <string name="settings_secure_screen">Запретить скриншоты</string>
     <string name="settings_secure_screen_summary">Адреса, ключи и логи нельзя снять с экрана, в недавних приложениях содержимое скрыто</string>
+    <string name="settings_hints_reset">Показать подсказки снова</string>
+    <string name="settings_hints_reset_summary">Подсказки на экране статуса покажутся снова, например как остановить роутер сразу</string>
+    <string name="settings_hints_reset_done">Подсказки покажутся на экране статуса, пока роутер работает</string>
     <string name="settings_section_about">О приложении</string>
     <string name="error_with_detail">%1$s (%2$s)</string>
     <string name="error_no_space">Недостаточно свободного места</string>

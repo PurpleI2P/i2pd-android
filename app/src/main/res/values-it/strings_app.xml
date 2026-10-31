@@ -47,6 +47,9 @@
     <string name="settings_theme_dark">Scuro</string>
     <string name="settings_secure_screen">Blocca screenshot</string>
     <string name="settings_secure_screen_summary">Indirizzi, chiavi e log non possono essere catturati e l\'app è nascosta nelle app recenti</string>
+    <string name="settings_hints_reset">Mostra di nuovo i suggerimenti</string>
+    <string name="settings_hints_reset_summary">I suggerimenti della schermata di stato vengono mostrati di nuovo, ad esempio come fermare subito il router</string>
+    <string name="settings_hints_reset_done">I suggerimenti verranno mostrati nella schermata di stato mentre il router è in funzione</string>
     <string name="settings_section_about">Informazioni</string>
     <string name="error_with_detail">%1$s (%2$s)</string>
     <string name="error_no_space">Spazio libero insufficiente</string>

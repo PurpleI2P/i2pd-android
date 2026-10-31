@@ -47,6 +47,9 @@
     <string name="settings_theme_dark">Sombre</string>
     <string name="settings_secure_screen">Bloquer les captures d\'écran</string>
     <string name="settings_secure_screen_summary">Les adresses, clés et journaux ne peuvent pas être capturés, et l\'application est masquée dans les applications récentes</string>
+    <string name="settings_hints_reset">Afficher à nouveau les astuces</string>
+    <string name="settings_hints_reset_summary">Les astuces de l’écran d’état s’affichent à nouveau, par exemple comment arrêter le routeur immédiatement</string>
+    <string name="settings_hints_reset_done">Les astuces s’afficheront sur l’écran d’état pendant que le routeur fonctionne</string>
     <string name="settings_section_about">À propos</string>
     <string name="error_with_detail">%1$s (%2$s)</string>
     <string name="error_no_space">Espace libre insuffisant</string>

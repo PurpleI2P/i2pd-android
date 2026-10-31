@@ -47,6 +47,9 @@
     <string name="settings_theme_dark">Escuro</string>
     <string name="settings_secure_screen">Bloquear capturas de tela</string>
     <string name="settings_secure_screen_summary">Endereços, chaves e logs não podem ser capturados, e o app fica oculto nos apps recentes</string>
+    <string name="settings_hints_reset">Mostrar as dicas novamente</string>
+    <string name="settings_hints_reset_summary">As dicas da tela de status são mostradas novamente, como parar o roteador imediatamente</string>
+    <string name="settings_hints_reset_done">As dicas serão mostradas na tela de status enquanto o roteador estiver em execução</string>
     <string name="settings_section_about">Sobre</string>
     <string name="error_with_detail">%1$s (%2$s)</string>
     <string name="error_no_space">Espaço livre insuficiente</string>

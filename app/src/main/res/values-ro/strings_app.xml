@@ -47,6 +47,9 @@
     <string name="settings_theme_dark">Întunecată</string>
     <string name="settings_secure_screen">Blochează capturile de ecran</string>
     <string name="settings_secure_screen_summary">Adresele, cheile și jurnalul nu pot fi capturate, iar aplicația este ascunsă în aplicațiile recente</string>
+    <string name="settings_hints_reset">Afișează din nou sfaturile</string>
+    <string name="settings_hints_reset_summary">Sfaturile de pe ecranul de stare sunt afișate din nou, de exemplu cum oprești imediat routerul</string>
+    <string name="settings_hints_reset_done">Sfaturile vor apărea pe ecranul de stare cât timp routerul funcționează</string>
     <string name="settings_section_about">Despre</string>
     <string name="error_with_detail">%1$s (%2$s)</string>
     <string name="error_no_space">Spațiu liber insuficient</string>

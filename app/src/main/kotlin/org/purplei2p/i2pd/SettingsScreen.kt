@@ -160,6 +160,12 @@ private fun SettingsMain(checks: SystemChecks, onOpen: (SettingsPage) -> Unit, m
         SwitchRow(R.string.settings_secure_screen, R.string.settings_secure_screen_summary, settings.secureScreen) { value ->
             store.update { it.copy(secureScreen = value) }
         }
+        // The hint is shown once; this brings it back on the status screen, while the router runs
+        TextRow(
+            title = stringResource(R.string.settings_hints_reset),
+            summary = stringResource(if (settings.stopHintShown) R.string.settings_hints_reset_summary else R.string.settings_hints_reset_done),
+            onClick = if (settings.stopHintShown) ({ store.update { it.copy(stopHintShown = false) } }) else null,
+        )
 
         Section(R.string.settings_section_about)
         AppHeader(Modifier.padding(horizontal = 16.dp, vertical = 8.dp))

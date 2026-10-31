@@ -47,6 +47,9 @@
     <string name="settings_theme_dark">गहरी</string>
     <string name="settings_secure_screen">स्क्रीनशॉट रोकें</string>
     <string name="settings_secure_screen_summary">पते, कुंजियाँ और लॉग कैप्चर नहीं किए जा सकते, और ऐप हाल के ऐप्स में छिपा रहता है</string>
+    <string name="settings_hints_reset">संकेत फिर से दिखाएँ</string>
+    <string name="settings_hints_reset_summary">स्थिति स्क्रीन के संकेत फिर से दिखेंगे, जैसे राउटर को तुरंत कैसे रोकें</string>
+    <string name="settings_hints_reset_done">राउटर चलते समय स्थिति स्क्रीन पर संकेत दिखेंगे</string>
     <string name="settings_section_about">जानकारी</string>
     <string name="error_with_detail">%1$s (%2$s)</string>
     <string name="error_no_space">पर्याप्त खाली जगह नहीं है</string>

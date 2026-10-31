@@ -47,6 +47,9 @@
     <string name="settings_theme_dark">Tmavý</string>
     <string name="settings_secure_screen">Blokovat snímky obrazovky</string>
     <string name="settings_secure_screen_summary">Adresy, klíče a protokoly nelze zachytit a aplikace je skrytá v nedávných aplikacích</string>
+    <string name="settings_hints_reset">Znovu zobrazit nápovědy</string>
+    <string name="settings_hints_reset_summary">Nápovědy na obrazovce stavu se zobrazí znovu, například jak zastavit router okamžitě</string>
+    <string name="settings_hints_reset_done">Nápovědy se zobrazí na obrazovce stavu, když router běží</string>
     <string name="settings_section_about">O aplikaci</string>
     <string name="error_with_detail">%1$s (%2$s)</string>
     <string name="error_no_space">Nedostatek volného místa</string>

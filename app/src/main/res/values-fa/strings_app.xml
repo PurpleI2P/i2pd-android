@@ -47,6 +47,9 @@
     <string name="settings_theme_dark">تیره</string>
     <string name="settings_secure_screen">جلوگیری از عکس صفحه</string>
     <string name="settings_secure_screen_summary">از نشانی‌ها، کلیدها و گزارش‌ها نمی‌توان عکس گرفت و برنامه در برنامه‌های اخیر پنهان است</string>
+    <string name="settings_hints_reset">نمایش دوباره راهنماها</string>
+    <string name="settings_hints_reset_summary">راهنماهای صفحه وضعیت دوباره نمایش داده می‌شوند، مثلاً چگونه مسیریاب را فوراً متوقف کنید</string>
+    <string name="settings_hints_reset_done">راهنماها هنگام کار مسیریاب در صفحه وضعیت نمایش داده می‌شوند</string>
     <string name="settings_section_about">درباره</string>
     <string name="error_with_detail">%1$s (%2$s)</string>
     <string name="error_no_space">فضای خالی کافی نیست</string>

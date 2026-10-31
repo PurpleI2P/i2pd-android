@@ -47,6 +47,9 @@
     <string name="settings_theme_dark">Koyu</string>
     <string name="settings_secure_screen">Ekran görüntüsünü engelle</string>
     <string name="settings_secure_screen_summary">Adresler, anahtarlar ve günlükler ekrandan alınamaz, uygulama son uygulamalarda gizlenir</string>
+    <string name="settings_hints_reset">İpuçlarını yeniden göster</string>
+    <string name="settings_hints_reset_summary">Durum ekranındaki ipuçları yeniden gösterilir, örneğin yönlendiricinin hemen nasıl durdurulacağı</string>
+    <string name="settings_hints_reset_done">İpuçları yönlendirici çalışırken durum ekranında gösterilecek</string>
     <string name="settings_section_about">Hakkında</string>
     <string name="error_with_detail">%1$s (%2$s)</string>
     <string name="error_no_space">Yeterli boş alan yok</string>
