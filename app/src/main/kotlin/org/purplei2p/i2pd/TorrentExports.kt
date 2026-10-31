@@ -35,7 +35,8 @@ object TorrentExports {
     /** Copies by key, see [key]. */
     val state: StateFlow<Map<String, Progress>> = _state.asStateFlow()
 
-    fun key(tunnel: String, torrent: String) = "$tunnel\n$torrent"
+    /** A torrent by its info hash: a magnet link has no name until its metadata is received. */
+    fun key(tunnel: String, hash: String) = "$tunnel\n$hash"
 
     /** Copies [files] (relative to [dir], as the RPC names them) into the [tree] folder. */
     fun start(context: Context, key: String, dir: File, files: List<TorrentFile>, tree: Uri) {

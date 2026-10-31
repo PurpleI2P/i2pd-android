@@ -154,8 +154,8 @@ fun TorrentsScreen(tunnel: TunnelInfo, onBack: () -> Unit) {
         val dir = java.io.File(tunnel.values["torrentsdir"].orEmpty())
         action { client ->
             val files = client.files(torrent.id)
-            if (files.isEmpty()) throw IOException(torrent.name)
-            TorrentExports.start(context, TorrentExports.key(tunnel.name, torrent.name), dir, files, tree)
+            if (files.isEmpty()) throw IOException(torrent.displayName)
+            TorrentExports.start(context, TorrentExports.key(tunnel.name, torrent.hash), dir, files, tree)
         }
     }
 
@@ -177,7 +177,7 @@ fun TorrentsScreen(tunnel: TunnelInfo, onBack: () -> Unit) {
         // What was read for a torrent opened before is not shown for this one
         val shown = details?.takeIf { it.item.id == openedId }
         val item = shown?.item ?: torrents?.firstOrNull { it.id == openedId }
-        val exportKey = TorrentExports.key(tunnel.name, item?.name.orEmpty())
+        val exportKey = TorrentExports.key(tunnel.name, item?.hash.orEmpty())
         TorrentDetailsPage(
             title = item?.displayName.orEmpty(),
             details = shown,
@@ -270,9 +270,9 @@ fun TorrentsScreen(tunnel: TunnelInfo, onBack: () -> Unit) {
                             exporting = torrent
                             pickTarget.launch(null)
                         },
-                        export = exports[TorrentExports.key(tunnel.name, torrent.name)],
-                        onCancelExport = { TorrentExports.cancel(TorrentExports.key(tunnel.name, torrent.name)) },
-                        onDismissExport = { TorrentExports.dismiss(TorrentExports.key(tunnel.name, torrent.name)) },
+                        export = exports[TorrentExports.key(tunnel.name, torrent.hash)],
+                        onCancelExport = { TorrentExports.cancel(TorrentExports.key(tunnel.name, torrent.hash)) },
+                        onDismissExport = { TorrentExports.dismiss(TorrentExports.key(tunnel.name, torrent.hash)) },
                     )
                 }
             }
