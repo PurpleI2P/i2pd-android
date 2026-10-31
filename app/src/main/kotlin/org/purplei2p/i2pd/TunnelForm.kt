@@ -91,7 +91,7 @@ internal fun TunnelForm(
     val mainParams = TunnelParams.main(type)
     val allParams = TunnelParams.params(type) + TunnelParams.i2cp
     val paramErrors = allParams.associate { param ->
-        val value = values[param.key].orEmpty()
+        val value = values[param.key].orEmpty().trim()
         param.key to when {
             value.isEmpty() -> if (param.required) R.string.tissue_missing_param else null
             TunnelFile.validateParam(param, value) != null -> R.string.error_out_of_range
@@ -140,7 +140,7 @@ internal fun TunnelForm(
             if (type == TunnelType.TORRENTS && param.key == "rpcport") RpcPortHint(values)
         }
 
-        val keys = values["keys"].orEmpty()
+        val keys = values["keys"].orEmpty().trim()
         if (keys.isNotEmpty() && TunnelFile.isSharedKeys(keys)) {
             val authType = others.firstOrNull { it.first == "i2cp.leaseSetAuthType" }?.second?.toIntOrNull() ?: 0
             AddressRow(keys, encrypted = values["i2cp.leaseSetType"] == "5", clientAuth = authType > 0)
@@ -189,10 +189,11 @@ internal fun TunnelForm(
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(enabled = valid, onClick = {
-                val form = allParams.map { it.key to values[it.key].orEmpty() }
+                // Trimmed only here: trimmed on every change, a space could not be typed inside a value
+                val form = allParams.map { it.key to values[it.key].orEmpty().trim() }
                 session.run({
                     // i2pd only reads .torrent files from the directory, it does not create it
-                    if (type == TunnelType.TORRENTS) createTorrentsDir(values["torrentsdir"].orEmpty())
+                    if (type == TunnelType.TORRENTS) createTorrentsDir(values["torrentsdir"].orEmpty().trim())
                     if (file == null || info == null) {
                         val newValues = listOf("type" to type.id) + form.filter { it.second.isNotEmpty() } + others
                         if (target != null) session.tunnels.append(target.path, name, newValues)
@@ -254,7 +255,7 @@ private suspend fun saveTunnel(
 /** Without an RPC port the torrents screen cannot connect: says so and offers 9191 with a tap. */
 @Composable
 private fun RpcPortHint(values: MutableMap<String, String>) {
-    if ((values["rpcport"]?.toIntOrNull() ?: 0) > 0) return
+    if ((values["rpcport"]?.trim()?.toIntOrNull() ?: 0) > 0) return
     Text(stringResource(R.string.tunnels_rpcport_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(stringResource(R.string.tunnels_rpcport_suggest), style = MaterialTheme.typography.bodySmall)
@@ -318,7 +319,7 @@ private fun ParamField(type: TunnelType, param: TunnelParam, values: MutableMap<
     val numeric = param.kind == TunnelParamKind.PORT || param.kind == TunnelParamKind.NUMBER
     OutlinedTextField(
         value = values[param.key].orEmpty(),
-        onValueChange = { values[param.key] = it.trim() },
+        onValueChange = { values[param.key] = it },
         label = { Text(if (param.required) "$label *" else label) },
         placeholder = { param.defaultFor(type)?.takeIf { it.isNotEmpty() }?.let { Text(it) } },
         singleLine = true,

@@ -39,7 +39,7 @@ import org.purplei2p.i2pd.TorrentsStorage.Access
 @Composable
 internal fun TorrentsDirControls(values: MutableMap<String, String>) {
     val context = LocalContext.current
-    val path = values["torrentsdir"].orEmpty()
+    val path = values["torrentsdir"].orEmpty().trim()
     // Permissions are granted in system screens: checked again when the app comes back
     var resumed by remember { mutableIntStateOf(0) }
     LifecycleResumeEffect(Unit) {

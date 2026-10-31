@@ -373,7 +373,9 @@ private fun OptionDialog(
 ) {
     var text by rememberSaveable { mutableStateOf(initial) }
     var confirming by rememberSaveable { mutableStateOf(false) }
-    val error = ConfigEditor.validateValue(spec, ui.widget, text)
+    // Trimmed only when saved: trimmed on every change, a space could not be typed inside a value
+    val value = text.trim()
+    val error = ConfigEditor.validateValue(spec, ui.widget, value)
     val numeric = ui.widget is OptionWidget.Port || ui.widget is OptionWidget.RouterPort || ui.widget is OptionWidget.Number
 
     AlertDialog(
@@ -385,10 +387,10 @@ private fun OptionDialog(
                 if (widget is OptionWidget.Choice) {
                     widget.values.forEach { choice ->
                         Row(
-                            Modifier.fillMaxWidth().selectable(selected = text == choice, role = Role.RadioButton) { text = choice }.padding(vertical = 6.dp),
+                            Modifier.fillMaxWidth().selectable(selected = value == choice, role = Role.RadioButton) { text = choice }.padding(vertical = 6.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            RadioButton(selected = text == choice, onClick = null)
+                            RadioButton(selected = value == choice, onClick = null)
                             Text(
                                 (if (spec.name == "bandwidth") bandwidthText(choice) else null) ?: choice,
                                 Modifier.padding(start = 16.dp),
@@ -399,7 +401,7 @@ private fun OptionDialog(
                 if (widget !is OptionWidget.Choice || widget.allowCustom) {
                     OutlinedTextField(
                         value = text,
-                        onValueChange = { text = it.trim() },
+                        onValueChange = { text = it },
                         label = { if (widget is OptionWidget.Choice) Text(stringResource(R.string.value_custom)) },
                         singleLine = true,
                         isError = error != null && !error.warning,
@@ -415,7 +417,7 @@ private fun OptionDialog(
         confirmButton = {
             TextButton(
                 enabled = error == null || error.warning,
-                onClick = { if (error?.warning == true) confirming = true else onSave(text) },
+                onClick = { if (error?.warning == true) confirming = true else onSave(value) },
             ) { Text(stringResource(R.string.action_save)) }
         },
         dismissButton = {
@@ -431,7 +433,7 @@ private fun OptionDialog(
             onDismissRequest = { confirming = false },
             title = { Text(stringResource(R.string.warning_title)) },
             text = { Text(valueErrorText(spec.name, error)) },
-            confirmButton = { TextButton(onClick = { onSave(text) }) { Text(stringResource(R.string.action_save_anyway)) } },
+            confirmButton = { TextButton(onClick = { onSave(value) }) { Text(stringResource(R.string.action_save_anyway)) } },
             dismissButton = { TextButton(onClick = { confirming = false }) { Text(stringResource(android.R.string.cancel)) } },
         )
     }
