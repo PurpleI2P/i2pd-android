@@ -60,10 +60,11 @@ android {
     buildTypes {
         release {
             signingConfig = signingConfigs.findByName("release")
-            // R8 and resource shrinking: dex 23.6 -> 2.6 MB. JNI names are kept by native/consumer-rules.pro
+            // R8 and resource shrinking without renaming (proguard-rules.pro). JNI names are kept by
+            // native/consumer-rules.pro
             isMinifyEnabled = true
             isShrinkResources = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
 
