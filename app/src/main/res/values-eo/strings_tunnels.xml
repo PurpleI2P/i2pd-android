@@ -143,12 +143,15 @@
     <string name="torrents_eta">restas %1$s</string>
     <string name="torrents_ratio">proporcio %1$.2f</string>
     <string name="torrents_reannounce">Reanonci</string>
+    <string name="torrents_verify">Kontroli</string>
     <string name="torrents_start_all">Startigi ĉiujn</string>
     <string name="torrents_stop_all">Haltigi ĉiujn</string>
     <string name="torrents_remove_confirm">Ĉu forigi %1$s?</string>
     <string name="torrents_remove_data">Forigi ankaŭ la elŝutitajn dosierojn</string>
     <string name="torrents_stats">Torentoj: %1$d, aktivaj: %2$d · ↓ %3$s ↑ %4$s</string>
     <string name="torrents_dht">DHT-nodoj: %1$d</string>
+    <string name="torrents_dht_off">DHT estas malŝaltita</string>
+    <string name="torrents_dht_hint">Ĝis la enkursigilo restartos: ĉe starto decidas la opcio dht de la tunelo</string>
     <string name="torrents_dir_internal">Interna memoro</string>
     <string name="torrents_dir_sd">Memorkarto</string>
     <string name="torrents_dir_pick">Elekti dosierujon</string>
@@ -177,6 +180,10 @@
     <string name="torrent_peers">Samtavolanoj</string>
     <string name="torrent_pieces">Pecoj</string>
     <string name="torrent_pieces_value">%1$d × %2$s</string>
+    <string name="torrent_available">Havebla ĉe samtavolanoj</string>
+    <string name="torrent_legend_have">Havata</string>
+    <string name="torrent_legend_peers">Ĉe samtavolanoj</string>
+    <string name="torrent_legend_missing">Neniu havas</string>
     <string name="torrent_hash">Info hash</string>
     <string name="torrent_folder">Dosierujo</string>
     <string name="torrent_peer_incoming">envenanta</string>

@@ -143,12 +143,15 @@
     <string name="torrents_eta">%1$s مانده</string>
     <string name="torrents_ratio">نسبت %1$.2f</string>
     <string name="torrents_reannounce">اعلام دوباره</string>
+    <string name="torrents_verify">بررسی</string>
     <string name="torrents_start_all">شروع همه</string>
     <string name="torrents_stop_all">توقف همه</string>
     <string name="torrents_remove_confirm">%1$s حذف شود؟</string>
     <string name="torrents_remove_data">پرونده‌های بارگیری‌شده هم حذف شوند</string>
     <string name="torrents_stats">تورنت‌ها: %1$d، فعال: %2$d · ↓ %3$s ↑ %4$s</string>
     <string name="torrents_dht">گره‌های DHT: %1$d</string>
+    <string name="torrents_dht_off">DHT خاموش است</string>
+    <string name="torrents_dht_hint">تا راه‌اندازی دوباره روتر: هنگام شروع، گزینه dht تونل تعیین می‌کند</string>
     <string name="torrents_dir_internal">حافظهٔ داخلی</string>
     <string name="torrents_dir_sd">کارت حافظه</string>
     <string name="torrents_dir_pick">انتخاب پوشه</string>
@@ -177,6 +180,10 @@
     <string name="torrent_peers">همتاها</string>
     <string name="torrent_pieces">قطعه‌ها</string>
     <string name="torrent_pieces_value">%1$d × %2$s</string>
+    <string name="torrent_available">موجود نزد همتایان</string>
+    <string name="torrent_legend_have">موجود</string>
+    <string name="torrent_legend_peers">نزد همتایان</string>
+    <string name="torrent_legend_missing">هیچ‌کس ندارد</string>
     <string name="torrent_hash">Info hash</string>
     <string name="torrent_folder">پوشه</string>
     <string name="torrent_peer_incoming">ورودی</string>

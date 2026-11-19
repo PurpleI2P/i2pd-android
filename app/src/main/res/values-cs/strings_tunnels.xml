@@ -143,12 +143,15 @@
     <string name="torrents_eta">zbývá %1$s</string>
     <string name="torrents_ratio">poměr %1$.2f</string>
     <string name="torrents_reannounce">Znovu ohlásit</string>
+    <string name="torrents_verify">Ověřit</string>
     <string name="torrents_start_all">Spustit vše</string>
     <string name="torrents_stop_all">Zastavit vše</string>
     <string name="torrents_remove_confirm">Odstranit %1$s?</string>
     <string name="torrents_remove_data">Smazat i stažené soubory</string>
     <string name="torrents_stats">Torrenty: %1$d, aktivní: %2$d · ↓ %3$s ↑ %4$s</string>
     <string name="torrents_dht">Uzly DHT: %1$d</string>
+    <string name="torrents_dht_off">DHT je vypnuté</string>
+    <string name="torrents_dht_hint">Do restartu routeru: při spuštění rozhoduje volba dht tunelu</string>
     <string name="torrents_dir_internal">Vnitřní úložiště</string>
     <string name="torrents_dir_sd">Paměťová karta</string>
     <string name="torrents_dir_pick">Vybrat složku</string>
@@ -177,6 +180,10 @@
     <string name="torrent_peers">Peery</string>
     <string name="torrent_pieces">Části</string>
     <string name="torrent_pieces_value">%1$d × %2$s</string>
+    <string name="torrent_available">Dostupné u peerů</string>
+    <string name="torrent_legend_have">Staženo</string>
+    <string name="torrent_legend_peers">U peerů</string>
+    <string name="torrent_legend_missing">Nemá nikdo</string>
     <string name="torrent_hash">Info hash</string>
     <string name="torrent_folder">Složka</string>
     <string name="torrent_peer_incoming">příchozí</string>

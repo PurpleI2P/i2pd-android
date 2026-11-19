@@ -143,12 +143,15 @@
     <string name="torrents_eta">%1$s restant</string>
     <string name="torrents_ratio">ratio %1$.2f</string>
     <string name="torrents_reannounce">Réannoncer</string>
+    <string name="torrents_verify">Vérifier</string>
     <string name="torrents_start_all">Tout démarrer</string>
     <string name="torrents_stop_all">Tout arrêter</string>
     <string name="torrents_remove_confirm">Supprimer %1$s ?</string>
     <string name="torrents_remove_data">Supprimer aussi les fichiers téléchargés</string>
     <string name="torrents_stats">Torrents : %1$d, actifs : %2$d · ↓ %3$s ↑ %4$s</string>
     <string name="torrents_dht">Nœuds DHT : %1$d</string>
+    <string name="torrents_dht_off">DHT désactivé</string>
+    <string name="torrents_dht_hint">Jusqu’au redémarrage du routeur : au démarrage, l’option dht du tunnel décide</string>
     <string name="torrents_dir_internal">Stockage interne</string>
     <string name="torrents_dir_sd">Carte mémoire</string>
     <string name="torrents_dir_pick">Choisir un dossier</string>
@@ -177,6 +180,10 @@
     <string name="torrent_peers">Pairs</string>
     <string name="torrent_pieces">Pièces</string>
     <string name="torrent_pieces_value">%1$d × %2$s</string>
+    <string name="torrent_available">Disponible chez les pairs</string>
+    <string name="torrent_legend_have">Obtenu</string>
+    <string name="torrent_legend_peers">Chez les pairs</string>
+    <string name="torrent_legend_missing">Personne</string>
     <string name="torrent_hash">Info hash</string>
     <string name="torrent_folder">Dossier</string>
     <string name="torrent_peer_incoming">entrant</string>

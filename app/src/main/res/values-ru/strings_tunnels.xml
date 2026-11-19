@@ -147,12 +147,15 @@
     <string name="torrents_eta">осталось %1$s</string>
     <string name="torrents_ratio">рейтинг %1$.2f</string>
     <string name="torrents_reannounce">Переанонсировать</string>
+    <string name="torrents_verify">Проверить</string>
     <string name="torrents_start_all">Запустить все</string>
     <string name="torrents_stop_all">Остановить все</string>
     <string name="torrents_remove_confirm">Удалить %1$s?</string>
     <string name="torrents_remove_data">Удалить и скачанные файлы</string>
     <string name="torrents_stats">Торрентов: %1$d, активных: %2$d · ↓ %3$s ↑ %4$s</string>
     <string name="torrents_dht">Узлов DHT: %1$d</string>
+    <string name="torrents_dht_off">DHT выключен</string>
+    <string name="torrents_dht_hint">До перезапуска роутера: при запуске это решает опция dht туннеля</string>
     <string name="torrents_dir_internal">Внутренняя память</string>
     <string name="torrents_dir_sd">Карта памяти</string>
     <string name="torrents_dir_pick">Выбрать папку</string>
@@ -181,6 +184,10 @@
     <string name="torrent_peers">Пиры</string>
     <string name="torrent_pieces">Куски</string>
     <string name="torrent_pieces_value">%1$d × %2$s</string>
+    <string name="torrent_available">Есть у пиров</string>
+    <string name="torrent_legend_have">Есть</string>
+    <string name="torrent_legend_peers">У пиров</string>
+    <string name="torrent_legend_missing">Нет ни у кого</string>
     <string name="torrent_hash">Info hash</string>
     <string name="torrent_folder">Папка</string>
     <string name="torrent_peer_incoming">входящее</string>

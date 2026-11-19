@@ -143,12 +143,15 @@
     <string name="torrents_eta">kalan %1$s</string>
     <string name="torrents_ratio">oran %1$.2f</string>
     <string name="torrents_reannounce">Yeniden duyur</string>
+    <string name="torrents_verify">Doğrula</string>
     <string name="torrents_start_all">Tümünü başlat</string>
     <string name="torrents_stop_all">Tümünü durdur</string>
     <string name="torrents_remove_confirm">%1$s kaldırılsın mı?</string>
     <string name="torrents_remove_data">İndirilen dosyaları da sil</string>
     <string name="torrents_stats">Torrentler: %1$d, etkin: %2$d · ↓ %3$s ↑ %4$s</string>
     <string name="torrents_dht">DHT düğümleri: %1$d</string>
+    <string name="torrents_dht_off">DHT kapalı</string>
+    <string name="torrents_dht_hint">Yönlendirici yeniden başlayana kadar: başlangıçta tünelin dht seçeneği belirler</string>
     <string name="torrents_dir_internal">Dahili depolama</string>
     <string name="torrents_dir_sd">Hafıza kartı</string>
     <string name="torrents_dir_pick">Klasör seç</string>
@@ -177,6 +180,10 @@
     <string name="torrent_peers">Eşler</string>
     <string name="torrent_pieces">Parçalar</string>
     <string name="torrent_pieces_value">%1$d × %2$s</string>
+    <string name="torrent_available">Eşlerde mevcut</string>
+    <string name="torrent_legend_have">Mevcut</string>
+    <string name="torrent_legend_peers">Eşlerde</string>
+    <string name="torrent_legend_missing">Kimsede yok</string>
     <string name="torrent_hash">Info hash</string>
     <string name="torrent_folder">Klasör</string>
     <string name="torrent_peer_incoming">gelen</string>

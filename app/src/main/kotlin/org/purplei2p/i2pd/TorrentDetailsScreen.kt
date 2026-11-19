@@ -2,8 +2,10 @@ package org.purplei2p.i2pd
 
 import android.util.Base64
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
@@ -12,11 +14,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -31,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
@@ -63,6 +68,7 @@ internal fun TorrentDetailsPage(
     onStart: () -> Unit,
     onStop: () -> Unit,
     onReannounce: () -> Unit,
+    onVerify: () -> Unit,
     onRemove: () -> Unit,
     onSave: () -> Unit,
     export: TorrentExports.Progress?,
@@ -85,14 +91,18 @@ internal fun TorrentDetailsPage(
             val gettingMetadata = torrent.metadataPercent < 1.0
             Text(
                 listOf(
-                    stringResource(if (gettingMetadata) R.string.torrents_metadata else torrent.status.label),
+                    torrent.statusText(),
                     "${(torrent.percentDone * 100).toInt()}%",
                     RouterStateText.bytes(context, torrent.sizeWhenDone),
                 ).joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall,
             )
             LinearProgressIndicator(progress = { torrent.percentDone.toFloat().coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth())
-            if (details.pieceCount > 0) PieceMap(details.pieces, details.pieceCount)
+            if (details.pieceCount > 0) {
+                PieceMap(details.pieces, details.piecesAvailable, details.pieceCount)
+                // A complete torrent has all its pieces: one colour, nothing to explain
+                if (torrent.leftUntilDone > 0) PieceLegend()
+            }
             torrent.error?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
             export?.let { ExportProgress(it, onCancelExport, onDismissExport) }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -105,6 +115,10 @@ internal fun TorrentDetailsPage(
                 val finished = !gettingMetadata && torrent.sizeWhenDone > 0 && torrent.leftUntilDone == 0L
                 if (finished && (export == null || export.done || export.error != null)) {
                     TextButton(onClick = onSave) { Text(stringResource(R.string.torrents_save_to)) }
+                }
+                // i2pd verifies complete torrents only
+                if (finished && torrent.status != TorrentStatus.VERIFYING && torrent.status != TorrentStatus.QUEUED_TO_VERIFY) {
+                    TextButton(onClick = onVerify) { Text(stringResource(R.string.torrents_verify)) }
                 }
                 TextButton(onClick = onRemove) { Text(stringResource(R.string.action_remove), color = MaterialTheme.colorScheme.error) }
             }
@@ -132,10 +146,14 @@ internal fun TorrentDetailsPage(
     }
 }
 
-/** One cell per piece, or per run of pieces when there are more than fit: the share of verified ones. */
+/**
+ * One cell per piece, or per run of pieces when there are more than fit: the share of verified ones,
+ * or, in a cell without them, of the missing ones connected peers have.
+ */
 @Composable
-private fun PieceMap(pieces: ByteArray, count: Int) {
+private fun PieceMap(pieces: ByteArray, available: ByteArray, count: Int) {
     val done = MaterialTheme.colorScheme.primary
+    val atPeers = MaterialTheme.colorScheme.tertiary
     val missing = MaterialTheme.colorScheme.surfaceVariant
     Canvas(Modifier.fillMaxWidth().height(16.dp).padding(vertical = 2.dp)) {
         val cells = minOf(count, (size.width / 3.dp.toPx()).toInt().coerceAtLeast(1))
@@ -143,13 +161,40 @@ private fun PieceMap(pieces: ByteArray, count: Int) {
         for (cell in 0 until cells) {
             val from = cell * count / cells
             val to = maxOf(from + 1, (cell + 1) * count / cells)
-            val have = (from until to).count { piece -> piece / 8 < pieces.size && (pieces[piece / 8].toInt() shr (7 - piece % 8)) and 1 == 1 }
+            val have = (from until to).count { hasPiece(pieces, it) }
             val share = have.toFloat() / (to - from)
             drawRect(missing, Offset(cell * width, 0f), Size(width, size.height))
-            if (share > 0f) drawRect(done.copy(alpha = 0.3f + 0.7f * share), Offset(cell * width, 0f), Size(width, size.height))
+            if (share > 0f) {
+                drawRect(done.copy(alpha = 0.3f + 0.7f * share), Offset(cell * width, 0f), Size(width, size.height))
+            } else {
+                val shareAtPeers = (from until to).count { hasPiece(available, it) }.toFloat() / (to - from)
+                if (shareAtPeers > 0f) drawRect(atPeers.copy(alpha = 0.2f + 0.4f * shareAtPeers), Offset(cell * width, 0f), Size(width, size.height))
+            }
         }
     }
 }
+
+/** Colours of [PieceMap]. */
+@Composable
+private fun PieceLegend() {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        LegendItem(MaterialTheme.colorScheme.primary, stringResource(R.string.torrent_legend_have))
+        LegendItem(MaterialTheme.colorScheme.tertiary.copy(alpha = 0.5f), stringResource(R.string.torrent_legend_peers))
+        LegendItem(MaterialTheme.colorScheme.surfaceVariant, stringResource(R.string.torrent_legend_missing))
+    }
+}
+
+@Composable
+private fun LegendItem(color: Color, label: String) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Box(Modifier.size(10.dp).background(color, RoundedCornerShape(2.dp)))
+        Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/** Whether [bitfield] has [piece]: the highest bit of the first byte is piece 0. */
+private fun hasPiece(bitfield: ByteArray, piece: Int): Boolean =
+    piece / 8 < bitfield.size && (bitfield[piece / 8].toInt() shr (7 - piece % 8)) and 1 == 1
 
 private fun LazyListScope.overview(details: TorrentDetails, folder: String) {
     val torrent = details.item
@@ -170,6 +215,11 @@ private fun LazyListScope.overview(details: TorrentDetails, folder: String) {
             InfoRow(stringResource(R.string.torrent_peers), stringResource(R.string.torrents_peers, torrent.peersConnected, torrent.peersSendingToUs, torrent.peersGettingFromUs))
             if (details.pieceCount > 0) {
                 InfoRow(stringResource(R.string.torrent_pieces), stringResource(R.string.torrent_pieces_value, details.pieceCount, RouterStateText.bytes(context, details.pieceSize)))
+                // What can be downloaded from the connected peers: the pieces here and theirs
+                if (torrent.leftUntilDone > 0) {
+                    val reachable = (0 until details.pieceCount).count { hasPiece(details.pieces, it) || hasPiece(details.piecesAvailable, it) }
+                    InfoRow(stringResource(R.string.torrent_available), "${reachable * 100 / details.pieceCount}%")
+                }
             }
             if (torrent.hash.isNotEmpty()) InfoRow(stringResource(R.string.torrent_hash), torrent.hash, monospace = true, copy = torrent.hash)
             if (details.magnet.isNotEmpty()) InfoRow(stringResource(R.string.torrents_magnet), details.magnet, monospace = true, copy = details.magnet, maxLines = 2)
@@ -333,6 +383,14 @@ private fun b32OfIdentHash(identHash: String): String? = runCatching {
 /** The name, or the info hash of a magnet link without a name until its metadata is received. */
 internal val TorrentItem.displayName: String
     get() = name.ifEmpty { hash }
+
+/** Getting metadata, or the status; with the checked share while the data is verified. */
+@Composable
+internal fun TorrentItem.statusText(): String = when {
+    metadataPercent < 1.0 -> stringResource(R.string.torrents_metadata)
+    status == TorrentStatus.VERIFYING -> "${stringResource(status.label)} ${(recheckProgress * 100).toInt()}%"
+    else -> stringResource(status.label)
+}
 
 /** Uploaded to downloaded since the start of the router; null when nothing was downloaded. */
 internal val TorrentItem.sessionRatio: Double?

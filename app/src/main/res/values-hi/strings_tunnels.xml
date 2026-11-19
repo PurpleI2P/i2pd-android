@@ -143,12 +143,15 @@
     <string name="torrents_eta">%1$s बाकी</string>
     <string name="torrents_ratio">अनुपात %1$.2f</string>
     <string name="torrents_reannounce">फिर से घोषित करें</string>
+    <string name="torrents_verify">जाँचें</string>
     <string name="torrents_start_all">सभी शुरू करें</string>
     <string name="torrents_stop_all">सभी रोकें</string>
     <string name="torrents_remove_confirm">%1$s हटाएँ?</string>
     <string name="torrents_remove_data">डाउनलोड की गई फ़ाइलें भी हटाएँ</string>
     <string name="torrents_stats">टोरेंट: %1$d, सक्रिय: %2$d · ↓ %3$s ↑ %4$s</string>
     <string name="torrents_dht">DHT नोड: %1$d</string>
+    <string name="torrents_dht_off">DHT बंद है</string>
+    <string name="torrents_dht_hint">राउटर के दोबारा शुरू होने तक: शुरू होने पर सुरंग का dht विकल्प तय करता है</string>
     <string name="torrents_dir_internal">आंतरिक स्टोरेज</string>
     <string name="torrents_dir_sd">मेमोरी कार्ड</string>
     <string name="torrents_dir_pick">फ़ोल्डर चुनें</string>
@@ -177,6 +180,10 @@
     <string name="torrent_peers">पीयर</string>
     <string name="torrent_pieces">टुकड़े</string>
     <string name="torrent_pieces_value">%1$d × %2$s</string>
+    <string name="torrent_available">पीयर्स के पास उपलब्ध</string>
+    <string name="torrent_legend_have">मौजूद</string>
+    <string name="torrent_legend_peers">पीयर्स के पास</string>
+    <string name="torrent_legend_missing">किसी के पास नहीं</string>
     <string name="torrent_hash">Info hash</string>
     <string name="torrent_folder">फ़ोल्डर</string>
     <string name="torrent_peer_incoming">आने वाला</string>

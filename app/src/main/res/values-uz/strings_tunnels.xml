@@ -143,12 +143,15 @@
     <string name="torrents_eta">%1$s qoldi</string>
     <string name="torrents_ratio">nisbat %1$.2f</string>
     <string name="torrents_reannounce">Qayta eʼlon qilish</string>
+    <string name="torrents_verify">Tekshirish</string>
     <string name="torrents_start_all">Hammasini boshlash</string>
     <string name="torrents_stop_all">Hammasini to\'xtatish</string>
     <string name="torrents_remove_confirm">%1$s o‘chirilsinmi?</string>
     <string name="torrents_remove_data">Yuklab olingan fayllarni ham o‘chirish</string>
     <string name="torrents_stats">Torrentlar: %1$d, faol: %2$d · ↓ %3$s ↑ %4$s</string>
     <string name="torrents_dht">DHT tugunlari: %1$d</string>
+    <string name="torrents_dht_off">DHT oʻchirilgan</string>
+    <string name="torrents_dht_hint">Router qayta ishga tushguncha: ishga tushganda tunnelning dht parametri hal qiladi</string>
     <string name="torrents_dir_internal">Ichki xotira</string>
     <string name="torrents_dir_sd">Xotira kartasi</string>
     <string name="torrents_dir_pick">Jildni tanlash</string>
@@ -177,6 +180,10 @@
     <string name="torrent_peers">Peerlar</string>
     <string name="torrent_pieces">Bo‘laklar</string>
     <string name="torrent_pieces_value">%1$d × %2$s</string>
+    <string name="torrent_available">Peerlarda mavjud</string>
+    <string name="torrent_legend_have">Bor</string>
+    <string name="torrent_legend_peers">Peerlarda</string>
+    <string name="torrent_legend_missing">Hech kimda yoʻq</string>
     <string name="torrent_hash">Info hash</string>
     <string name="torrent_folder">Jild</string>
     <string name="torrent_peer_incoming">kiruvchi</string>

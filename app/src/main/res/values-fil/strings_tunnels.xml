@@ -143,12 +143,15 @@
     <string name="torrents_eta">%1$s na lang</string>
     <string name="torrents_ratio">ratio %1$.2f</string>
     <string name="torrents_reannounce">I-announce muli</string>
+    <string name="torrents_verify">I-verify</string>
     <string name="torrents_start_all">Simulan lahat</string>
     <string name="torrents_stop_all">Ihinto lahat</string>
     <string name="torrents_remove_confirm">Alisin ang %1$s?</string>
     <string name="torrents_remove_data">Burahin din ang mga na-download na file</string>
     <string name="torrents_stats">Mga torrent: %1$d, aktibo: %2$d · ↓ %3$s ↑ %4$s</string>
     <string name="torrents_dht">Mga DHT node: %1$d</string>
+    <string name="torrents_dht_off">Naka-off ang DHT</string>
+    <string name="torrents_dht_hint">Hanggang mag-restart ang router: sa pagsisimula, ang opsyong dht ng tunnel ang magpapasya</string>
     <string name="torrents_dir_internal">Internal storage</string>
     <string name="torrents_dir_sd">Memory card</string>
     <string name="torrents_dir_pick">Pumili ng folder</string>
@@ -177,6 +180,10 @@
     <string name="torrent_peers">Mga peer</string>
     <string name="torrent_pieces">Mga piraso</string>
     <string name="torrent_pieces_value">%1$d × %2$s</string>
+    <string name="torrent_available">Available sa mga peer</string>
+    <string name="torrent_legend_have">Mayroon</string>
+    <string name="torrent_legend_peers">Nasa mga peer</string>
+    <string name="torrent_legend_missing">Walang mayroon</string>
     <string name="torrent_hash">Info hash</string>
     <string name="torrent_folder">Folder</string>
     <string name="torrent_peer_incoming">papasok</string>

@@ -46,6 +46,8 @@ data class TorrentItem(
     val downloaded: Long,
     val uploaded: Long,
     val error: String?,
+    /** Share of pieces checked while [status] is VERIFYING, from 0 to 1. */
+    val recheckProgress: Double = 0.0,
 )
 
 /**
@@ -85,7 +87,8 @@ data class TorrentTracker(
 
 /**
  * Everything the torrent page shows. [pieces] is the bitfield of verified pieces, the highest bit of
- * the first byte for piece 0.
+ * the first byte for piece 0; [piecesAvailable] the same for pieces connected peers have (all of
+ * them for a complete torrent).
  */
 class TorrentDetails(
     val item: TorrentItem,
@@ -93,10 +96,14 @@ class TorrentDetails(
     val pieceCount: Int,
     val pieceSize: Long,
     val pieces: ByteArray,
+    val piecesAvailable: ByteArray,
     val files: List<TorrentFile>,
     val peers: List<TorrentPeer>,
     val trackers: List<TorrentTracker>,
 )
+
+/** DHT of a torrents tunnel: [enabled] whether it runs, [nodes] the number of known nodes. */
+data class DhtStats(val enabled: Boolean, val nodes: Int)
 
 data class TorrentsStats(val torrentCount: Int, val activeCount: Int, val downloadSpeed: Long, val uploadSpeed: Long)
 
@@ -145,6 +152,7 @@ class TorrentsRpc(private val post: suspend (String) -> String) {
             pieceCount = t.optInt("pieceCount"),
             pieceSize = t.optLong("pieceSize"),
             pieces = decodeBase64(t.optString("pieces")),
+            piecesAvailable = decodeBase64(t.optString("piecesAvailable")),
             files = parseFiles(t),
             peers = t.optJSONArray("peers").objects().map { p ->
                 val flags = p.optString("flagStr")
@@ -195,6 +203,12 @@ class TorrentsRpc(private val post: suspend (String) -> String) {
 
     suspend fun reannounce(ids: List<Int>) = call("torrent-reannounce", ids(ids)).let { }
 
+    /**
+     * Checks the downloaded data of a complete torrent against its piece hashes. i2pd takes the first
+     * id only, verifies one torrent of the tunnel at a time and ignores the others silently.
+     */
+    suspend fun verify(id: Int) = call("torrent-verify", ids(listOf(id))).let { }
+
     /** Removes torrents, with their downloaded files when [deleteData]. */
     suspend fun remove(ids: List<Int>, deleteData: Boolean) =
         call("torrent-remove", ids(ids).put("delete-local-data", deleteData)).let { }
@@ -212,8 +226,13 @@ class TorrentsRpc(private val post: suspend (String) -> String) {
         )
     }
 
-    /** Number of known DHT nodes, null when the tunnel has no DHT. */
-    suspend fun dhtNodes(): Int? = call("dht-stats").let { if (it.has("numNodes")) it.optInt("numNodes") else null }
+    suspend fun dht(): DhtStats = call("dht-stats").let { DhtStats(it.optBoolean("supported"), it.optInt("numNodes")) }
+
+    /**
+     * Starts or stops the DHT of the tunnel until the router restarts; the "dht" option of the tunnel
+     * decides at start. i2pd applies it asynchronously, right after the call dht-stats may be old.
+     */
+    suspend fun setDht(enabled: Boolean) = call("session-set", JSONObject().put("dht-enabled", enabled)).let { }
 
     // An empty id list would mean "all torrents" to i2pd: never sent by mistake
     private fun ids(ids: List<Int>): JSONObject {
@@ -251,6 +270,7 @@ class TorrentsRpc(private val post: suspend (String) -> String) {
         downloaded = t.optLong("downloadedEver"),
         uploaded = t.optLong("uploadedEver"),
         error = t.optString("errorString").takeIf { t.optInt("error") != 0 && it.isNotEmpty() },
+        recheckProgress = t.optDouble("recheckProgress", 0.0),
     )
 
     companion object {
@@ -258,12 +278,12 @@ class TorrentsRpc(private val post: suspend (String) -> String) {
         private val FIELDS = listOf(
             "id", "name", "hashString", "status", "percentDone", "metadataPercentComplete", "sizeWhenDone", "leftUntilDone",
             "rateDownload", "rateUpload", "peersConnected", "peersSendingToUs", "peersGettingFromUs",
-            "eta", "downloadedEver", "uploadedEver", "error", "errorString",
+            "eta", "downloadedEver", "uploadedEver", "error", "errorString", "recheckProgress",
         )
 
-        /** Fields of the torrent page; "pieces" and "peers" are too heavy for the list. */
+        /** Fields of the torrent page; pieces and peers are too heavy for the list. */
         private val DETAIL_FIELDS = listOf(
-            "magnetLink", "pieceCount", "pieceSize", "pieces", "files", "peers", "trackerStats",
+            "magnetLink", "pieceCount", "pieceSize", "pieces", "piecesAvailable", "files", "peers", "trackerStats",
         )
 
         /**

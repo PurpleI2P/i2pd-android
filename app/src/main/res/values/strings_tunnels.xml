@@ -149,12 +149,15 @@
     <string name="torrents_eta">%1$s left</string>
     <string name="torrents_ratio">ratio %1$.2f</string>
     <string name="torrents_reannounce">Reannounce</string>
+    <string name="torrents_verify">Verify</string>
     <string name="torrents_start_all">Start all</string>
     <string name="torrents_stop_all">Stop all</string>
     <string name="torrents_remove_confirm">Remove %1$s?</string>
     <string name="torrents_remove_data">Also delete downloaded files</string>
     <string name="torrents_stats">Torrents: %1$d, active: %2$d · ↓ %3$s ↑ %4$s</string>
     <string name="torrents_dht">DHT nodes: %1$d</string>
+    <string name="torrents_dht_off">DHT is off</string>
+    <string name="torrents_dht_hint">Until the router restarts: at start, the dht option of the tunnel decides</string>
     <string name="torrents_dir_internal">Internal storage</string>
     <string name="torrents_dir_sd">Memory card</string>
     <string name="torrents_dir_pick">Choose folder</string>
@@ -183,6 +186,10 @@
     <string name="torrent_peers">Peers</string>
     <string name="torrent_pieces">Pieces</string>
     <string name="torrent_pieces_value">%1$d × %2$s</string>
+    <string name="torrent_available">Available at peers</string>
+    <string name="torrent_legend_have">Have</string>
+    <string name="torrent_legend_peers">At peers</string>
+    <string name="torrent_legend_missing">Nobody has</string>
     <string name="torrent_hash">Info hash</string>
     <string name="torrent_folder">Folder</string>
     <string name="torrent_peer_incoming">incoming</string>

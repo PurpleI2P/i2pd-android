@@ -143,12 +143,15 @@
     <string name="torrents_eta">au rămas %1$s</string>
     <string name="torrents_ratio">raport %1$.2f</string>
     <string name="torrents_reannounce">Reanunță</string>
+    <string name="torrents_verify">Verifică</string>
     <string name="torrents_start_all">Pornește toate</string>
     <string name="torrents_stop_all">Oprește toate</string>
     <string name="torrents_remove_confirm">Elimini %1$s?</string>
     <string name="torrents_remove_data">Șterge și fișierele descărcate</string>
     <string name="torrents_stats">Torrente: %1$d, active: %2$d · ↓ %3$s ↑ %4$s</string>
     <string name="torrents_dht">Noduri DHT: %1$d</string>
+    <string name="torrents_dht_off">DHT este oprit</string>
+    <string name="torrents_dht_hint">Până la repornirea routerului: la pornire decide opțiunea dht a tunelului</string>
     <string name="torrents_dir_internal">Memorie internă</string>
     <string name="torrents_dir_sd">Card de memorie</string>
     <string name="torrents_dir_pick">Alege dosarul</string>
@@ -177,6 +180,10 @@
     <string name="torrent_peers">Peeri</string>
     <string name="torrent_pieces">Bucăți</string>
     <string name="torrent_pieces_value">%1$d × %2$s</string>
+    <string name="torrent_available">Disponibil la peeri</string>
+    <string name="torrent_legend_have">Descărcat</string>
+    <string name="torrent_legend_peers">La peeri</string>
+    <string name="torrent_legend_missing">Nimeni nu are</string>
     <string name="torrent_hash">Info hash</string>
     <string name="torrent_folder">Dosar</string>
     <string name="torrent_peer_incoming">de intrare</string>

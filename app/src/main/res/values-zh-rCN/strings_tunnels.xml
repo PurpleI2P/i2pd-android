@@ -143,12 +143,15 @@
     <string name="torrents_eta">剩余 %1$s</string>
     <string name="torrents_ratio">分享率 %1$.2f</string>
     <string name="torrents_reannounce">重新汇报</string>
+    <string name="torrents_verify">校验</string>
     <string name="torrents_start_all">全部开始</string>
     <string name="torrents_stop_all">全部停止</string>
     <string name="torrents_remove_confirm">删除 %1$s？</string>
     <string name="torrents_remove_data">同时删除已下载的文件</string>
     <string name="torrents_stats">种子：%1$d，活动：%2$d · ↓ %3$s ↑ %4$s</string>
     <string name="torrents_dht">DHT 节点：%1$d</string>
+    <string name="torrents_dht_off">DHT 已关闭</string>
+    <string name="torrents_dht_hint">在路由器重启之前有效：启动时由隧道的 dht 选项决定</string>
     <string name="torrents_dir_internal">内部存储</string>
     <string name="torrents_dir_sd">存储卡</string>
     <string name="torrents_dir_pick">选择文件夹</string>
@@ -177,6 +180,10 @@
     <string name="torrent_peers">节点</string>
     <string name="torrent_pieces">分块</string>
     <string name="torrent_pieces_value">%1$d × %2$s</string>
+    <string name="torrent_available">对等节点可提供</string>
+    <string name="torrent_legend_have">已有</string>
+    <string name="torrent_legend_peers">对等节点有</string>
+    <string name="torrent_legend_missing">无人拥有</string>
     <string name="torrent_hash">Info hash</string>
     <string name="torrent_folder">文件夹</string>
     <string name="torrent_peer_incoming">传入</string>

@@ -120,7 +120,7 @@ class TorrentsRpcTest {
         val server = FakeServer(
             """{"result":"success","arguments":{"torrents":[{"id":3,"name":"a","status":4,"percentDone":0.5,
                "hashString":"8A3F","magnetLink":"magnet:?xt=urn:btih:8A3F","pieceCount":10,"pieceSize":524288,
-               "pieces":"wEA=","downloadedEver":2000,"uploadedEver":500,
+               "pieces":"wEA=","piecesAvailable":"4MA=","downloadedEver":2000,"uploadedEver":500,
                "files":[{"name":"a/b.iso","length":4000,"bytesCompleted":1000},
                  {"name":"a/c.txt","length":0,"bytesCompleted":0}],
                "peers":[{"address":"kX9q","identHash":"kX9q~abc","clientName":"i2psnark","progress":0.71,
@@ -141,6 +141,8 @@ class TorrentsRpcTest {
         assertEquals(10, d.pieceCount)
         // "wEA=": pieces 0, 1 and 9 of 10
         assertEquals(listOf(0xC0.toByte(), 0x40.toByte()), d.pieces.toList())
+        // "4MA=": pieces 0, 1, 2, 8 and 9 at the peers
+        assertEquals(listOf(0xE0.toByte(), 0xC0.toByte()), d.piecesAvailable.toList())
         assertEquals(listOf(TorrentFile("a/b.iso", 4000, 1000), TorrentFile("a/c.txt", 0, 0)), d.files)
         assertEquals(2000L, d.item.downloaded)
         val (first, second) = d.peers
@@ -153,5 +155,35 @@ class TorrentsRpcTest {
         assertEquals("timeout", d.trackers[1].error)
         // A removed torrent
         assertNull(rpc.details(3))
+    }
+
+    @Test
+    fun `verify sends one id and recheck progress is read`() = runTest {
+        val server = FakeServer(
+            """{"result":"success","arguments":{},"tag":1}""",
+            """{"result":"success","arguments":{"torrents":[{"id":5,"name":"a","status":2,"recheckProgress":0.4}]},"tag":2}""",
+        )
+        val rpc = TorrentsRpc(server.post)
+        rpc.verify(5)
+        val t = rpc.torrents().single()
+        assertEquals("torrent-verify", server.requests[0].getString("method"))
+        assertEquals("[5]", server.requests[0].getJSONObject("arguments").getJSONArray("ids").toString())
+        assertEquals(TorrentStatus.VERIFYING, t.status)
+        assertEquals(0.4, t.recheckProgress, 0.0)
+    }
+
+    @Test
+    fun `DHT is read from dht-stats and switched through session-set`() = runTest {
+        val server = FakeServer(
+            """{"result":"success","arguments":{"supported":true,"numNodes":42,"numBuckets":3},"tag":1}""",
+            """{"result":"success","arguments":{},"tag":2}""",
+            """{"result":"success","arguments":{"supported":false},"tag":3}""",
+        )
+        val rpc = TorrentsRpc(server.post)
+        assertEquals(DhtStats(enabled = true, nodes = 42), rpc.dht())
+        rpc.setDht(false)
+        assertEquals(DhtStats(enabled = false, nodes = 0), rpc.dht())
+        assertEquals("session-set", server.requests[1].getString("method"))
+        assertEquals(false, server.requests[1].getJSONObject("arguments").getBoolean("dht-enabled"))
     }
 }

@@ -24,6 +24,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -51,6 +52,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.purplei2p.i2pd.config.TunnelInfo
+import org.purplei2p.i2pd.service.DhtStats
 import org.purplei2p.i2pd.service.RouterController
 import org.purplei2p.i2pd.service.RouterStateText
 import org.purplei2p.i2pd.service.TorrentAdded
@@ -69,7 +71,8 @@ private const val MAX_TORRENT_FILE = 10L * 1024 * 1024
 
 /**
  * Torrents of a torrents tunnel through its RPC server: list with progress, adding by a magnet link or
- * a .torrent file, start, stop, reannounce and removal. Refreshed every two seconds while visible.
+ * a .torrent file, start, stop, reannounce, verification and removal, the DHT of the tunnel. Refreshed
+ * every two seconds while visible.
  */
 @Composable
 fun TorrentsScreen(tunnel: TunnelInfo, onBack: () -> Unit) {
@@ -82,7 +85,8 @@ fun TorrentsScreen(tunnel: TunnelInfo, onBack: () -> Unit) {
 
     var torrents by remember { mutableStateOf<List<TorrentItem>?>(null) }
     var stats by remember { mutableStateOf<TorrentsStats?>(null) }
-    var dhtNodes by remember { mutableStateOf<Int?>(null) }
+    // Null when dht-stats failed: then there is no switch
+    var dht by remember { mutableStateOf<DhtStats?>(null) }
     var unreachable by remember { mutableStateOf<Throwable?>(null) }
     // Resource and its argument, turned into text when drawn (follows configuration changes)
     var message by remember { mutableStateOf<Pair<Int, String>?>(null) }
@@ -110,7 +114,7 @@ fun TorrentsScreen(tunnel: TunnelInfo, onBack: () -> Unit) {
             }
             torrents = client.torrents().sortedBy { it.displayName.lowercase() }
             stats = client.stats()
-            dhtNodes = runCatching { client.dhtNodes() }.getOrNull()
+            dht = runCatching { client.dht() }.getOrNull()
             unreachable = null
         } catch (e: IOException) {
             unreachable = e
@@ -188,6 +192,7 @@ fun TorrentsScreen(tunnel: TunnelInfo, onBack: () -> Unit) {
             onStart = { action { it.start(listOf(openedId)) } },
             onStop = { action { it.stop(listOf(openedId)) } },
             onReannounce = { action { it.reannounce(listOf(openedId)) } },
+            onVerify = { action { it.verify(openedId) } },
             onRemove = { removing = item },
             onSave = {
                 exporting = item
@@ -288,8 +293,15 @@ fun TorrentsScreen(tunnel: TunnelInfo, onBack: () -> Unit) {
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
-                            dhtNodes?.let {
-                                Text(stringResource(R.string.torrents_dht, it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            dht?.let { d ->
+                                DhtSwitch(d) { on ->
+                                    dht = d.copy(enabled = on)
+                                    // i2pd switches it asynchronously: dht-stats right away may still show the old state
+                                    action { client ->
+                                        client.setDht(on)
+                                        delay(500)
+                                    }
+                                }
                             }
                         }
                     }
@@ -326,6 +338,24 @@ fun TorrentsScreen(tunnel: TunnelInfo, onBack: () -> Unit) {
     }
 }
 
+/** DHT of the tunnel with its node count, switched until the router restarts. */
+@Composable
+private fun DhtSwitch(dht: DhtStats, onChange: (Boolean) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().toggleable(dht.enabled, role = Role.Switch, onValueChange = onChange).padding(top = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                if (dht.enabled) stringResource(R.string.torrents_dht, dht.nodes) else stringResource(R.string.torrents_dht_off),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Text(stringResource(R.string.torrents_dht_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Switch(checked = dht.enabled, onCheckedChange = null, modifier = Modifier.padding(start = 8.dp))
+    }
+}
+
 @Composable
 private fun TorrentCard(
     torrent: TorrentItem,
@@ -350,7 +380,7 @@ private fun TorrentCard(
             LinearProgressIndicator(progress = { torrent.percentDone.toFloat().coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth())
             Text(
                 listOf(
-                    stringResource(if (gettingMetadata) R.string.torrents_metadata else torrent.status.label),
+                    torrent.statusText(),
                     "${(torrent.percentDone * 100).toInt()}%",
                     RouterStateText.bytes(context, torrent.sizeWhenDone),
                 ).joinToString(" · "),
