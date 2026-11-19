@@ -15,7 +15,8 @@ import java.util.Locale
  *
  * Bundled assets: on the first start of an installation all of them are copied; an app update
  * only replaces the certificates and the web interface of torrents tunnels (torrents/web, from
- * i2pd contrib). Configuration and the address book belong to the user from then on, files deleted
+ * i2pd contrib). An update is a new version code or name: builds between releases keep the code
+ * and differ by the name ("git describe"), and may bring another i2pd with another web interface. Configuration and the address book belong to the user from then on, files deleted
  * or switched off by the user do not come back; downloads in torrents/ are not touched.
  */
 class DataDirPreparer(private val context: Context) {
@@ -27,7 +28,7 @@ class DataDirPreparer(private val context: Context) {
         if (!root.isDirectory && !root.mkdirs()) throw IOException("Cannot create $root")
 
         val stamp = File(root, ASSETS_STAMP)
-        val version = appVersionCode().toString()
+        val version = appVersion()
         when (stamp.takeIf { it.exists() }?.readText()?.trim()) {
             version -> Unit
             null -> {
@@ -79,14 +80,15 @@ class DataDirPreparer(private val context: Context) {
         }
     }
 
+    /** Version code and name, e.g. "3000003 3.0.0-27-g1c555ea". */
     @Suppress("DEPRECATION")
-    private fun appVersionCode(): Long {
+    private fun appVersion(): String {
         val info = if (Build.VERSION.SDK_INT >= 33) {
             context.packageManager.getPackageInfo(context.packageName, android.content.pm.PackageManager.PackageInfoFlags.of(0))
         } else {
             context.packageManager.getPackageInfo(context.packageName, 0)
         }
-        return PackageInfoCompat.getLongVersionCode(info)
+        return "${PackageInfoCompat.getLongVersionCode(info)} ${info.versionName.orEmpty()}"
     }
 
     /** Copies the bundled configuration files that are missing (after "reset to bundled"). */
