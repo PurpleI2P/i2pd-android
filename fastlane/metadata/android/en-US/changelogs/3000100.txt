@@ -1,0 +1,7 @@
+i2pd 3.0.0 with fixes from its main branch
+* Torrents: page of a torrent with its files, peers and trackers
+* Torrents: data verification with a queue, DHT switch, pieces at peers
+* Torrents: export of downloaded files into any folder
+* Logs: button to jump to the start or the end
+* Router settings: obsolete options hidden, values checked for "#"
+* Fixes: web console of a router on all interfaces, log scrolling

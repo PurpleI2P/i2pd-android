@@ -33,8 +33,8 @@ android {
         applicationId = "org.purplei2p.i2pd"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 3000000
-        versionName = gitVersionName ?: "3.0.0"
+        versionCode = 3000100
+        versionName = gitVersionName ?: "3.0.1"
     }
 
     splits {
