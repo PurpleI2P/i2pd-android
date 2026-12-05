@@ -144,6 +144,7 @@
     <string name="torrents_ratio">rapporto %1$.2f</string>
     <string name="torrents_reannounce">Riannuncia</string>
     <string name="torrents_verify">Verifica</string>
+    <string name="torrents_verify_cancel">Annulla verifica</string>
     <string name="torrents_start_all">Avvia tutti</string>
     <string name="torrents_stop_all">Ferma tutti</string>
     <string name="torrents_remove_confirm">Rimuovere %1$s?</string>

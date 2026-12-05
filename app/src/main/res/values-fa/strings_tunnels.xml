@@ -144,6 +144,7 @@
     <string name="torrents_ratio">نسبت %1$.2f</string>
     <string name="torrents_reannounce">اعلام دوباره</string>
     <string name="torrents_verify">بررسی</string>
+    <string name="torrents_verify_cancel">لغو بررسی</string>
     <string name="torrents_start_all">شروع همه</string>
     <string name="torrents_stop_all">توقف همه</string>
     <string name="torrents_remove_confirm">%1$s حذف شود؟</string>

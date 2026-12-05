@@ -144,6 +144,7 @@
     <string name="torrents_ratio">分享率 %1$.2f</string>
     <string name="torrents_reannounce">重新汇报</string>
     <string name="torrents_verify">校验</string>
+    <string name="torrents_verify_cancel">取消校验</string>
     <string name="torrents_start_all">全部开始</string>
     <string name="torrents_stop_all">全部停止</string>
     <string name="torrents_remove_confirm">删除 %1$s？</string>

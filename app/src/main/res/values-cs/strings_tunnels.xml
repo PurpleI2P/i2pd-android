@@ -144,6 +144,7 @@
     <string name="torrents_ratio">poměr %1$.2f</string>
     <string name="torrents_reannounce">Znovu ohlásit</string>
     <string name="torrents_verify">Ověřit</string>
+    <string name="torrents_verify_cancel">Zrušit ověření</string>
     <string name="torrents_start_all">Spustit vše</string>
     <string name="torrents_stop_all">Zastavit vše</string>
     <string name="torrents_remove_confirm">Odstranit %1$s?</string>

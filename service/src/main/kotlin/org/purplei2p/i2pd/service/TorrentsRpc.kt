@@ -46,6 +46,11 @@ data class TorrentItem(
     val downloaded: Long,
     val uploaded: Long,
     val error: String?,
+    /**
+     * Complete: verified and its files renamed from *.part. Not when [leftUntilDone] is 0 alone: i2pd
+     * verifies a downloaded torrent before it completes it, and may download failed pieces again.
+     */
+    val finished: Boolean = false,
     /** Share of pieces checked while [status] is VERIFYING, from 0 to 1. */
     val recheckProgress: Double = 0.0,
 )
@@ -204,8 +209,9 @@ class TorrentsRpc(private val post: suspend (String) -> String) {
     suspend fun reannounce(ids: List<Int>) = call("torrent-reannounce", ids(ids)).let { }
 
     /**
-     * Checks the downloaded data of a complete torrent against its piece hashes. i2pd takes the first
-     * id only, verifies one torrent of the tunnel at a time and ignores the others silently.
+     * Checks the downloaded data of a torrent against its piece hashes; failed pieces are downloaded
+     * again. A running torrent is stopped for the check and resumed after it. i2pd takes the first id
+     * only, verifies one torrent of the tunnel at a time and ignores the others silently.
      */
     suspend fun verify(id: Int) = call("torrent-verify", ids(listOf(id))).let { }
 
@@ -270,6 +276,7 @@ class TorrentsRpc(private val post: suspend (String) -> String) {
         downloaded = t.optLong("downloadedEver"),
         uploaded = t.optLong("uploadedEver"),
         error = t.optString("errorString").takeIf { t.optInt("error") != 0 && it.isNotEmpty() },
+        finished = t.optBoolean("isFinished"),
         recheckProgress = t.optDouble("recheckProgress", 0.0),
     )
 
@@ -278,7 +285,7 @@ class TorrentsRpc(private val post: suspend (String) -> String) {
         private val FIELDS = listOf(
             "id", "name", "hashString", "status", "percentDone", "metadataPercentComplete", "sizeWhenDone", "leftUntilDone",
             "rateDownload", "rateUpload", "peersConnected", "peersSendingToUs", "peersGettingFromUs",
-            "eta", "downloadedEver", "uploadedEver", "error", "errorString", "recheckProgress",
+            "eta", "downloadedEver", "uploadedEver", "error", "errorString", "isFinished", "recheckProgress",
         )
 
         /** Fields of the torrent page; pieces and peers are too heavy for the list. */

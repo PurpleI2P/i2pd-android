@@ -68,7 +68,10 @@ internal fun TorrentDetailsPage(
     onStart: () -> Unit,
     onStop: () -> Unit,
     onReannounce: () -> Unit,
+    /** In the verification queue of the app (TorrentVerifications). */
+    queuedToVerify: Boolean,
     onVerify: () -> Unit,
+    onCancelVerify: () -> Unit,
     onRemove: () -> Unit,
     onSave: () -> Unit,
     export: TorrentExports.Progress?,
@@ -91,7 +94,7 @@ internal fun TorrentDetailsPage(
             val gettingMetadata = torrent.metadataPercent < 1.0
             Text(
                 listOf(
-                    torrent.statusText(),
+                    torrent.statusText(queuedToVerify),
                     "${(torrent.percentDone * 100).toInt()}%",
                     RouterStateText.bytes(context, torrent.sizeWhenDone),
                 ).joinToString(" · "),
@@ -112,13 +115,14 @@ internal fun TorrentDetailsPage(
                     TextButton(onClick = onStop) { Text(stringResource(ServiceR.string.action_stop)) }
                 }
                 TextButton(onClick = onReannounce) { Text(stringResource(R.string.torrents_reannounce)) }
-                val finished = !gettingMetadata && torrent.sizeWhenDone > 0 && torrent.leftUntilDone == 0L
-                if (finished && (export == null || export.done || export.error != null)) {
+                if (torrent.finished && (export == null || export.done || export.error != null)) {
                     TextButton(onClick = onSave) { Text(stringResource(R.string.torrents_save_to)) }
                 }
-                // i2pd verifies complete torrents only
-                if (finished && torrent.status != TorrentStatus.VERIFYING && torrent.status != TorrentStatus.QUEUED_TO_VERIFY) {
-                    TextButton(onClick = onVerify) { Text(stringResource(R.string.torrents_verify)) }
+                // Without metadata there are no piece hashes to check against
+                when {
+                    queuedToVerify -> TextButton(onClick = onCancelVerify) { Text(stringResource(R.string.torrents_verify_cancel)) }
+                    !gettingMetadata && torrent.status != TorrentStatus.VERIFYING && torrent.status != TorrentStatus.QUEUED_TO_VERIFY ->
+                        TextButton(onClick = onVerify) { Text(stringResource(R.string.torrents_verify)) }
                 }
                 TextButton(onClick = onRemove) { Text(stringResource(R.string.action_remove), color = MaterialTheme.colorScheme.error) }
             }
@@ -384,10 +388,14 @@ private fun b32OfIdentHash(identHash: String): String? = runCatching {
 internal val TorrentItem.displayName: String
     get() = name.ifEmpty { hash }
 
-/** Getting metadata, or the status; with the checked share while the data is verified. */
+/**
+ * Getting metadata, or the status; with the checked share while the data is verified. A torrent in the
+ * verification queue of the app is shown as i2pd would show its own.
+ */
 @Composable
-internal fun TorrentItem.statusText(): String = when {
+internal fun TorrentItem.statusText(queuedToVerify: Boolean = false): String = when {
     metadataPercent < 1.0 -> stringResource(R.string.torrents_metadata)
+    queuedToVerify && status != TorrentStatus.VERIFYING -> stringResource(R.string.torrent_status_queued_verify)
     status == TorrentStatus.VERIFYING -> "${stringResource(status.label)} ${(recheckProgress * 100).toInt()}%"
     else -> stringResource(status.label)
 }

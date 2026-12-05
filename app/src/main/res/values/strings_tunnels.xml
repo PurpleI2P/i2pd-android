@@ -150,6 +150,7 @@
     <string name="torrents_ratio">ratio %1$.2f</string>
     <string name="torrents_reannounce">Reannounce</string>
     <string name="torrents_verify">Verify</string>
+    <string name="torrents_verify_cancel">Cancel verification</string>
     <string name="torrents_start_all">Start all</string>
     <string name="torrents_stop_all">Stop all</string>
     <string name="torrents_remove_confirm">Remove %1$s?</string>

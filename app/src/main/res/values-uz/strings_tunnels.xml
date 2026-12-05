@@ -144,6 +144,7 @@
     <string name="torrents_ratio">nisbat %1$.2f</string>
     <string name="torrents_reannounce">Qayta eʼlon qilish</string>
     <string name="torrents_verify">Tekshirish</string>
+    <string name="torrents_verify_cancel">Tekshirishni bekor qilish</string>
     <string name="torrents_start_all">Hammasini boshlash</string>
     <string name="torrents_stop_all">Hammasini to\'xtatish</string>
     <string name="torrents_remove_confirm">%1$s o‘chirilsinmi?</string>

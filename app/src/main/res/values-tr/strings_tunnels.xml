@@ -144,6 +144,7 @@
     <string name="torrents_ratio">oran %1$.2f</string>
     <string name="torrents_reannounce">Yeniden duyur</string>
     <string name="torrents_verify">Doğrula</string>
+    <string name="torrents_verify_cancel">Doğrulamayı iptal et</string>
     <string name="torrents_start_all">Tümünü başlat</string>
     <string name="torrents_stop_all">Tümünü durdur</string>
     <string name="torrents_remove_confirm">%1$s kaldırılsın mı?</string>

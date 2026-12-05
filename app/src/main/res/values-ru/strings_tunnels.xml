@@ -148,6 +148,7 @@
     <string name="torrents_ratio">рейтинг %1$.2f</string>
     <string name="torrents_reannounce">Переанонсировать</string>
     <string name="torrents_verify">Проверить</string>
+    <string name="torrents_verify_cancel">Отменить проверку</string>
     <string name="torrents_start_all">Запустить все</string>
     <string name="torrents_stop_all">Остановить все</string>
     <string name="torrents_remove_confirm">Удалить %1$s?</string>

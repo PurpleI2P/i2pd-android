@@ -144,6 +144,7 @@
     <string name="torrents_ratio">ratio %1$.2f</string>
     <string name="torrents_reannounce">I-announce muli</string>
     <string name="torrents_verify">I-verify</string>
+    <string name="torrents_verify_cancel">Kanselahin ang pag-verify</string>
     <string name="torrents_start_all">Simulan lahat</string>
     <string name="torrents_stop_all">Ihinto lahat</string>
     <string name="torrents_remove_confirm">Alisin ang %1$s?</string>

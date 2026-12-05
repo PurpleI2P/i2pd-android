@@ -96,6 +96,7 @@ fun TorrentsScreen(tunnel: TunnelInfo, onBack: () -> Unit) {
     var removing by remember { mutableStateOf<TorrentItem?>(null) }
     var exporting by remember { mutableStateOf<TorrentItem?>(null) }
     val exports by TorrentExports.state.collectAsStateWithLifecycle()
+    val queuedToVerify by TorrentVerifications.queued.collectAsStateWithLifecycle()
     // The torrent whose page is open, and what was last read for it
     var opened by rememberSaveable { mutableStateOf<Int?>(null) }
     var details by remember { mutableStateOf<TorrentDetails?>(null) }
@@ -192,7 +193,9 @@ fun TorrentsScreen(tunnel: TunnelInfo, onBack: () -> Unit) {
             onStart = { action { it.start(listOf(openedId)) } },
             onStop = { action { it.stop(listOf(openedId)) } },
             onReannounce = { action { it.reannounce(listOf(openedId)) } },
-            onVerify = { action { it.verify(openedId) } },
+            queuedToVerify = exportKey in queuedToVerify,
+            onVerify = { item?.let { TorrentVerifications.add(tunnel, it.hash) } },
+            onCancelVerify = { item?.let { TorrentVerifications.cancel(tunnel.name, it.hash) } },
             onRemove = { removing = item },
             onSave = {
                 exporting = item
@@ -275,6 +278,7 @@ fun TorrentsScreen(tunnel: TunnelInfo, onBack: () -> Unit) {
                             exporting = torrent
                             pickTarget.launch(null)
                         },
+                        queuedToVerify = TorrentExports.key(tunnel.name, torrent.hash) in queuedToVerify,
                         export = exports[TorrentExports.key(tunnel.name, torrent.hash)],
                         onCancelExport = { TorrentExports.cancel(TorrentExports.key(tunnel.name, torrent.hash)) },
                         onDismissExport = { TorrentExports.dismiss(TorrentExports.key(tunnel.name, torrent.hash)) },
@@ -365,6 +369,7 @@ private fun TorrentCard(
     onReannounce: () -> Unit,
     onRemove: () -> Unit,
     onSave: () -> Unit,
+    queuedToVerify: Boolean,
     export: TorrentExports.Progress?,
     onCancelExport: () -> Unit,
     onDismissExport: () -> Unit,
@@ -380,7 +385,7 @@ private fun TorrentCard(
             LinearProgressIndicator(progress = { torrent.percentDone.toFloat().coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth())
             Text(
                 listOf(
-                    torrent.statusText(),
+                    torrent.statusText(queuedToVerify),
                     "${(torrent.percentDone * 100).toInt()}%",
                     RouterStateText.bytes(context, torrent.sizeWhenDone),
                 ).joinToString(" · "),
@@ -405,8 +410,7 @@ private fun TorrentCard(
                     TextButton(onClick = onStop) { Text(stringResource(ServiceR.string.action_stop)) }
                 }
                 TextButton(onClick = onReannounce) { Text(stringResource(R.string.torrents_reannounce)) }
-                val finished = !gettingMetadata && torrent.sizeWhenDone > 0 && torrent.leftUntilDone == 0L
-                if (finished && (export == null || export.done || export.error != null)) {
+                if (torrent.finished && (export == null || export.done || export.error != null)) {
                     TextButton(onClick = onSave) { Text(stringResource(R.string.torrents_save_to)) }
                 }
                 TextButton(onClick = onRemove) { Text(stringResource(R.string.action_remove), color = MaterialTheme.colorScheme.error) }

@@ -144,6 +144,7 @@
     <string name="torrents_ratio">współczynnik %1$.2f</string>
     <string name="torrents_reannounce">Ogłoś ponownie</string>
     <string name="torrents_verify">Sprawdź</string>
+    <string name="torrents_verify_cancel">Anuluj sprawdzanie</string>
     <string name="torrents_start_all">Uruchom wszystkie</string>
     <string name="torrents_stop_all">Zatrzymaj wszystkie</string>
     <string name="torrents_remove_confirm">Usunąć %1$s?</string>

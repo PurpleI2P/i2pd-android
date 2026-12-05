@@ -144,6 +144,7 @@
     <string name="torrents_ratio">अनुपात %1$.2f</string>
     <string name="torrents_reannounce">फिर से घोषित करें</string>
     <string name="torrents_verify">जाँचें</string>
+    <string name="torrents_verify_cancel">जाँच रद्द करें</string>
     <string name="torrents_start_all">सभी शुरू करें</string>
     <string name="torrents_stop_all">सभी रोकें</string>
     <string name="torrents_remove_confirm">%1$s हटाएँ?</string>

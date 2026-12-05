@@ -144,6 +144,7 @@
     <string name="torrents_ratio">proporcio %1$.2f</string>
     <string name="torrents_reannounce">Reanonci</string>
     <string name="torrents_verify">Kontroli</string>
+    <string name="torrents_verify_cancel">Nuligi kontrolon</string>
     <string name="torrents_start_all">Startigi ĉiujn</string>
     <string name="torrents_stop_all">Haltigi ĉiujn</string>
     <string name="torrents_remove_confirm">Ĉu forigi %1$s?</string>

@@ -144,6 +144,7 @@
     <string name="torrents_ratio">raport %1$.2f</string>
     <string name="torrents_reannounce">Reanunță</string>
     <string name="torrents_verify">Verifică</string>
+    <string name="torrents_verify_cancel">Anulează verificarea</string>
     <string name="torrents_start_all">Pornește toate</string>
     <string name="torrents_stop_all">Oprește toate</string>
     <string name="torrents_remove_confirm">Elimini %1$s?</string>
