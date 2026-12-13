@@ -32,5 +32,5 @@
     <string name="about_issues">Relatar um problema</string>
     <string name="about_licenses">Licenças de código aberto</string>
     <string name="about_licenses_summary">Componentes do app e suas licenças</string>
-    <string name="about_versions">App %1$s · i2pd %2$s · %3$s</string>
+    <string name="about_versions">App %1$s\ni2pd %2$s\n%3$s</string>
 </resources>

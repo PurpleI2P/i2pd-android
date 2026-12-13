@@ -32,5 +32,5 @@
     <string name="about_issues">समस्या की रिपोर्ट करें</string>
     <string name="about_licenses">ओपन सोर्स लाइसेंस</string>
     <string name="about_licenses_summary">ऐप के घटक और उनके लाइसेंस</string>
-    <string name="about_versions">ऐप %1$s · i2pd %2$s · %3$s</string>
+    <string name="about_versions">ऐप %1$s\ni2pd %2$s\n%3$s</string>
 </resources>

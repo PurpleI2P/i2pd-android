@@ -32,5 +32,5 @@
     <string name="about_issues">Mag-ulat ng problema</string>
     <string name="about_licenses">Mga open source na lisensya</string>
     <string name="about_licenses_summary">Mga bahagi ng app at ang kanilang mga lisensya</string>
-    <string name="about_versions">App %1$s · i2pd %2$s · %3$s</string>
+    <string name="about_versions">App %1$s\ni2pd %2$s\n%3$s</string>
 </resources>

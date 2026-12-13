@@ -32,5 +32,5 @@
     <string name="about_issues">گزارش مشکل</string>
     <string name="about_licenses">مجوزهای متن‌باز</string>
     <string name="about_licenses_summary">اجزای برنامه و مجوزهای آن‌ها</string>
-    <string name="about_versions">برنامه %1$s · i2pd %2$s · %3$s</string>
+    <string name="about_versions">برنامه %1$s\ni2pd %2$s\n%3$s</string>
 </resources>

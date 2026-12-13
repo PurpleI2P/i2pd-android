@@ -32,5 +32,5 @@
     <string name="about_issues">报告问题</string>
     <string name="about_licenses">开源许可</string>
     <string name="about_licenses_summary">应用组件及其许可</string>
-    <string name="about_versions">应用 %1$s · i2pd %2$s · %3$s</string>
+    <string name="about_versions">应用 %1$s\ni2pd %2$s\n%3$s</string>
 </resources>
