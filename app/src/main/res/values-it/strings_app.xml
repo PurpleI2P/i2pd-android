@@ -59,4 +59,5 @@
     <string name="error_timeout">Nessuna risposta in tempo</string>
     <string name="error_refused">Il router ha rifiutato la richiesta</string>
     <string name="error_foreign_server">Sembra che un\'altra app usi questa porta</string>
+    <string name="action_generate_password">Genera una password</string>
 </resources>

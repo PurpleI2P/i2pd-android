@@ -63,6 +63,7 @@ import org.purplei2p.i2pd.config.OptionSpec
 import org.purplei2p.i2pd.config.OptionType
 import org.purplei2p.i2pd.config.OptionUi
 import org.purplei2p.i2pd.config.OptionWidget
+import org.purplei2p.i2pd.config.Passwords
 import org.purplei2p.i2pd.service.RouterConfig
 import org.purplei2p.i2pd.service.RouterController
 import java.io.IOException
@@ -418,6 +419,7 @@ private fun OptionDialog(
                         supportingText = { if (error != null && !error.warning) Text(valueErrorText(spec.name, error)) },
                         keyboardOptions = KeyboardOptions(keyboardType = if (numeric) KeyboardType.Number else KeyboardType.Text),
                     )
+                    if (Passwords.isPassword(spec.name)) GeneratePasswordButton { text = it }
                 }
                 if (spec.description.isNotBlank()) {
                     Text(spec.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

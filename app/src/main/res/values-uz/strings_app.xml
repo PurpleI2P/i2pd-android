@@ -59,4 +59,5 @@
     <string name="error_timeout">O\'z vaqtida javob yo\'q</string>
     <string name="error_refused">Router so\'rovni rad etdi</string>
     <string name="error_foreign_server">Bu portni boshqa ilova ishlatayotganga o‘xshaydi</string>
+    <string name="action_generate_password">Parol yaratish</string>
 </resources>

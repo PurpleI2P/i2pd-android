@@ -1,7 +1,6 @@
 package org.purplei2p.i2pd.config
 
 import java.security.MessageDigest
-import java.security.SecureRandom
 import java.util.zip.CRC32
 
 /** Tunnel types of ClientContext::ReadTunnels. */
@@ -265,21 +264,15 @@ class AppliedTorrents(files: Map<String, String>) {
 
 /** Password protection of the torrents RPC. */
 object RpcPassword {
-    private const val ALPHABET = "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"
-    private const val LENGTH = 20
-
     fun isSet(values: Map<String, String>): Boolean =
         values["rpcauth"].let { it == "true" || it == "1" } && !values["rpcpass"].isNullOrBlank()
 
     /** Parameters that switch the protection on with a random password; a user name already set is kept. */
-    fun generate(values: Map<String, String>): Map<String, String> {
-        val random = SecureRandom()
-        return mapOf(
-            "rpcauth" to "true",
-            "rpcuser" to values["rpcuser"].orEmpty().ifBlank { "i2pd" },
-            "rpcpass" to String(CharArray(LENGTH) { ALPHABET[random.nextInt(ALPHABET.length)] }),
-        )
-    }
+    fun generate(values: Map<String, String>): Map<String, String> = mapOf(
+        "rpcauth" to "true",
+        "rpcuser" to values["rpcuser"].orEmpty().ifBlank { "i2pd" },
+        "rpcpass" to Passwords.generate(),
+    )
 }
 
 /** IP address literals, the only ones i2pd takes for the torrents RPC: no host names, ports or brackets. */

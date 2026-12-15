@@ -59,4 +59,5 @@
     <string name="error_timeout">Neniu respondo ĝustatempe</string>
     <string name="error_refused">La enkursigilo rifuzis la peton</string>
     <string name="error_foreign_server">Ŝajne alia aplikaĵo uzas ĉi tiun pordon</string>
+    <string name="action_generate_password">Generi pasvorton</string>
 </resources>

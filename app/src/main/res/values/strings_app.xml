@@ -63,4 +63,5 @@
     <string name="error_timeout">No answer in time</string>
     <string name="error_refused">The router refused the request</string>
     <string name="error_foreign_server">Another app seems to be using this port</string>
+    <string name="action_generate_password">Generate a password</string>
 </resources>

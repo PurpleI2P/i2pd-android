@@ -59,4 +59,5 @@
     <string name="error_timeout">Немає відповіді вчасно</string>
     <string name="error_refused">Роутер відхилив запит</string>
     <string name="error_foreign_server">Схоже, цей порт зайнятий іншим застосунком</string>
+    <string name="action_generate_password">Згенерувати пароль</string>
 </resources>

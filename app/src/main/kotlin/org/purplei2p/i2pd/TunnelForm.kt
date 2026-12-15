@@ -46,6 +46,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import org.purplei2p.i2pd.config.Passwords
 import org.purplei2p.i2pd.config.RpcPassword
 import org.purplei2p.i2pd.config.TorrentTrackers
 import org.purplei2p.i2pd.config.TunnelFile
@@ -361,6 +362,13 @@ private fun ParamField(type: TunnelType, param: TunnelParam, values: MutableMap<
         keyboardOptions = KeyboardOptions(keyboardType = if (numeric) KeyboardType.Number else KeyboardType.Text),
         modifier = Modifier.fillMaxWidth(),
     )
+    if (Passwords.isPassword(param.key)) GeneratePasswordButton { values[param.key] = it }
+}
+
+/** Fills a password field with a random password; the field shows it, so it can be copied. */
+@Composable
+internal fun GeneratePasswordButton(onGenerated: (String) -> Unit) {
+    TextButton(onClick = { onGenerated(Passwords.generate()) }) { Text(stringResource(R.string.action_generate_password)) }
 }
 
 @Composable

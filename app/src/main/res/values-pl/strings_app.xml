@@ -59,4 +59,5 @@
     <string name="error_timeout">Brak odpowiedzi na czas</string>
     <string name="error_refused">Router odrzucił żądanie</string>
     <string name="error_foreign_server">Wygląda na to, że tego portu używa inna aplikacja</string>
+    <string name="action_generate_password">Wygeneruj hasło</string>
 </resources>

@@ -59,4 +59,5 @@
     <string name="error_timeout">समय पर कोई जवाब नहीं</string>
     <string name="error_refused">राउटर ने अनुरोध अस्वीकार किया</string>
     <string name="error_foreign_server">लगता है कोई दूसरा ऐप इस पोर्ट का उपयोग कर रहा है</string>
+    <string name="action_generate_password">पासवर्ड बनाएँ</string>
 </resources>

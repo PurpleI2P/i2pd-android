@@ -63,4 +63,5 @@
     <string name="error_timeout">Нет ответа вовремя</string>
     <string name="error_refused">Роутер отклонил запрос</string>
     <string name="error_foreign_server">Похоже, этот порт занят другим приложением</string>
+    <string name="action_generate_password">Сгенерировать пароль</string>
 </resources>

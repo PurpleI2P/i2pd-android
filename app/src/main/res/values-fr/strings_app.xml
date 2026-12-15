@@ -59,4 +59,5 @@
     <string name="error_timeout">Pas de réponse à temps</string>
     <string name="error_refused">Le routeur a refusé la requête</string>
     <string name="error_foreign_server">Une autre application semble utiliser ce port</string>
+    <string name="action_generate_password">Générer un mot de passe</string>
 </resources>

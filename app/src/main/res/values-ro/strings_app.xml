@@ -59,4 +59,5 @@
     <string name="error_timeout">Niciun răspuns la timp</string>
     <string name="error_refused">Routerul a refuzat cererea</string>
     <string name="error_foreign_server">Se pare că altă aplicație folosește acest port</string>
+    <string name="action_generate_password">Generează o parolă</string>
 </resources>

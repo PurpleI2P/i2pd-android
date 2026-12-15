@@ -59,4 +59,5 @@
     <string name="error_timeout">Bez odpovědi v čas</string>
     <string name="error_refused">Router požadavek odmítl</string>
     <string name="error_foreign_server">Tento port zřejmě používá jiná aplikace</string>
+    <string name="action_generate_password">Vygenerovat heslo</string>
 </resources>
