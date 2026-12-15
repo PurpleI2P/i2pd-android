@@ -11,6 +11,7 @@ import android.util.Log
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -23,7 +24,12 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationRail
@@ -42,12 +48,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.purplei2p.i2pd.service.CrashRecovery
 import org.purplei2p.i2pd.service.RouterController
+import org.purplei2p.i2pd.service.R as ServiceR
 
 private enum class Tab(val label: Int, val icon: Int) {
     STATUS(R.string.tab_status, R.drawable.ic_nav_status),
@@ -78,6 +87,7 @@ fun AppScaffold() {
     val context = LocalContext.current
     val settingsStore = RouterController.settings(context)
     val settings by settingsStore.settings.collectAsStateWithLifecycle()
+    CrashReportDialog()
 
     if (!settings.onboardingDone) {
         Scaffold { padding ->
@@ -110,6 +120,29 @@ fun AppScaffold() {
             ) { padding -> TabContent(tab, checks, { webConsoleUrl = it }, openSettings, settingsTarget, settingsOpened, openTunnels, tunnelsTarget, tunnelsOpened, padding) }
         }
     }
+}
+
+/** Error of the last crash, shown once. */
+@Composable
+private fun CrashReportDialog() {
+    val context = LocalContext.current
+    var report by remember { mutableStateOf(CrashRecovery.report(context)) }
+    val text = report ?: return
+    val dismiss = {
+        CrashRecovery.dismiss(context)
+        report = null
+    }
+    AlertDialog(
+        onDismissRequest = dismiss,
+        title = { Text(stringResource(ServiceR.string.crash_title)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text(text, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace)
+            }
+        },
+        confirmButton = { TextButton(onClick = dismiss) { Text(stringResource(R.string.action_dismiss)) } },
+        dismissButton = { TextButton(onClick = { copyToClipboard(context, text) }) { Text(stringResource(R.string.tunnels_copy)) } },
+    )
 }
 
 @Composable

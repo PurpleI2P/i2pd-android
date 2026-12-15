@@ -101,6 +101,25 @@ class RouterNotifications(private val context: Context) {
         manager.notify(FAILURE_ID, notification)
     }
 
+    /** The app crashed and the router was restarted, or not after many crashes; the app shows the error when opened. */
+    @SuppressLint("MissingPermission") // checked by canPost()
+    fun showCrash(restarted: Boolean) {
+        if (!canPost()) return
+        val text = context.getString(if (restarted) R.string.crash_recovered else R.string.crash_repeated)
+        val notification = NotificationCompat.Builder(context, CHANNEL_FAILURES)
+            .setSmallIcon(R.drawable.ic_notification_icon)
+            .setContentTitle(context.getString(R.string.crash_title))
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setContentIntent(openApp())
+            .apply { if (!restarted) addAction(0, context.getString(R.string.action_start), action(RouterService.ACTION_START)) }
+            .setAutoCancel(true)
+            .build()
+        manager.notify(CRASH_ID, notification)
+    }
+
+    fun cancelCrash() = manager.cancel(CRASH_ID)
+
     fun cancelFailure() = manager.cancel(FAILURE_ID)
 
     private fun canPost(): Boolean {
@@ -131,6 +150,7 @@ class RouterNotifications(private val context: Context) {
     companion object {
         const val STATUS_ID = 1
         const val FAILURE_ID = 2
+        const val CRASH_ID = 3
         private const val CHANNEL_STATUS = "router_status"
         private const val CHANNEL_FAILURES = "router_failures"
     }

@@ -19,6 +19,9 @@
     <string name="failure_crashed">La procezo de la enkursigilo kraŝis</string>
     <string name="failure_start_timeout">La enkursigilo ne startis ĝustatempe</string>
     <string name="failure_background_start">Android ne permesis starti la enkursigilon en la fono</string>
+    <string name="crash_title">La aplikaĵo kolapsis</string>
+    <string name="crash_recovered">La enkursigilo estis aŭtomate restartigita.</string>
+    <string name="crash_repeated">La aplikaĵo plu kolapsas, do la enkursigilo ne estis restartigita.</string>
     <string name="network_ok">Bone</string>
     <string name="network_firewalled">Malantaŭ fajroŝirmilo</string>
     <string name="network_unknown">Nekonata</string>

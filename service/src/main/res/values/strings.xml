@@ -24,6 +24,9 @@
     <string name="failure_crashed">Router process crashed</string>
     <string name="failure_start_timeout">Router did not start in time</string>
     <string name="failure_background_start">Android did not let the router start in background</string>
+    <string name="crash_title">The app crashed</string>
+    <string name="crash_recovered">The router was restarted automatically.</string>
+    <string name="crash_repeated">The app keeps crashing, so the router was not restarted.</string>
 
     <string name="network_ok">OK</string>
     <string name="network_firewalled">Firewalled</string>

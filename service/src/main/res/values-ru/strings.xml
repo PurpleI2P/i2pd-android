@@ -22,6 +22,9 @@
     <string name="failure_crashed">Процесс роутера аварийно завершился</string>
     <string name="failure_start_timeout">Роутер не запустился вовремя</string>
     <string name="failure_background_start">Android не разрешил запустить роутер в фоне</string>
+    <string name="crash_title">Приложение упало</string>
+    <string name="crash_recovered">Роутер перезапущен автоматически.</string>
+    <string name="crash_repeated">Сбои повторяются, поэтому роутер не перезапущен.</string>
 
     <string name="network_ok">OK</string>
     <string name="network_firewalled">За файрволом</string>

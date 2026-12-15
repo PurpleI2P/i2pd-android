@@ -77,9 +77,17 @@ class RouterService : Service() {
         }
         val supervisor = RouterController.supervisor(this)
         when (intent?.action) {
-            null -> if (RouterController.isWanted(this)) supervisor.start() // restarted by the system
+            // Restarted by the system
+            null -> if (RouterController.isWanted(this)) {
+                val restart = !CrashRecovery.isExhausted(this)
+                if (CrashRecovery.report(this) != null) notifications.showCrash(restart)
+                if (restart) supervisor.start()
+            }
             ACTION_SYNC -> Unit
-            ACTION_START -> supervisor.start()
+            ACTION_START -> {
+                notifications.cancelCrash() // its button was pressed, that does not remove it
+                supervisor.start()
+            }
             ACTION_STOP_GRACEFUL -> supervisor.stopGraceful()
             ACTION_STOP_NOW -> supervisor.stopNow()
             ACTION_CANCEL_GRACEFUL -> supervisor.cancelGraceful()

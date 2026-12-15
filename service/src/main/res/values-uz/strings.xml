@@ -19,6 +19,9 @@
     <string name="failure_crashed">Router jarayoni ishdan chiqdi</string>
     <string name="failure_start_timeout">Router o‘z vaqtida ishga tushmadi</string>
     <string name="failure_background_start">Android routerni fonda ishga tushirishga ruxsat bermadi</string>
+    <string name="crash_title">Ilova ishdan chiqdi</string>
+    <string name="crash_recovered">Router avtomatik qayta ishga tushirildi.</string>
+    <string name="crash_repeated">Ilova qayta-qayta ishdan chiqmoqda, shuning uchun router qayta ishga tushirilmadi.</string>
     <string name="network_ok">OK</string>
     <string name="network_firewalled">Xavfsizlik devori ortida</string>
     <string name="network_unknown">Nomaʼlum</string>

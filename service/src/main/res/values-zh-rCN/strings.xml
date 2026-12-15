@@ -19,6 +19,9 @@
     <string name="failure_crashed">路由器进程崩溃</string>
     <string name="failure_start_timeout">路由器未能按时启动</string>
     <string name="failure_background_start">Android 不允许在后台启动路由器</string>
+    <string name="crash_title">应用已崩溃</string>
+    <string name="crash_recovered">路由器已自动重启。</string>
+    <string name="crash_repeated">应用反复崩溃，因此未重启路由器。</string>
     <string name="network_ok">正常</string>
     <string name="network_firewalled">受防火墙限制</string>
     <string name="network_unknown">未知</string>

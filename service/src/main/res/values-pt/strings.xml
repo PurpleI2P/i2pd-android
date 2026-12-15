@@ -19,6 +19,9 @@
     <string name="failure_crashed">O processo do roteador travou</string>
     <string name="failure_start_timeout">O roteador não iniciou a tempo</string>
     <string name="failure_background_start">O Android não permitiu iniciar o roteador em segundo plano</string>
+    <string name="crash_title">O app falhou</string>
+    <string name="crash_recovered">O roteador foi reiniciado automaticamente.</string>
+    <string name="crash_repeated">O app continua falhando, por isso o roteador não foi reiniciado.</string>
     <string name="network_ok">OK</string>
     <string name="network_firewalled">Atrás de firewall</string>
     <string name="network_unknown">Desconhecido</string>

@@ -19,6 +19,9 @@
     <string name="failure_crashed">Процес роутера аварійно завершився</string>
     <string name="failure_start_timeout">Роутер не запустився вчасно</string>
     <string name="failure_background_start">Android не дозволив запустити роутер у фоні</string>
+    <string name="crash_title">Застосунок аварійно завершився</string>
+    <string name="crash_recovered">Роутер перезапущено автоматично.</string>
+    <string name="crash_repeated">Збої повторюються, тому роутер не перезапущено.</string>
     <string name="network_ok">OK</string>
     <string name="network_firewalled">За брандмауером</string>
     <string name="network_unknown">Невідомо</string>

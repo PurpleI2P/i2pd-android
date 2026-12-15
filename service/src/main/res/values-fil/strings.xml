@@ -19,6 +19,9 @@
     <string name="failure_crashed">Nag-crash ang proseso ng router</string>
     <string name="failure_start_timeout">Hindi nagsimula ang router sa takdang oras</string>
     <string name="failure_background_start">Hindi pinayagan ng Android na magsimula ang router sa background</string>
+    <string name="crash_title">Nag-crash ang app</string>
+    <string name="crash_recovered">Awtomatikong na-restart ang router.</string>
+    <string name="crash_repeated">Paulit-ulit na nagka-crash ang app, kaya hindi na-restart ang router.</string>
     <string name="network_ok">OK</string>
     <string name="network_firewalled">Nasa likod ng firewall</string>
     <string name="network_unknown">Hindi alam</string>

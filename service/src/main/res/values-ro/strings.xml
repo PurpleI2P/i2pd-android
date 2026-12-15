@@ -19,6 +19,9 @@
     <string name="failure_crashed">Procesul routerului s-a blocat</string>
     <string name="failure_start_timeout">Routerul nu a pornit la timp</string>
     <string name="failure_background_start">Android nu a permis pornirea routerului în fundal</string>
+    <string name="crash_title">Aplicația s-a blocat</string>
+    <string name="crash_recovered">Routerul a fost repornit automat.</string>
+    <string name="crash_repeated">Aplicația se blochează repetat, așa că routerul nu a fost repornit.</string>
     <string name="network_ok">OK</string>
     <string name="network_firewalled">În spatele unui firewall</string>
     <string name="network_unknown">Necunoscut</string>

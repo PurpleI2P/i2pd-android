@@ -19,6 +19,9 @@
     <string name="failure_crashed">El proceso del router falló</string>
     <string name="failure_start_timeout">El router no se inició a tiempo</string>
     <string name="failure_background_start">Android no permitió iniciar el router en segundo plano</string>
+    <string name="crash_title">La aplicación falló</string>
+    <string name="crash_recovered">El router se reinició automáticamente.</string>
+    <string name="crash_repeated">La aplicación sigue fallando, por lo que el router no se reinició.</string>
     <string name="network_ok">OK</string>
     <string name="network_firewalled">Tras un cortafuegos</string>
     <string name="network_unknown">Desconocido</string>

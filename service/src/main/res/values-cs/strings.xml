@@ -19,6 +19,9 @@
     <string name="failure_crashed">Proces routeru spadl</string>
     <string name="failure_start_timeout">Router se nespustil včas</string>
     <string name="failure_background_start">Android nedovolil spustit router na pozadí</string>
+    <string name="crash_title">Aplikace spadla</string>
+    <string name="crash_recovered">Router byl automaticky restartován.</string>
+    <string name="crash_repeated">Aplikace opakovaně padá, proto router nebyl restartován.</string>
     <string name="network_ok">OK</string>
     <string name="network_firewalled">Za firewallem</string>
     <string name="network_unknown">Neznámý</string>

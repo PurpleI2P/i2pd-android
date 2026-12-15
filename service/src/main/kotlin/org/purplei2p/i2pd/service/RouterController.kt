@@ -82,6 +82,7 @@ object RouterController {
         }
 
     private fun create(context: Context): Runtime {
+        CrashRecovery.install(context)
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         val preparer = DataDirPreparer(context)
         val settings = AppSettingsStore.get(context).settings

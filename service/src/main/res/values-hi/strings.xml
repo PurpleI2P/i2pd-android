@@ -19,6 +19,9 @@
     <string name="failure_crashed">राउटर प्रक्रिया क्रैश हो गई</string>
     <string name="failure_start_timeout">राउटर समय पर शुरू नहीं हुआ</string>
     <string name="failure_background_start">Android ने राउटर को बैकग्राउंड में शुरू नहीं होने दिया</string>
+    <string name="crash_title">ऐप क्रैश हो गया</string>
+    <string name="crash_recovered">राउटर अपने आप फिर से शुरू हो गया।</string>
+    <string name="crash_repeated">ऐप बार-बार क्रैश हो रहा है, इसलिए राउटर फिर से शुरू नहीं किया गया।</string>
     <string name="network_ok">ठीक</string>
     <string name="network_firewalled">फ़ायरवॉल के पीछे</string>
     <string name="network_unknown">अज्ञात</string>

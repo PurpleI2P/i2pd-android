@@ -19,6 +19,9 @@
     <string name="failure_crashed">Yönlendirici işlemi çöktü</string>
     <string name="failure_start_timeout">Yönlendirici zamanında başlamadı</string>
     <string name="failure_background_start">Android, yönlendiricinin arka planda başlatılmasına izin vermedi</string>
+    <string name="crash_title">Uygulama çöktü</string>
+    <string name="crash_recovered">Yönlendirici otomatik olarak yeniden başlatıldı.</string>
+    <string name="crash_repeated">Uygulama sürekli çöküyor, bu yüzden yönlendirici yeniden başlatılmadı.</string>
     <string name="network_ok">Tamam</string>
     <string name="network_firewalled">Güvenlik duvarı arkasında</string>
     <string name="network_unknown">Bilinmiyor</string>
