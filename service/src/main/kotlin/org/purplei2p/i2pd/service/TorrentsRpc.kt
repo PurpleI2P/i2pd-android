@@ -10,6 +10,7 @@ import org.purplei2p.i2pd.config.IpAddress
 import org.purplei2p.i2pd.config.TunnelInfo
 import java.io.IOException
 import java.net.HttpURLConnection
+import java.net.Proxy
 import java.net.URL
 
 /** Transmission status codes the torrents RPC of i2pd reports (TorrentStatus in Torrents.h). */
@@ -119,6 +120,9 @@ data class TorrentAdded(val id: Int, val name: String, val duplicate: Boolean)
 
 class TorrentsRpcException(message: String) : IOException(message)
 
+/** Something else answers on the RPC port: i2pd could not take it. */
+class ForeignServerException(message: String) : IOException(message)
+
 /**
  * Client of the Transmission-compatible RPC server of an i2pd torrents tunnel (TorrentsRPC.cpp):
  * JSON requests {"method", "arguments", "tag"} posted to <rpcpath>/rpc, Basic authorization when the
@@ -135,7 +139,7 @@ class TorrentsRpc(private val post: suspend (String) -> String) {
         val response = try {
             JSONObject(post(request.toString()))
         } catch (e: JSONException) {
-            throw TorrentsRpcException("Not a torrents RPC server")
+            throw ForeignServerException("Not a torrents RPC server")
         }
         val result = response.optString("result")
         if (result != "success") throw TorrentsRpcException(result.ifEmpty { "No result" })
@@ -343,7 +347,8 @@ class TorrentsRpc(private val post: suspend (String) -> String) {
 
         private fun httpPost(url: URL, auth: String?): suspend (String) -> String = { body ->
             withContext(Dispatchers.IO) {
-                val connection = url.openConnection() as HttpURLConnection
+                // A Wi-Fi proxy (often the I2P one) must not get requests to this device
+                val connection = url.openConnection(Proxy.NO_PROXY) as HttpURLConnection
                 try {
                     connection.requestMethod = "POST"
                     connection.connectTimeout = 5000
@@ -355,6 +360,7 @@ class TorrentsRpc(private val post: suspend (String) -> String) {
                     when (val code = connection.responseCode) {
                         HttpURLConnection.HTTP_OK -> connection.inputStream.use { it.readBytes().decodeToString() }
                         HttpURLConnection.HTTP_UNAUTHORIZED -> throw TorrentsRpcException("Unauthorized")
+                        HttpURLConnection.HTTP_NOT_FOUND, HttpURLConnection.HTTP_BAD_METHOD -> throw ForeignServerException("HTTP $code")
                         else -> throw TorrentsRpcException("HTTP $code")
                     }
                 } finally {

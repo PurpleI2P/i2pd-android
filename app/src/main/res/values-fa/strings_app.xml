@@ -58,4 +58,5 @@
     <string name="error_network">اتصال برقرار نشد</string>
     <string name="error_timeout">پاسخی به‌موقع دریافت نشد</string>
     <string name="error_refused">روتر درخواست را رد کرد</string>
+    <string name="error_foreign_server">به نظر می‌رسد برنامهٔ دیگری از این درگاه استفاده می‌کند</string>
 </resources>

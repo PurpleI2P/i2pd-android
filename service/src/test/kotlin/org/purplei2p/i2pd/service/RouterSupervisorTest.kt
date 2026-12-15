@@ -507,7 +507,7 @@ class RouterSupervisorTest {
     @Test
     fun `service that did not start is shown and does not explain a later crash`() = runTest {
         val f = fixture()
-        val message = "Unable to start HTTP Proxy at 127.0.0.1:4444: bind: Address already in use"
+        val message = "Unable to start HTTP Proxy at 127.0.0.1:4444: Address already in use"
         f.supervisor.start()
         runCurrent()
         f.session.events.onConnected()
@@ -524,5 +524,46 @@ class RouterSupervisorTest {
         assertEquals(Lifecycle.Failed(FailureReason.Crashed), f.lifecycle)
         assertTrue(f.supervisor.state.value.autoRestartAt != null)
         assertTrue(f.supervisor.state.value.serviceFailures.isEmpty())
+    }
+
+    @Test
+    fun `graceful stop during an operation keeps the router stopped`() = runTest {
+        val gate = CompletableDeferred<Unit>()
+        val f = fixture()
+        startRunning(f)
+        f.supervisor.runWithRouterStopped { gate.await() }
+        runCurrent()
+        f.session.events.onDied()
+        runCurrent()
+        f.supervisor.stopGraceful()
+        runCurrent()
+        gate.complete(Unit)
+        runCurrent()
+        assertEquals(Lifecycle.Stopped, f.lifecycle)
+        assertEquals(1, f.sessions.size)
+        assertEquals(false, f.wanted.last())
+    }
+
+    @Test
+    fun `start after a stop before the connection does not wait`() = runTest {
+        val f = fixture()
+        f.supervisor.start()
+        runCurrent()
+        f.supervisor.stopNow()
+        runCurrent()
+        f.supervisor.start()
+        runCurrent()
+        assertEquals(2, f.sessions.size)
+        assertEquals(Lifecycle.Starting, f.lifecycle)
+    }
+
+    @Test
+    fun `error texts come without the source location of Boost`() {
+        val boost = "Unable to start HTTP Proxy at 127.0.0.1:4444: bind: Address already in use [system:98 at " +
+            "boost/asio/detail/reactive_socket_service.hpp:161:33 in function 'bind(implementation_type &) [Protocol = boost::asio::ip::tcp]']"
+        assertEquals("Unable to start HTTP Proxy at 127.0.0.1:4444: Address already in use", withoutBoostLocation(boost))
+        assertEquals("Error", withoutBoostLocation("Error [system:98]"))
+        val sam = "Unable to start SAM bridge at 127.0.0.1:[7656|7655]"
+        assertEquals(sam, withoutBoostLocation(sam))
     }
 }

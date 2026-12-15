@@ -18,6 +18,7 @@
     <string name="tunnels_name">Název</string>
     <string name="tunnels_name_invalid">Název nesmí být prázdný ani obsahovat [ ] nebo zalomení řádku</string>
     <string name="tunnels_name_taken">Tento soubor už má tunel s tímto názvem</string>
+    <string name="tunnels_param_required">Toto pole je povinné</string>
     <string name="tunnels_i2cp">Fond tunelů (I2CP)</string>
     <string name="tunnels_other">Další parametry</string>
     <string name="tunnels_add_param">Přidat parametr</string>

@@ -18,6 +18,7 @@
     <string name="tunnels_name">Pangalan</string>
     <string name="tunnels_name_invalid">Hindi dapat walang laman ang pangalan o maglaman ng [ ] o line break</string>
     <string name="tunnels_name_taken">May tunnel na sa file na ito na may ganitong pangalan</string>
+    <string name="tunnels_param_required">Kailangan ang field na ito</string>
     <string name="tunnels_i2cp">Pool ng tunnel (I2CP)</string>
     <string name="tunnels_other">Iba pang parameter</string>
     <string name="tunnels_add_param">Magdagdag ng parameter</string>

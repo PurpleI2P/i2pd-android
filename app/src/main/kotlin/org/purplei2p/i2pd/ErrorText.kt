@@ -2,11 +2,13 @@ package org.purplei2p.i2pd
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
+import org.purplei2p.i2pd.service.ForeignServerException
 import org.purplei2p.i2pd.service.TorrentsRpcException
 import java.io.FileNotFoundException
 import java.io.InterruptedIOException
 import java.net.ConnectException
 import java.net.NoRouteToHostException
+import java.net.ProtocolException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 
@@ -30,6 +32,7 @@ fun errorReason(error: Throwable): Int? {
     for (e in generateSequence(error) { it.cause }.take(8)) {
         val message = e.message.orEmpty()
         when {
+            e is ForeignServerException || e is ProtocolException -> return R.string.error_foreign_server
             e is TorrentsRpcException -> return R.string.error_refused
             e is SocketTimeoutException -> return R.string.error_timeout
             e is ConnectException || e is NoRouteToHostException || e is UnknownHostException -> return R.string.error_network

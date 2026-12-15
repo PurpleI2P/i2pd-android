@@ -18,6 +18,7 @@
     <string name="tunnels_name">Nume</string>
     <string name="tunnels_name_invalid">Numele nu poate fi gol și nu poate conține [ ] sau rânduri noi</string>
     <string name="tunnels_name_taken">Acest fișier are deja un tunel cu acest nume</string>
+    <string name="tunnels_param_required">Acest câmp este obligatoriu</string>
     <string name="tunnels_i2cp">Grup de tuneluri (I2CP)</string>
     <string name="tunnels_other">Alți parametri</string>
     <string name="tunnels_add_param">Adaugă parametru</string>

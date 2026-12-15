@@ -367,7 +367,6 @@ private fun StatusDetails(state: RouterState, now: Long) {
     }
 }
 
-/** Client services of the running router; a chip opens the settings of its service. */
 /** Torrents tunnel [name] of an enabled tunnel file [path]; [rpc] is false without an RPC port. */
 private class TorrentsTunnel(val path: String, val name: String, val rpc: Boolean)
 
@@ -387,6 +386,7 @@ private fun torrentsTunnels(): List<TorrentsTunnel> {
     return list
 }
 
+/** Client services of the running router; a chip opens the settings of its service. */
 @Composable
 private fun ServiceChips(
     services: Set<ClientService>,

@@ -66,29 +66,42 @@ class RouterConfig private constructor(private val context: Context) {
     suspend fun schema(): OptionSchema = mutex.withLock { loadSchema() }
 
     /** Current config; copies the bundled one first if the router has never been started. */
-    suspend fun load(): ConfigEditor = mutex.withLock {
+    suspend fun load(): ConfigEditor = mutex.withLock { loadLocked() }
+
+    private suspend fun loadLocked(): ConfigEditor {
         val schema = loadSchema()
         val text = withContext(Dispatchers.IO) {
             if (!file.exists()) preparer.prepare()
             file.readText()
         }
         _currentText.value = text
-        ConfigEditor(IniDocument.parse(text), schema)
+        return ConfigEditor(IniDocument.parse(text), schema)
     }
 
     /** Raw text of i2pd.conf. */
     suspend fun loadText(): String = load().document.toString()
 
-    /** Applies [change] to the current file content and saves it. Returns the saved editor. */
-    suspend fun update(change: (ConfigEditor) -> Unit): ConfigEditor {
-        val editor = load()
-        change(editor)
-        save(editor.document.toString())
-        return editor
+    /**
+     * Applies [change] to the current file content and saves it, as one step: changes made at the same
+     * time do not undo each other. Returns the saved editor.
+     */
+    suspend fun update(change: (ConfigEditor) -> Unit): ConfigEditor = mutex.withLock {
+        loadLocked().also { editor ->
+            change(editor)
+            saveLocked(editor.document.toString())
+        }
+    }
+
+    /** Config of the running router, or the current one if the router was not started yet. */
+    suspend fun loadStarted(): ConfigEditor {
+        val started = startedText.value ?: return load()
+        return ConfigEditor(IniDocument.parse(started), schema())
     }
 
     /** Saves [text] as i2pd.conf atomically; the first save in a session keeps the previous file as i2pd.conf.bak. */
-    suspend fun save(text: String) = mutex.withLock {
+    suspend fun save(text: String) = mutex.withLock { saveLocked(text) }
+
+    private suspend fun saveLocked(text: String) {
         withContext(Dispatchers.IO) {
             val target = file
             if (!backedUp && target.exists()) {

@@ -58,4 +58,5 @@
     <string name="error_network">Hindi makakonekta</string>
     <string name="error_timeout">Walang sagot sa takdang oras</string>
     <string name="error_refused">Tinanggihan ng router ang request</string>
+    <string name="error_foreign_server">Mukhang ginagamit ng ibang app ang port na ito</string>
 </resources>

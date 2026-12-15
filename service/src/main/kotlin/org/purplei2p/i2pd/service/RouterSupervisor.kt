@@ -99,7 +99,7 @@ class RouterSupervisor(
 
     fun stopGraceful() = post {
         onWantedChanged(false)
-        update { it.copy(restartPending = false) }
+        update { it.copy(restartPending = false, resumeAfterOperations = false) }
         when (lifecycle) {
             Lifecycle.Running -> beginDrain()
             Lifecycle.Preparing, Lifecycle.Starting -> stopNowInternal()
@@ -234,7 +234,10 @@ class RouterSupervisor(
         prepareJob = scope.launch {
             val params = try {
                 // A previous process must be gone, otherwise the new bind would reuse it
-                retiring.values.toList().forEach { withTimeoutOrNull(config().killTimeoutMs) { it.await() } }
+                retiring.toList().forEach { (id, died) ->
+                    withTimeoutOrNull(config().killTimeoutMs) { died.await() }
+                    retiring.remove(id) // waited for once, also when its death is never reported
+                }
                 withContext(ioDispatcher) { prepare() }
             } catch (e: CancellationException) {
                 throw e
@@ -389,7 +392,8 @@ class RouterSupervisor(
 
     private fun retireSession() {
         val current = session ?: return
-        retiring[sessionId] = CompletableDeferred()
+        // Without a connection there is no process to wait for, nor anyone to report its death
+        if (connected || awaitingExit) retiring[sessionId] = CompletableDeferred()
         current.kill()
         closeSession()
     }
@@ -429,7 +433,8 @@ class RouterSupervisor(
      * i2pd reports this way both errors it exits after (config, storage) and services it goes on without
      * (a busy proxy port). Which one it was shows only whether the process dies.
      */
-    private fun onFatal(message: String) {
+    private fun onFatal(text: String) {
+        val message = withoutBoostLocation(text)
         lastFatal = message
         lastFatalAt = clock()
         update { if (message in it.serviceFailures) it else it.copy(serviceFailures = it.serviceFailures + message) }
@@ -443,7 +448,7 @@ class RouterSupervisor(
     }
 
     private fun onStartFailed(message: String) {
-        if (lifecycle == Lifecycle.Starting) failWithLiveSession(FailureReason.StartFailed(message))
+        if (lifecycle == Lifecycle.Starting) failWithLiveSession(FailureReason.StartFailed(withoutBoostLocation(message)))
     }
 
     private fun onStatus(status: StatusSnapshot) {
@@ -500,3 +505,11 @@ class RouterSupervisor(
         }
     }
 }
+
+/**
+ * Error texts of Boost end with the error category and the source location, for example
+ * "bind: Address already in use [system:98 at .../reactive_socket_service.hpp:161:33 in function '...']".
+ */
+internal fun withoutBoostLocation(message: String): String = message.replace(BOOST_LOCATION, "").replace(": bind: ", ": ")
+
+private val BOOST_LOCATION = Regex("""\s*\[[A-Za-z][\w.]*:\d+( at .*)?]\s*$""", RegexOption.DOT_MATCHES_ALL)

@@ -18,6 +18,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -46,11 +47,14 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import java.io.File
+import java.io.IOException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.purplei2p.i2pd.service.LogEntry
 import org.purplei2p.i2pd.service.LogLevel
 import org.purplei2p.i2pd.service.RouterController
-import java.io.File
 
 private val FILTER_LEVELS = listOf(
     LogLevel.ERROR to R.string.logs_level_error,
@@ -77,6 +81,16 @@ fun LogsScreen(modifier: Modifier = Modifier) {
         }
     }
 
+    val scope = rememberCoroutineScope()
+    var shareError by remember { mutableStateOf<IOException?>(null) }
+    shareError?.let { error ->
+        AlertDialog(
+            onDismissRequest = { shareError = null },
+            text = { Text(errorText(error)) },
+            confirmButton = { TextButton(onClick = { shareError = null }) { Text(stringResource(R.string.action_dismiss)) } },
+        )
+    }
+
     val listState = rememberLazyListState()
     // Follow new lines while the list is scrolled to its end. By the last line, not the count: once the
     // buffer is full, every new line pushes an old one out and the count stays the same
@@ -99,7 +113,15 @@ fun LogsScreen(modifier: Modifier = Modifier) {
                 singleLine = true,
                 modifier = Modifier.weight(1f),
             )
-            TextButton(onClick = { shareLog(context, shown) }, enabled = shown.isNotEmpty()) {
+            TextButton(onClick = {
+                scope.launch {
+                    try {
+                        shareLog(context, shown)
+                    } catch (e: IOException) {
+                        shareError = e
+                    }
+                }
+            }, enabled = shown.isNotEmpty()) {
                 Text(stringResource(R.string.action_share))
             }
             TextButton(onClick = { collector.clear() }, enabled = entries.isNotEmpty()) {
@@ -173,8 +195,7 @@ private fun levelColor(level: LogLevel?): Color = when (level) {
     LogLevel.INFO, null -> MaterialTheme.colorScheme.onSurface
 }
 
-/** Writes the shown lines to a cache file and offers it to other apps. */
-private fun shareLog(context: Context, entries: List<LogEntry>) {
+private fun writeLog(context: Context, entries: List<LogEntry>): File {
     val dir = File(context.cacheDir, "logs").apply { mkdirs() }
     val file = File(dir, "i2pd-log.txt")
     file.bufferedWriter().use { out ->
@@ -186,6 +207,12 @@ private fun shareLog(context: Context, entries: List<LogEntry>) {
             }
         }
     }
+    return file
+}
+
+/** Writes the shown lines to a cache file and offers it to other apps. */
+private suspend fun shareLog(context: Context, entries: List<LogEntry>) {
+    val file = withContext(Dispatchers.IO) { writeLog(context, entries) }
     val uri = FileProvider.getUriForFile(context, "${context.packageName}.files", file)
     val send = Intent(Intent.ACTION_SEND)
         .setType("text/plain")

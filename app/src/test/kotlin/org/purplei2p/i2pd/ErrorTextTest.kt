@@ -3,10 +3,12 @@ package org.purplei2p.i2pd
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import org.purplei2p.i2pd.service.ForeignServerException
 import org.purplei2p.i2pd.service.TorrentsRpcException
 import java.io.FileNotFoundException
 import java.io.IOException
 import java.net.ConnectException
+import java.net.ProtocolException
 import java.net.SocketTimeoutException
 
 class ErrorTextTest {
@@ -24,6 +26,8 @@ class ErrorTextTest {
         assertEquals(R.string.error_network, errorReason(ConnectException("failed to connect to /127.0.0.1 (port 9191)")))
         assertEquals(R.string.error_timeout, errorReason(SocketTimeoutException("timeout")))
         assertEquals(R.string.error_refused, errorReason(TorrentsRpcException("Method not found")))
+        assertEquals(R.string.error_foreign_server, errorReason(ForeignServerException("HTTP 404")))
+        assertEquals(R.string.error_foreign_server, errorReason(ProtocolException("Unexpected status line: SSH-2.0")))
     }
 
     @Test

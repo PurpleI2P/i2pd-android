@@ -18,6 +18,7 @@
     <string name="tunnels_name">Nazwa</string>
     <string name="tunnels_name_invalid">Nazwa nie może być pusta ani zawierać [ ] lub znaków nowej linii</string>
     <string name="tunnels_name_taken">Ten plik ma już tunel o tej nazwie</string>
+    <string name="tunnels_param_required">To pole jest wymagane</string>
     <string name="tunnels_i2cp">Pula tuneli (I2CP)</string>
     <string name="tunnels_other">Inne parametry</string>
     <string name="tunnels_add_param">Dodaj parametr</string>

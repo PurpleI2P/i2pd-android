@@ -18,6 +18,7 @@
     <string name="tunnels_name">Nomo</string>
     <string name="tunnels_name_invalid">La nomo ne povas esti malplena aŭ enhavi [ ] aŭ linisaltojn</string>
     <string name="tunnels_name_taken">Ĉi tiu dosiero jam havas tunelon kun tiu nomo</string>
+    <string name="tunnels_param_required">Ĉi tiu kampo estas deviga</string>
     <string name="tunnels_i2cp">Tunelaro (I2CP)</string>
     <string name="tunnels_other">Aliaj parametroj</string>
     <string name="tunnels_add_param">Aldoni parametron</string>

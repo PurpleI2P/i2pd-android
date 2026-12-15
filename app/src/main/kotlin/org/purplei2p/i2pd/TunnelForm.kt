@@ -100,7 +100,7 @@ internal fun TunnelForm(
     val paramErrors = allParams.associate { param ->
         val value = values[param.key].orEmpty().trim()
         param.key to when {
-            value.isEmpty() -> if (param.required) R.string.tissue_missing_param else null
+            value.isEmpty() -> if (param.required) R.string.tunnels_param_required else null
             TunnelFile.validateParam(param, value) != null ->
                 if (param.kind == TunnelParamKind.IP_ADDRESS) R.string.tunnels_ip_invalid else R.string.error_out_of_range
             else -> null
@@ -150,7 +150,7 @@ internal fun TunnelForm(
 
         val keys = values["keys"].orEmpty().trim()
         if (keys.isNotEmpty() && TunnelFile.isSharedKeys(keys)) {
-            val authType = others.firstOrNull { it.first == "i2cp.leaseSetAuthType" }?.second?.toIntOrNull() ?: 0
+            val authType = values["i2cp.leaseSetAuthType"]?.trim()?.toIntOrNull() ?: 0
             AddressRow(keys, encrypted = values["i2cp.leaseSetType"] == "5", clientAuth = authType > 0)
         }
         info?.let {
@@ -249,15 +249,15 @@ private suspend fun saveTunnel(
     others: List<Pair<String, String>>,
     formKeys: Set<String>,
 ) {
-    val file = tunnels.load().file(path) ?: return
-    if (name != info.name) file.document.renameSection(info.name, name)
-    for ((key, value) in form) {
-        if (value.isEmpty()) file.remove(name, key) else if (file[name]?.values?.get(key) != value) file.set(name, key, value)
+    tunnels.update(path) { file ->
+        if (name != info.name) file.document.renameSection(info.name, name)
+        for ((key, value) in form) {
+            if (value.isEmpty()) file.remove(name, key) else if (file[name]?.values?.get(key) != value) file.set(name, key, value)
+        }
+        val current = file[name]?.values.orEmpty().filterKeys { it !in formKeys }
+        current.keys.filter { key -> others.none { it.first == key } }.forEach { file.remove(name, it) }
+        for ((key, value) in others) if (current[key] != value) file.set(name, key, value)
     }
-    val current = file[name]?.values.orEmpty().filterKeys { it !in formKeys }
-    current.keys.filter { key -> others.none { it.first == key } }.forEach { file.remove(name, it) }
-    for ((key, value) in others) if (current[key] != value) file.set(name, key, value)
-    tunnels.save(file)
 }
 
 private val ValuesSaver = listSaver<SnapshotStateMap<String, String>, String>(
@@ -357,7 +357,7 @@ private fun ParamField(type: TunnelType, param: TunnelParam, values: MutableMap<
         placeholder = { param.defaultFor(type)?.takeIf { it.isNotEmpty() }?.let { Text(it) } },
         singleLine = true,
         isError = error != null,
-        supportingText = { error?.let { if (it == R.string.tissue_missing_param) Text("*") else Text(stringResource(it)) } },
+        supportingText = { error?.let { Text(stringResource(it)) } },
         keyboardOptions = KeyboardOptions(keyboardType = if (numeric) KeyboardType.Number else KeyboardType.Text),
         modifier = Modifier.fillMaxWidth(),
     )
@@ -402,7 +402,7 @@ private fun AddressRow(keys: String, encrypted: Boolean, clientAuth: Boolean) {
 }
 
 internal fun copyToClipboard(context: Context, text: String) {
-    context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("I2P address", text))
+    context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("i2pd", text))
     Toast.makeText(context, R.string.tunnels_copied, Toast.LENGTH_SHORT).show()
 }
 

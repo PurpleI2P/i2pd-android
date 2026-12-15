@@ -58,4 +58,5 @@
     <string name="error_network">No se pudo conectar</string>
     <string name="error_timeout">Sin respuesta a tiempo</string>
     <string name="error_refused">El router rechazó la solicitud</string>
+    <string name="error_foreign_server">Parece que otra aplicación usa este puerto</string>
 </resources>

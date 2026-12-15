@@ -33,11 +33,13 @@ class TunnelsTest {
         val telegram = asset("tunnels.d/Telegram.conf")
         val tunnels = telegram.tunnels
         assertTrue(tunnels.size >= 5)
-        assertTrue(tunnels.all { it.type == TunnelType.CLIENT && it.keys == "proxy-keys.dat" })
+        assertTrue(tunnels.all { it.type == TunnelType.CLIENT && it.keys == "transient-tg" })
         assertNull(tunnels.first().sharesDestinationWith)
         assertEquals(tunnels.drop(1).map { it.name }, tunnels.first().dependents)
         assertTrue(tunnels.drop(1).all { it.sharesDestinationWith == tunnels.first().name })
         assertEquals(emptyList<TunnelIssue>(), telegram.validate())
+        // Not with the proxies, and a named transient key is another one in every file
+        assertTrue(SharedDestinations.of(listOf(telegram), mapOf("httpproxy" to "transient-tg")).isEmpty())
     }
 
     @Test

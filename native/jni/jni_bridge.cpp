@@ -212,7 +212,8 @@ namespace
 			auto logStream = std::make_shared<i2p::android::LogStream>(g_LogBuffer);
 			if (!Daemon.init (static_cast<int>(args.size ()), argv.data (), logStream))
 				return "Daemon init failed";
-			if (!language.empty ())
+			// The language of the system, unless http.lang is set in i2pd.conf
+			if (!language.empty () && i2p::config::IsDefault ("http.lang"))
 				i2p::i18n::SetLanguage (language);
 			return {};
 		});

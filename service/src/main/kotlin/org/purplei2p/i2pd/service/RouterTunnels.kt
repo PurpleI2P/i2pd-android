@@ -78,7 +78,15 @@ class RouterTunnels private constructor(context: Context) {
 
     /** How to apply saved tunnel changes to the running router, NONE if there are none. */
     fun pendingApply(state: Flow<RouterState>): Flow<TunnelsApply> =
-        combine(state, changedSinceApply) { router, changed -> if (router.lifecycle.hasRouterProcess) changed else TunnelsApply.NONE }
+        combine(state, changedSinceApply) { router, changed ->
+            val up = router.lifecycle == Lifecycle.Running || router.lifecycle is Lifecycle.Draining
+            when {
+                !router.lifecycle.hasRouterProcess -> TunnelsApply.NONE
+                // A starting or stopping router does not take a reload
+                changed == TunnelsApply.RELOAD && !up -> TunnelsApply.NONE
+                else -> changed
+            }
+        }
 
     suspend fun load(): TunnelSet = mutex.withLock {
         val editor = config.load()
@@ -88,9 +96,14 @@ class RouterTunnels private constructor(context: Context) {
         }
     }
 
-    /** Saves the document of [file] to its path. */
-    suspend fun save(file: TunnelFile) = mutex.withLock {
-        withContext(Dispatchers.IO) { write(resolve(file.path), file.document.toString()) }
+    /** Applies [change] to the current content of the file at [path] and saves it, as one step. */
+    suspend fun update(path: String, change: (TunnelFile) -> Unit) = mutex.withLock {
+        withContext(Dispatchers.IO) {
+            val target = resolve(path)
+            val file = TunnelFile.parse(path, target.readText())
+            change(file)
+            write(target, file.document.toString())
+        }
         changed()
     }
 

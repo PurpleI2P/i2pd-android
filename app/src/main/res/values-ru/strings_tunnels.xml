@@ -19,6 +19,7 @@
     <string name="tunnels_name">Имя</string>
     <string name="tunnels_name_invalid">Имя не может быть пустым и содержать [ ] или перевод строки</string>
     <string name="tunnels_name_taken">В этом файле уже есть туннель с таким именем</string>
+    <string name="tunnels_param_required">Обязательное поле</string>
     <string name="tunnels_i2cp">Пул туннелей (I2CP)</string>
     <string name="tunnels_other">Прочие параметры</string>
     <string name="tunnels_add_param">Добавить параметр</string>

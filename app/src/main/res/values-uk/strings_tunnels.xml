@@ -18,6 +18,7 @@
     <string name="tunnels_name">Назва</string>
     <string name="tunnels_name_invalid">Назва не може бути порожньою або містити [ ] чи переноси рядків</string>
     <string name="tunnels_name_taken">У цьому файлі вже є тунель з такою назвою</string>
+    <string name="tunnels_param_required">Обов’язкове поле</string>
     <string name="tunnels_i2cp">Пул тунелів (I2CP)</string>
     <string name="tunnels_other">Інші параметри</string>
     <string name="tunnels_add_param">Додати параметр</string>

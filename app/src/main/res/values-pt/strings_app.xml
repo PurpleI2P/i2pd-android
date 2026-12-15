@@ -58,4 +58,5 @@
     <string name="error_network">Não foi possível conectar</string>
     <string name="error_timeout">Sem resposta a tempo</string>
     <string name="error_refused">O roteador recusou o pedido</string>
+    <string name="error_foreign_server">Parece que outro app está usando esta porta</string>
 </resources>

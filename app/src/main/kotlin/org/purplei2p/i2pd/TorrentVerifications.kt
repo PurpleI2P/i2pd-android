@@ -2,6 +2,7 @@ package org.purplei2p.i2pd
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -21,6 +22,7 @@ object TorrentVerifications {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val queues = mutableMapOf<String, TorrentVerifyQueue>()
+    private val publishing = mutableMapOf<String, Job>()
     private val _queued = MutableStateFlow<Set<String>>(emptySet())
 
     /** Queued torrents by TorrentExports.key. */
@@ -32,7 +34,8 @@ object TorrentVerifications {
                 val rpc = TorrentsRpc.forTunnel(tunnel) ?: return
                 TorrentVerifyQueue(rpc, scope).also { queue ->
                     queues[tunnel.name] = queue
-                    scope.launch {
+                    publishing.remove(tunnel.name)?.cancel()
+                    publishing[tunnel.name] = scope.launch {
                         queue.queued.collect { hashes -> publish(tunnel.name, queue, hashes) }
                     }
                 }

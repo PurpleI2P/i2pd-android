@@ -173,7 +173,8 @@ object DataTransfer {
                 val source = File(staging, path)
                 val target = File(root, path)
                 target.parentFile?.mkdirs()
-                if (target.exists() && !target.delete()) throw IOException("Cannot replace $path")
+                if (target.isDirectory && !target.deleteRecursively()) throw IOException("Cannot replace $path")
+                // Renaming replaces the file at once: if the process dies here, it is the old one or the new one
                 if (!source.renameTo(target)) source.copyTo(target, overwrite = true)
                 // The imported state of a tunnel file wins: drop its switched off (or switched on) twin
                 twinOf(path)?.takeIf { it !in imported }?.let { File(root, it).delete() }

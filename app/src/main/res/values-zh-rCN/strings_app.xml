@@ -58,4 +58,5 @@
     <string name="error_network">无法连接</string>
     <string name="error_timeout">未及时响应</string>
     <string name="error_refused">路由器拒绝了请求</string>
+    <string name="error_foreign_server">其他应用似乎正在使用此端口</string>
 </resources>

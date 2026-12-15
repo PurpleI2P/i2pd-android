@@ -190,7 +190,7 @@ class TorrentsRpcTest {
     @Test
     fun `answer of another service is an error, not a crash`() = runTest {
         val error = runCatching { TorrentsRpc(FakeServer("<html>web console</html>").post).torrents() }.exceptionOrNull()
-        assertTrue(error is TorrentsRpcException)
+        assertTrue(error is ForeignServerException)
     }
 
     @Test

@@ -58,4 +58,5 @@
     <string name="error_network">Bağlanılamadı</string>
     <string name="error_timeout">Zamanında yanıt yok</string>
     <string name="error_refused">Yönlendirici isteği reddetti</string>
+    <string name="error_foreign_server">Bu bağlantı noktasını başka bir uygulama kullanıyor gibi görünüyor</string>
 </resources>

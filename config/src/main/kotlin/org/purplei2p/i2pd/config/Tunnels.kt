@@ -347,7 +347,7 @@ class TunnelFile(val path: String, val document: IniDocument) {
             val dependents = mutableMapOf<String, MutableList<String>>()
             val shares = mutableMapOf<String, String>()
             for ((name, values) in byName) {
-                val keys = values["keys"]?.takeIf(::isSharedKeys) ?: continue
+                val keys = values["keys"]?.takeIf(::isSharedInFile) ?: continue
                 val primary = firstWithKeys.putIfAbsent(keys, name)
                 if (primary != null) {
                     shares[name] = primary
@@ -424,7 +424,10 @@ class TunnelFile(val path: String, val document: IniDocument) {
     }
 
     companion object {
-        /** Keys that create a persistent destination shared by later tunnels of the same file. */
+        /** Keys whose destination later tunnels of the same file share: a key file or a named "transient-x". */
+        fun isSharedInFile(keys: String): Boolean = keys.isNotBlank() && keys != "transient" && keys != "shareddest"
+
+        /** A key file: one destination for all its users in the router. */
         fun isSharedKeys(keys: String): Boolean = keys.isNotBlank() && !keys.startsWith("transient") && keys != "shareddest"
 
         fun parse(path: String, text: String) = TunnelFile(path, IniDocument.parse(text, IniDialect.PROPERTY_TREE))
