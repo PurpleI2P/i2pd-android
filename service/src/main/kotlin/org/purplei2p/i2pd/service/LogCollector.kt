@@ -7,7 +7,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
@@ -51,7 +53,7 @@ class LogCollector(
     /** True while a router process may have a log to read. */
     private val routerPresent: Flow<Boolean>,
     private val capacity: Int = 5000,
-    private val intervalMs: Long = 1000,
+    private val intervalMs: Flow<Long> = flowOf(PollInterval.OPEN_MS),
     private val batch: Int = 500,
 ) {
     private val _entries = MutableStateFlow<List<LogEntry>>(emptyList())
@@ -64,10 +66,10 @@ class LogCollector(
 
     fun start() {
         scope.launch {
-            routerPresent.distinctUntilChanged().collectLatest { present ->
+            combine(routerPresent, intervalMs, ::Pair).distinctUntilChanged().collectLatest { (present, interval) ->
                 while (present && isActive) {
                     poll()
-                    delay(intervalMs)
+                    delay(interval)
                 }
             }
         }

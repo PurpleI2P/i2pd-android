@@ -121,7 +121,8 @@ class LogCollectorTest {
     fun `polls periodically while the router is present and can be cleared`() = runTest {
         val log = FakeRouterLog()
         val present = MutableStateFlow(true)
-        val c = LogCollector(backgroundScope, { since, max -> log.read(since, max) }, present, intervalMs = 1000)
+        val interval = MutableStateFlow(1000L)
+        val c = LogCollector(backgroundScope, { since, max -> log.read(since, max) }, present, intervalMs = interval)
         c.start()
         log.write("a")
         runCurrent()
@@ -131,11 +132,20 @@ class LogCollectorTest {
         advanceTimeBy(1001)
         assertEquals(listOf("a", "b"), c.texts())
 
-        present.value = false
+        interval.value = 15_000
         runCurrent()
         log.write("c")
-        advanceTimeBy(5000)
+        advanceTimeBy(10_000)
         assertEquals(listOf("a", "b"), c.texts())
+        interval.value = 1000 // the screen is on again: at once
+        runCurrent()
+        assertEquals(listOf("a", "b", "c"), c.texts())
+
+        present.value = false
+        runCurrent()
+        log.write("d")
+        advanceTimeBy(5000)
+        assertEquals(listOf("a", "b", "c"), c.texts())
 
         c.clear()
         runCurrent()

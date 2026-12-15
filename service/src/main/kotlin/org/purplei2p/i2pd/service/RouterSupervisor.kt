@@ -79,6 +79,7 @@ class RouterSupervisor(
 
     /** Last known network state, applied to every started router. */
     private var online: Boolean? = null
+    private var statusIntervalMs: Long? = null
 
     private var prepareJob: Job? = null
     private var timerJob: Job? = null
@@ -151,6 +152,12 @@ class RouterSupervisor(
     fun setOnline(online: Boolean) = post {
         this.online = online
         if (isRouterUp()) session?.setOnline(online)
+    }
+
+    /** How often the router process sends its status. */
+    fun setStatusInterval(intervalMs: Long) = post {
+        statusIntervalMs = intervalMs
+        if (isRouterUp()) session?.setStatusInterval(intervalMs)
     }
 
     /** Log lines of the current router process with seq > [sinceSeq], null if no router process. */
@@ -444,6 +451,7 @@ class RouterSupervisor(
         if (lifecycle != Lifecycle.Starting) return
         timerJob?.cancel()
         online?.let { session?.setOnline(it) }
+        statusIntervalMs?.let { session?.setStatusInterval(it) }
         update { it.copy(lifecycle = Lifecycle.Running, version = version) }
     }
 

@@ -10,6 +10,8 @@ import org.purplei2p.i2pd.daemon.api.StatusSnapshot
 
 /** Values of one status update shown on the graphs: speeds in bytes per second and tunnel counts. */
 data class HistorySample(
+    /** When it was taken, by the clock of [StatusHistory]. */
+    val timeMs: Long,
     val inbound: Long,
     val outbound: Long,
     val transit: Long,
@@ -19,13 +21,14 @@ data class HistorySample(
 )
 
 /**
- * The last [capacity] status updates of the running router (one per second, so five minutes by
- * default) for the graphs on the status screen. Cleared when the router stops.
+ * Status updates of the running router in the last [WINDOW_MS] for the graphs on the status screen, and
+ * one older, so that the lines begin at the edge. Updates come at different intervals, see
+ * [PollInterval]. Cleared when the router stops.
  */
 class StatusHistory(
     private val scope: CoroutineScope,
     private val status: Flow<StatusSnapshot?>,
-    private val capacity: Int = 300,
+    private val clock: () -> Long,
 ) {
     private val _samples = MutableStateFlow<List<HistorySample>>(emptyList())
     val samples: StateFlow<List<HistorySample>> = _samples.asStateFlow()
@@ -38,13 +41,21 @@ class StatusHistory(
                     snapshot == null -> _samples.value = emptyList()
                     // The same snapshot again, e.g. the state changed for another reason
                     snapshot === last -> Unit
-                    else -> _samples.value = (_samples.value + snapshot.toSample()).takeLast(capacity)
+                    else -> {
+                        val now = clock()
+                        val samples = _samples.value + snapshot.toSample(now)
+                        _samples.value = samples.drop((samples.indexOfFirst { it.timeMs > now - WINDOW_MS } - 1).coerceAtLeast(0))
+                    }
                 }
                 last = snapshot
             }
         }
     }
 
-    private fun StatusSnapshot.toSample() =
-        HistorySample(bandwidthIn, bandwidthOut, bandwidthTransit, tunnelsIn, tunnelsOut, tunnelsTransit)
+    private fun StatusSnapshot.toSample(now: Long) =
+        HistorySample(now, bandwidthIn, bandwidthOut, bandwidthTransit, tunnelsIn, tunnelsOut, tunnelsTransit)
+
+    companion object {
+        const val WINDOW_MS = 5 * 60_000L
+    }
 }

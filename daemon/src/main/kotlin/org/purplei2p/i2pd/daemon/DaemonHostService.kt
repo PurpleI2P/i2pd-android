@@ -30,7 +30,10 @@ class DaemonHostService : Service() {
     // Native calls are serialized on this thread: init/start/stop must never overlap
     private val control = Executors.newSingleThreadExecutor { Thread(it, "i2pd-control") }
     private val ticker = Executors.newSingleThreadScheduledExecutor { Thread(it, "i2pd-status") }
+
+    // Both guarded by ticker
     private var statusTask: ScheduledFuture<*>? = null
+    private var statusIntervalMs = DEFAULT_STATUS_INTERVAL_MS
 
     @Volatile
     private var callback: IDaemonCallback? = null
@@ -66,6 +69,11 @@ class DaemonHostService : Service() {
 
         override fun setOnline(online: Boolean) {
             control.execute { I2pdNative.setOnline(online) }
+        }
+
+        override fun setStatusInterval(intervalMs: Long) = synchronized(ticker) {
+            statusIntervalMs = intervalMs.coerceAtLeast(DEFAULT_STATUS_INTERVAL_MS)
+            if (statusTask != null) scheduleStatus()
         }
 
         override fun getStatus(): StatusSnapshot? = readStatus()
@@ -118,14 +126,22 @@ class DaemonHostService : Service() {
 
         webConsoleUrl = readWebConsoleUrl()
         notify { it.onStarted(I2pdNative.version()) }
-        statusTask = ticker.scheduleWithFixedDelay(::sendStatus, 0, STATUS_INTERVAL_MS, TimeUnit.MILLISECONDS)
+        synchronized(ticker) { scheduleStatus() }
+    }
+
+    private fun scheduleStatus() {
+        statusTask?.cancel(false)
+        statusTask = ticker.scheduleWithFixedDelay(::sendStatus, 0, statusIntervalMs, TimeUnit.MILLISECONDS)
     }
 
     private fun stopRouterAndExit() {
         // Once per process: a second stop returns at once and would end the process while the first
         // one is still saving data
         if (stopping.getAndSet(true)) return
-        statusTask?.cancel(false)
+        synchronized(ticker) {
+            statusTask?.cancel(false)
+            statusTask = null
+        }
         try {
             I2pdNative.stop()
         } catch (t: Throwable) {
@@ -171,7 +187,7 @@ class DaemonHostService : Service() {
 
     private companion object {
         const val TAG = "i2pd-host"
-        const val STATUS_INTERVAL_MS = 1000L
+        const val DEFAULT_STATUS_INTERVAL_MS = 1000L
 
         // Of the process, not of the service: after an unbind the system creates a new service instance
         // in the same process, while the old one is still stopping the router

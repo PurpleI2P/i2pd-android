@@ -23,6 +23,8 @@ interface DaemonSession {
 
     fun setOnline(online: Boolean)
 
+    fun setStatusInterval(intervalMs: Long)
+
     /** Blocking call, null if the router process is not reachable. */
     fun readLog(sinceSeq: Long, max: Int): LogChunk?
 

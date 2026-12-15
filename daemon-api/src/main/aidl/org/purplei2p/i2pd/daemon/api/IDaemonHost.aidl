@@ -31,6 +31,9 @@ interface IDaemonHost {
 
     oneway void setOnline(boolean online);
 
+    /** How often the callback gets onStatus; the next one comes at once. */
+    oneway void setStatusInterval(long intervalMs);
+
     /** Null if the router is not running. */
     StatusSnapshot getStatus();
 

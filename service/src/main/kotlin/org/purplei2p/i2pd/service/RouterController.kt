@@ -1,6 +1,7 @@
 package org.purplei2p.i2pd.service
 
 import android.content.Context
+import android.os.SystemClock
 import android.util.Log
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
@@ -111,13 +112,16 @@ object RouterController {
                 if (active) startService(context)
             }
         }
+        val interval = PollInterval.flow(context)
+        scope.launch { interval.collect(supervisor::setStatusInterval) }
         val logs = LogCollector(
             scope = scope,
             source = supervisor::readLog,
             routerPresent = supervisor.state.map { it.lifecycle.hasRouterProcess },
+            intervalMs = interval,
         )
         logs.start()
-        val history = StatusHistory(scope, supervisor.state.map { it.status })
+        val history = StatusHistory(scope, supervisor.state.map { it.status }, SystemClock::elapsedRealtime)
         history.start()
         return Runtime(supervisor, logs, history)
     }

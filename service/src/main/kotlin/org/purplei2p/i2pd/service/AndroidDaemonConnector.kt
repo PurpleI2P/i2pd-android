@@ -114,6 +114,8 @@ private class AndroidDaemonSession(
 
     override fun setOnline(online: Boolean) = call { it.setOnline(online) }
 
+    override fun setStatusInterval(intervalMs: Long) = call { it.setStatusInterval(intervalMs) }
+
     override fun readLog(sinceSeq: Long, max: Int): LogChunk? {
         val current = host ?: return null
         return try {

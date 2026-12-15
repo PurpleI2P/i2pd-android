@@ -28,6 +28,7 @@ dependencies {
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.documentfile)
+    implementation(libs.androidx.lifecycle.process)
     api(libs.kotlinx.coroutines.android)
 
     testImplementation(libs.junit)

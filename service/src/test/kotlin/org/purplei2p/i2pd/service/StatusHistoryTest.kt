@@ -26,19 +26,22 @@ class StatusHistoryTest {
     )
 
     @Test
-    fun `keeps the last samples and clears on stop`() = runTest {
+    fun `keeps the last five minutes and clears on stop`() = runTest {
         val source = MutableStateFlow<StatusSnapshot?>(null)
-        val history = StatusHistory(backgroundScope, source, capacity = 3)
+        var now = 0L
+        val history = StatusHistory(backgroundScope, source) { now }
         history.start()
         runCurrent()
 
-        for (second in 1L..5L) {
-            source.value = status(inbound = second * 100, uptime = second)
+        for (minute in listOf(1L, 2L, 3L, 5L, 8L)) {
+            now = minute * 60_000
+            source.value = status(inbound = minute * 100, uptime = minute)
             runCurrent()
         }
-        assertEquals(listOf(300L, 400L, 500L), history.samples.value.map { it.inbound })
-        assertEquals(250L, history.samples.value.last().outbound)
-        assertEquals(listOf(3, 4, 5), history.samples.value.map { it.tunnelsIn })
+        // 5 and 8 are inside the window, 3 is at its edge
+        assertEquals(listOf(300L, 500L, 800L), history.samples.value.map { it.inbound })
+        assertEquals(400L, history.samples.value.last().outbound)
+        assertEquals(listOf(3, 5, 8), history.samples.value.map { it.tunnelsIn })
 
         source.value = null
         runCurrent()

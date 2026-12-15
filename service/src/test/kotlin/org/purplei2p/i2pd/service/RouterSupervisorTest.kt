@@ -50,6 +50,10 @@ class RouterSupervisorTest {
             commands += "online=$online"
         }
 
+        override fun setStatusInterval(intervalMs: Long) {
+            commands += "interval=$intervalMs"
+        }
+
         override fun readLog(sinceSeq: Long, max: Int): LogChunk? = LogChunk(sinceSeq + 1, emptyList())
 
         override fun kill() {
@@ -411,6 +415,21 @@ class RouterSupervisorTest {
         f.session.events.onStarted("3.0.0")
         runCurrent()
         assertEquals(listOf("start", "online=true"), f.session.commands)
+    }
+
+    @Test
+    fun `status interval is applied to every started router`() = runTest {
+        val f = fixture()
+        f.supervisor.setStatusInterval(3000)
+        startRunning(f)
+        assertEquals(listOf("start", "interval=3000"), f.session.commands)
+
+        f.supervisor.setStatusInterval(5000)
+        runCurrent()
+        assertEquals("interval=5000", f.session.commands.last())
+        assertEquals(1_000L, PollInterval.of(appOpen = true, screenOn = true))
+        assertEquals(3_000L, PollInterval.of(appOpen = false, screenOn = true))
+        assertEquals(5_000L, PollInterval.of(appOpen = true, screenOn = false))
     }
 
     @Test

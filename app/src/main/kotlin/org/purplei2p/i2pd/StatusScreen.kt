@@ -42,6 +42,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.boundsInWindow
@@ -67,6 +68,7 @@ import org.purplei2p.i2pd.service.Lifecycle
 import org.purplei2p.i2pd.service.RouterController
 import org.purplei2p.i2pd.service.RouterState
 import org.purplei2p.i2pd.service.RouterStateText
+import org.purplei2p.i2pd.service.StatusHistory
 import org.purplei2p.i2pd.service.TorrentsRpc
 import org.purplei2p.i2pd.service.R as ServiceR
 import org.purplei2p.i2pd.service.HistorySample
@@ -519,18 +521,20 @@ private fun HistoryGraph(title: String, samples: List<HistorySample>, floor: Lon
                     drawLine(grid, Offset(0f, y), Offset(size.width, y), strokeWidth = 1.dp.toPx())
                 }
                 if (samples.size < 2) return@Canvas
-                val step = size.width / (HISTORY_SAMPLES - 1)
-                // Older samples start further left; until five minutes pass the graph fills from the right
-                val startX = size.width - step * (samples.size - 1)
+                // By time, not by number: the interval differs. Until five minutes pass the graph fills from the right
+                val end = samples.last().timeMs
                 // Drawn in reverse, so the first series is on top
-                series.asReversed().forEach { line ->
-                    val path = Path()
-                    samples.forEachIndexed { index, sample ->
-                        val x = startX + step * index
-                        val y = size.height * (1f - line.value(sample).toFloat() / max)
-                        if (index == 0) path.moveTo(x, y) else path.lineTo(x, y)
+                // Only the left edge is cut, where the oldest sample lies outside
+                clipRect(top = -size.height, right = size.width * 2, bottom = size.height * 2) {
+                    series.asReversed().forEach { line ->
+                        val path = Path()
+                        samples.forEachIndexed { index, sample ->
+                            val x = size.width * (1f - (end - sample.timeMs).toFloat() / StatusHistory.WINDOW_MS)
+                            val y = size.height * (1f - line.value(sample).toFloat() / max)
+                            if (index == 0) path.moveTo(x, y) else path.lineTo(x, y)
+                        }
+                        drawPath(path, line.color, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
                     }
-                    drawPath(path, line.color, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
                 }
             }
             val last = samples.lastOrNull()
@@ -552,6 +556,3 @@ private fun Legend(color: Color, label: String, value: String?) {
         )
     }
 }
-
-/** One per second for five minutes, as kept by StatusHistory. */
-private const val HISTORY_SAMPLES = 300
