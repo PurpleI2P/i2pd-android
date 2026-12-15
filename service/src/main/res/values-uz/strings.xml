@@ -18,6 +18,7 @@
     <string name="failure_fatal">Jiddiy xato: %1$s</string>
     <string name="failure_crashed">Router jarayoni ishdan chiqdi</string>
     <string name="failure_start_timeout">Router o‘z vaqtida ishga tushmadi</string>
+    <string name="failure_background_start">Android routerni fonda ishga tushirishga ruxsat bermadi</string>
     <string name="network_ok">OK</string>
     <string name="network_firewalled">Xavfsizlik devori ortida</string>
     <string name="network_unknown">Nomaʼlum</string>

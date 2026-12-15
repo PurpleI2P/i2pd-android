@@ -60,7 +60,9 @@ import org.purplei2p.i2pd.config.TunnelIssue
 import org.purplei2p.i2pd.config.TunnelType
 import org.purplei2p.i2pd.service.RouterController
 import org.purplei2p.i2pd.service.RouterTunnels
+import org.purplei2p.i2pd.service.R as ServiceR
 import org.purplei2p.i2pd.service.TunnelSet
+import org.purplei2p.i2pd.service.TunnelsApply
 
 /** Where the tunnels tab is: the list, a tunnel form (existing or new) or a raw file editor. */
 internal data class TunnelsPage(val kind: Kind, val path: String = "", val name: String = "", val type: String = "") {
@@ -181,16 +183,20 @@ fun TunnelsScreen(target: String?, onTargetOpened: () -> Unit, modifier: Modifie
 private fun ApplyBanner() {
     val context = LocalContext.current
     val flow = remember { RouterController.tunnelsPendingApply(context) }
-    val pending by flow.collectAsStateWithLifecycle(false)
-    if (!pending) return
+    val pending by flow.collectAsStateWithLifecycle(TunnelsApply.NONE)
+    if (pending == TunnelsApply.NONE) return
+    val restart = pending == TunnelsApply.RESTART
     Card(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer),
     ) {
         Column(Modifier.padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 4.dp)) {
-            Text(stringResource(R.string.tunnels_apply_banner), style = MaterialTheme.typography.bodyMedium)
-            TextButton(onClick = { RouterController.reloadTunnels(context) }, modifier = Modifier.align(Alignment.End)) {
-                Text(stringResource(R.string.tunnels_apply))
+            Text(stringResource(if (restart) R.string.tunnels_restart_banner else R.string.tunnels_apply_banner), style = MaterialTheme.typography.bodyMedium)
+            TextButton(
+                onClick = { if (restart) RouterController.restart(context) else RouterController.reloadTunnels(context) },
+                modifier = Modifier.align(Alignment.End),
+            ) {
+                Text(stringResource(if (restart) ServiceR.string.action_restart else R.string.tunnels_apply))
             }
         }
     }
@@ -374,6 +380,9 @@ private fun TunnelRow(
             Text(stringResource(R.string.tunnels_i2cp_from, it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         issues.forEach { IssueText(it, padding = false) }
+        if (info.hasOpenRpc) {
+            Text(stringResource(R.string.tunnels_rpc_open), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+        }
         // The client needs the RPC server: only with a port
         if (info.type == TunnelType.TORRENTS && (info.values["rpcport"]?.toIntOrNull() ?: 0) > 0) {
             Button(onClick = onTorrents, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.torrents_open)) }

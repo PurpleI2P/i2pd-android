@@ -1,6 +1,7 @@
 package org.purplei2p.i2pd.config
 
 import java.security.MessageDigest
+import java.security.SecureRandom
 import java.util.zip.CRC32
 
 /** Tunnel types of ClientContext::ReadTunnels. */
@@ -27,7 +28,7 @@ enum class TunnelType(val id: String, val kind: Kind, val creatable: Boolean = t
     }
 }
 
-enum class TunnelParamKind { TEXT, PORT, BOOL, NUMBER, DESTINATION, KEYS, SIGNATURE_TYPE }
+enum class TunnelParamKind { TEXT, PORT, BOOL, NUMBER, DESTINATION, KEYS, SIGNATURE_TYPE, IP_ADDRESS }
 
 /** Where a parameter is shown in the tunnel form: right away or in its "additional" part. */
 enum class TunnelParamLevel { MAIN, ADVANCED }
@@ -153,7 +154,7 @@ object TunnelParams {
             port("rpcport", default = "0", min = 0),
             // i2pd serves "/" + rpcpath + "/rpc": "transmission" gives the usual /transmission/rpc
             text("rpcpath", default = ""),
-            text("rpcaddress", default = "127.0.0.1"),
+            TunnelParam("rpcaddress", TunnelParamKind.IP_ADDRESS, default = "127.0.0.1"),
             bool("rpcauth", "false"),
             text("rpcuser", default = ""),
             text("rpcpass", default = ""),
@@ -245,6 +246,51 @@ data class TunnelInfo(
 ) {
     val type: TunnelType? get() = TunnelType.of(typeName)
     val keys: String? get() = values["keys"]
+
+    /** Torrents RPC open to every app and, as i2pd allows any origin, to web pages. */
+    val hasOpenRpc: Boolean
+        get() = type == TunnelType.TORRENTS && (values["rpcport"]?.trim()?.toIntOrNull() ?: 0) > 0 && !RpcPassword.isSet(values)
+}
+
+/** Password protection of the torrents RPC. */
+object RpcPassword {
+    private const val ALPHABET = "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+    private const val LENGTH = 20
+
+    fun isSet(values: Map<String, String>): Boolean =
+        values["rpcauth"].let { it == "true" || it == "1" } && !values["rpcpass"].isNullOrBlank()
+
+    /** Parameters that switch the protection on with a random password; a user name already set is kept. */
+    fun generate(values: Map<String, String>): Map<String, String> {
+        val random = SecureRandom()
+        return mapOf(
+            "rpcauth" to "true",
+            "rpcuser" to values["rpcuser"].orEmpty().ifBlank { "i2pd" },
+            "rpcpass" to String(CharArray(LENGTH) { ALPHABET[random.nextInt(ALPHABET.length)] }),
+        )
+    }
+}
+
+/** IP address literals, the only ones i2pd takes for the torrents RPC: no host names, ports or brackets. */
+object IpAddress {
+    private val GROUP = Regex("[0-9a-fA-F]{1,4}")
+    private val OCTET = Regex("[0-9]{1,3}")
+
+    fun isValid(text: String): Boolean = if (':' in text) isV6(text) else isV4(text)
+
+    private fun isV4(text: String): Boolean =
+        text.split('.').let { parts -> parts.size == 4 && parts.all { OCTET.matches(it) && it.toInt() <= 255 } }
+
+    private fun isV6(text: String): Boolean {
+        val halves = text.split("::")
+        if (halves.size > 2) return false
+        val groups = halves.flatMap { if (it.isEmpty()) emptyList() else it.split(':') }
+        val v4Tail = groups.lastOrNull()?.contains('.') == true && !text.endsWith("::")
+        if (v4Tail && !isV4(groups.last())) return false
+        if (!(if (v4Tail) groups.dropLast(1) else groups).all { GROUP.matches(it) }) return false
+        val count = groups.size + if (v4Tail) 1 else 0
+        return if (halves.size == 2) count <= 7 else count == 8
+    }
 }
 
 /** A tunnel switched off by commenting out its lines ("#[name]", "#type = client", ...). */
@@ -372,6 +418,12 @@ class TunnelFile(val path: String, val document: IniDocument) {
 
         fun parse(path: String, text: String) = TunnelFile(path, IniDocument.parse(text, IniDialect.PROPERTY_TREE))
 
+        /** Torrents tunnels (name to values) of tunnel files given as path to text. */
+        fun torrentsTunnels(files: Map<String, String>): Set<Pair<String, Map<String, String>>> =
+            files.flatMap { (path, text) -> parse(path, text).tunnels }
+                .filter { it.type == TunnelType.TORRENTS }
+                .mapTo(mutableSetOf()) { it.name to it.values }
+
         fun validateParam(param: TunnelParam, value: String): ValueError? = when (param.kind) {
             TunnelParamKind.PORT -> {
                 val port = value.toLongOrNull()
@@ -395,6 +447,7 @@ class TunnelFile(val path: String, val document: IniDocument) {
                 in TunnelParams.SIGNATURE_TYPES -> null
                 else -> ValueError.NOT_ALLOWED
             }
+            TunnelParamKind.IP_ADDRESS -> if (IpAddress.isValid(value)) null else ValueError.NOT_ALLOWED
             TunnelParamKind.TEXT, TunnelParamKind.DESTINATION, TunnelParamKind.KEYS -> null
         }
 

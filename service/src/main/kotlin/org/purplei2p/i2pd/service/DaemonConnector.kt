@@ -6,7 +6,7 @@ import org.purplei2p.i2pd.daemon.api.StatusSnapshot
 
 /** Binds to a fresh router process. Abstracted from Android for supervisor tests. */
 fun interface DaemonConnector {
-    /** Starts binding; [events] are delivered from any thread, [DaemonEvents.onConnected] first. */
+    /** Starts binding; [events] are delivered from any thread, [DaemonEvents.onConnected] or [DaemonEvents.onBusy] first. */
     fun connect(events: DaemonEvents): DaemonSession
 }
 
@@ -35,6 +35,12 @@ interface DaemonSession {
 
 interface DaemonEvents {
     fun onConnected()
+
+    /**
+     * Connected, instead of [onConnected], to a process left by a previous supervisor: it is stopping its
+     * router and can not start another. Commands are ignored, [onDied] follows when it exits.
+     */
+    fun onBusy()
 
     fun onStarted(version: String)
 

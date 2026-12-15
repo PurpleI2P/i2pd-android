@@ -19,6 +19,7 @@
     <string name="status_transit">Transit</string>
     <string name="status_transit_accepted">kabul ediliyor</string>
     <string name="status_transit_declined">reddediliyor</string>
+    <string name="status_services_failed">Bazı hizmetler başlamadı. Bağlantı noktalarını başka bir uygulama kullanıyor olabilir.</string>
     <string name="status_services">Hizmetler</string>
     <string name="status_services_none">yok</string>
     <string name="service_http_proxy">HTTP proxy</string>

@@ -33,6 +33,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -69,6 +70,18 @@ private class TorrentFileTooLarge : IOException()
 /** .torrent files larger than this are not real torrent metadata. */
 private const val MAX_TORRENT_FILE = 10L * 1024 * 1024
 
+/** Torrent whose files go into the folder being picked. */
+private data class ExportRequest(val id: Int, val hash: String, val name: String) {
+    constructor(torrent: TorrentItem) : this(torrent.id, torrent.hash, torrent.displayName)
+
+    companion object {
+        val Saver = listSaver<ExportRequest?, Any>(
+            save = { if (it == null) emptyList() else listOf(it.id, it.hash, it.name) },
+            restore = { saved -> if (saved.isEmpty()) null else ExportRequest(saved[0] as Int, saved[1] as String, saved[2] as String) },
+        )
+    }
+}
+
 /**
  * Torrents of a torrents tunnel through its RPC server: list with progress, adding by a magnet link or
  * a .torrent file, start, stop, reannounce, verification and removal, the DHT of the tunnel. Refreshed
@@ -94,7 +107,8 @@ fun TorrentsScreen(tunnel: TunnelInfo, onBack: () -> Unit) {
     var failure by remember { mutableStateOf<Throwable?>(null) }
     var magnet by rememberSaveable { mutableStateOf("") }
     var removing by remember { mutableStateOf<TorrentItem?>(null) }
-    var exporting by remember { mutableStateOf<TorrentItem?>(null) }
+    // Saved: the folder picker returns to a new activity if the screen was rotated meanwhile
+    var exporting by rememberSaveable(stateSaver = ExportRequest.Saver) { mutableStateOf(null) }
     val exports by TorrentExports.state.collectAsStateWithLifecycle()
     val queuedToVerify by TorrentVerifications.queued.collectAsStateWithLifecycle()
     // The torrent whose page is open, and what was last read for it
@@ -159,7 +173,7 @@ fun TorrentsScreen(tunnel: TunnelInfo, onBack: () -> Unit) {
         val dir = java.io.File(tunnel.values["torrentsdir"].orEmpty())
         action { client ->
             val files = client.files(torrent.id)
-            if (files.isEmpty()) throw IOException(torrent.displayName)
+            if (files.isEmpty()) throw IOException(torrent.name)
             TorrentExports.start(context, TorrentExports.key(tunnel.name, torrent.hash), dir, files, tree)
         }
     }
@@ -198,7 +212,7 @@ fun TorrentsScreen(tunnel: TunnelInfo, onBack: () -> Unit) {
             onCancelVerify = { item?.let { TorrentVerifications.cancel(tunnel.name, it.hash) } },
             onRemove = { removing = item },
             onSave = {
-                exporting = item
+                exporting = item?.let(::ExportRequest)
                 pickTarget.launch(null)
             },
             export = exports[exportKey],
@@ -275,7 +289,7 @@ fun TorrentsScreen(tunnel: TunnelInfo, onBack: () -> Unit) {
                         onReannounce = { action { it.reannounce(listOf(torrent.id)) } },
                         onRemove = { removing = torrent },
                         onSave = {
-                            exporting = torrent
+                            exporting = ExportRequest(torrent)
                             pickTarget.launch(null)
                         },
                         queuedToVerify = TorrentExports.key(tunnel.name, torrent.hash) in queuedToVerify,

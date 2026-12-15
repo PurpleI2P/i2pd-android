@@ -50,8 +50,8 @@ object RouterController {
 
     fun tunnels(context: Context): RouterTunnels = RouterTunnels.get(context)
 
-    /** True while saved tunnel changes are not applied to the running router. */
-    fun tunnelsPendingApply(context: Context): Flow<Boolean> = tunnels(context).pendingApply(state(context))
+    /** How to apply saved tunnel changes to the running router, NONE if there are none. */
+    fun tunnelsPendingApply(context: Context): Flow<TunnelsApply> = tunnels(context).pendingApply(state(context))
 
     /** See [RouterSupervisor.runWithRouterStopped]. */
     fun runWithRouterStopped(context: Context, block: suspend () -> Unit): Deferred<Result<Unit>> =

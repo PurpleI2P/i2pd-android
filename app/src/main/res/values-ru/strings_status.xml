@@ -19,6 +19,7 @@
     <string name="status_transit">Транзит</string>
     <string name="status_transit_accepted">принимается</string>
     <string name="status_transit_declined">отклоняется</string>
+    <string name="status_services_failed">Часть сервисов не запустилась. Возможно, их порт занят другим приложением.</string>
     <string name="status_services">Сервисы</string>
     <string name="status_services_none">нет</string>
     <string name="service_http_proxy">HTTP-прокси</string>

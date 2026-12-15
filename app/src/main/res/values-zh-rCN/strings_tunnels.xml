@@ -12,6 +12,7 @@
     <string name="tunnels_delete_file">删除文件</string>
     <string name="tunnels_delete_file_confirm">删除 %1$s 及其所有隧道吗？</string>
     <string name="tunnels_apply_banner">隧道已更改。将其应用到正在运行的路由器。</string>
+    <string name="tunnels_restart_banner">torrents 隧道已更改，需要重启路由器。</string>
     <string name="tunnels_apply">应用</string>
     <string name="tunnels_choose_type">隧道类型</string>
     <string name="tunnels_name">名称</string>
@@ -205,4 +206,8 @@
     <string name="tunnels_add_tracker">添加 Tracker：</string>
     <string name="tunnels_rpcport_hint">没有 RPC 端口，应用中的种子界面不可用。</string>
     <string name="tunnels_rpcport_suggest">可以使用端口</string>
+    <string name="tunnels_rpc_open">RPC 没有密码：其他应用和浏览器中打开的网页可能会看到种子，并将其连同文件一起删除。</string>
+    <string name="tunnels_rpc_password_set">设置随机密码</string>
+    <string name="tunnels_rpc_password_restart">密码在路由器重启后生效。Transmission 客户端也需要它。</string>
+    <string name="tunnels_ip_invalid">需要不带端口的 IP 地址，例如 127.0.0.1</string>
 </resources>

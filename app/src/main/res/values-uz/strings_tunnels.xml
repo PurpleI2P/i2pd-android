@@ -12,6 +12,7 @@
     <string name="tunnels_delete_file">Faylni o‘chirish</string>
     <string name="tunnels_delete_file_confirm">%1$s barcha tunnellari bilan o‘chirilsinmi?</string>
     <string name="tunnels_apply_banner">Tunnellar o‘zgardi. Ularni ishlayotgan routerga qo‘llang.</string>
+    <string name="tunnels_restart_banner">Torrents tunnellari o‘zgardi. Ular uchun routerni qayta ishga tushirish kerak.</string>
     <string name="tunnels_apply">Qo‘llash</string>
     <string name="tunnels_choose_type">Tunnel turi</string>
     <string name="tunnels_name">Nomi</string>
@@ -205,4 +206,8 @@
     <string name="tunnels_add_tracker">Treker qo‘shish:</string>
     <string name="tunnels_rpcport_hint">RPC portisiz ilovadagi torrentlar ekrani mavjud emas.</string>
     <string name="tunnels_rpcport_suggest">Portni ko‘rsatishingiz mumkin</string>
+    <string name="tunnels_rpc_open">RPC parolsiz: boshqa ilovalar va brauzerda ochiq sahifalar torrentlarni ko‘rishi va fayllari bilan birga o‘chirishi mumkin.</string>
+    <string name="tunnels_rpc_password_set">Tasodifiy parol o‘rnatish</string>
+    <string name="tunnels_rpc_password_restart">Parol router qayta ishga tushirilgandan keyin ishlaydi. U Transmission mijozlariga ham kerak bo‘ladi.</string>
+    <string name="tunnels_ip_invalid">Portsiz IP manzil kerak, masalan 127.0.0.1</string>
 </resources>

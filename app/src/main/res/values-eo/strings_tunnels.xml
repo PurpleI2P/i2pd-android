@@ -12,6 +12,7 @@
     <string name="tunnels_delete_file">Forigi dosieron</string>
     <string name="tunnels_delete_file_confirm">Ĉu forigi %1$s kun ĉiuj ĝiaj tuneloj?</string>
     <string name="tunnels_apply_banner">La tuneloj ŝanĝiĝis. Apliku ilin al la funkcianta enkursigilo.</string>
+    <string name="tunnels_restart_banner">La torentaj tuneloj ŝanĝiĝis. Ili bezonas restartigon de la enkursigilo.</string>
     <string name="tunnels_apply">Apliki</string>
     <string name="tunnels_choose_type">Tipo de tunelo</string>
     <string name="tunnels_name">Nomo</string>
@@ -205,4 +206,8 @@
     <string name="tunnels_add_tracker">Aldoni spurilon:</string>
     <string name="tunnels_rpcport_hint">Sen RPC-pordo la torenta ekrano de la aplikaĵo ne disponeblas.</string>
     <string name="tunnels_rpcport_suggest">Vi povas uzi la pordon</string>
+    <string name="tunnels_rpc_open">La RPC ne havas pasvorton: aliaj aplikaĵoj kaj retpaĝoj malfermitaj en retumilo povas vidi la torentojn kaj forigi ilin kun la dosieroj.</string>
+    <string name="tunnels_rpc_password_set">Agordi hazardan pasvorton</string>
+    <string name="tunnels_rpc_password_restart">La pasvorto efikos post restartigo de la enkursigilo. Ankaŭ klientoj de Transmission bezonos ĝin.</string>
+    <string name="tunnels_ip_invalid">Necesas IP-adreso sen pordo, ekzemple 127.0.0.1</string>
 </resources>

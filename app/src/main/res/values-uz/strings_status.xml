@@ -19,6 +19,7 @@
     <string name="status_transit">Tranzit</string>
     <string name="status_transit_accepted">qabul qilinmoqda</string>
     <string name="status_transit_declined">rad etilmoqda</string>
+    <string name="status_services_failed">Ba’zi xizmatlar ishga tushmadi. Ularning portidan boshqa ilova foydalanayotgan bo‘lishi mumkin.</string>
     <string name="status_services">Xizmatlar</string>
     <string name="status_services_none">yo‘q</string>
     <string name="service_http_proxy">HTTP proksi</string>

@@ -18,6 +18,7 @@
     <string name="failure_fatal">गंभीर त्रुटि: %1$s</string>
     <string name="failure_crashed">राउटर प्रक्रिया क्रैश हो गई</string>
     <string name="failure_start_timeout">राउटर समय पर शुरू नहीं हुआ</string>
+    <string name="failure_background_start">Android ने राउटर को बैकग्राउंड में शुरू नहीं होने दिया</string>
     <string name="network_ok">ठीक</string>
     <string name="network_firewalled">फ़ायरवॉल के पीछे</string>
     <string name="network_unknown">अज्ञात</string>

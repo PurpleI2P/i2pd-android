@@ -12,6 +12,7 @@
     <string name="tunnels_delete_file">Smazat soubor</string>
     <string name="tunnels_delete_file_confirm">Smazat %1$s se všemi jeho tunely?</string>
     <string name="tunnels_apply_banner">Tunely se změnily. Použijte je v běžícím routeru.</string>
+    <string name="tunnels_restart_banner">Tunely torrents se změnily. Je potřeba restartovat router.</string>
     <string name="tunnels_apply">Použít</string>
     <string name="tunnels_choose_type">Typ tunelu</string>
     <string name="tunnels_name">Název</string>
@@ -205,4 +206,8 @@
     <string name="tunnels_add_tracker">Přidat tracker:</string>
     <string name="tunnels_rpcport_hint">Bez portu RPC není obrazovka torrentů v aplikaci dostupná.</string>
     <string name="tunnels_rpcport_suggest">Můžete použít port</string>
+    <string name="tunnels_rpc_open">RPC nemá heslo: jiné aplikace i webové stránky otevřené v prohlížeči mohou vidět torrenty a smazat je i se soubory.</string>
+    <string name="tunnels_rpc_password_set">Nastavit náhodné heslo</string>
+    <string name="tunnels_rpc_password_restart">Heslo začne platit po restartu routeru. Budou ho potřebovat i klienti Transmission.</string>
+    <string name="tunnels_ip_invalid">Je potřeba IP adresa bez portu, například 127.0.0.1</string>
 </resources>

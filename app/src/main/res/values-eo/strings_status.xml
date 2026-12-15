@@ -19,6 +19,7 @@
     <string name="status_transit">Transito</string>
     <string name="status_transit_accepted">akceptata</string>
     <string name="status_transit_declined">rifuzata</string>
+    <string name="status_services_failed">Kelkaj servoj ne startis. Eble alia aplikaĵo uzas ilian pordon.</string>
     <string name="status_services">Servoj</string>
     <string name="status_services_none">neniu</string>
     <string name="service_http_proxy">HTTP-prokurilo</string>

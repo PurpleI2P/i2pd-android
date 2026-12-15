@@ -32,6 +32,8 @@ data class SupervisorConfig(
     /** How long to wait for the process death after kill before giving up on it. */
     val killTimeoutMs: Long = 2_000L,
     val startTimeoutMs: Long = 120_000L,
+    /** A death of the running router this soon after a fatal error is caused by that error. */
+    val fatalExitMs: Long = 2_000L,
     val autoRestart: Boolean = true,
     /** Delays before automatic restarts after crashes; their count is the attempt limit within the window. */
     val autoRestartDelaysMs: List<Long> = listOf(2_000L, 10_000L, 60_000L),
@@ -67,6 +69,13 @@ class RouterSupervisor(
     private var connected = false
     private var pendingParams: StartParams? = null
     private var lastFatal: String? = null
+    private var lastFatalAt = 0L
+
+    /** Bound to the process of a previous supervisor that is still stopping; the router starts after it exits. */
+    private var awaitingExit = false
+
+    /** The process died before it could be used and was bound again, done once per start. */
+    private var rebound = false
 
     /** Last known network state, applied to every started router. */
     private var online: Boolean? = null
@@ -218,6 +227,7 @@ class RouterSupervisor(
                 restartPending = false,
                 status = null,
                 version = null,
+                serviceFailures = emptyList(),
                 autoRestartAt = null,
             )
         }
@@ -274,7 +284,7 @@ class RouterSupervisor(
                 val current = session
                 if (current == null) {
                     finishStop()
-                } else if (!connected) {
+                } else if (!connected && !awaitingExit) {
                     retireSession()
                     finishStop()
                 } else {
@@ -300,7 +310,8 @@ class RouterSupervisor(
     private fun finishStop() {
         timerJob?.cancel()
         closeSession()
-        update { it.copy(lifecycle = Lifecycle.Stopped, status = null, version = null) }
+        rebound = false
+        update { it.copy(lifecycle = Lifecycle.Stopped, status = null, version = null, serviceFailures = emptyList()) }
         if (stoppedOperations.isNotEmpty()) {
             if (_state.value.restartPending) update { it.copy(restartPending = false, resumeAfterOperations = true) }
             runOperations()
@@ -351,7 +362,8 @@ class RouterSupervisor(
     private fun enterFailed(reason: FailureReason) {
         timerJob?.cancel()
         closeSession()
-        update { it.copy(lifecycle = Lifecycle.Failed(reason), status = null, restartPending = false) }
+        rebound = false
+        update { it.copy(lifecycle = Lifecycle.Failed(reason), status = null, serviceFailures = emptyList(), restartPending = false) }
         if (reason == FailureReason.Crashed && config().autoRestart && scheduleAutoRestart()) return
         if (stoppedOperations.isNotEmpty()) {
             runOperations()
@@ -386,16 +398,41 @@ class RouterSupervisor(
         session?.close()
         session = null
         connected = false
+        awaitingExit = false
         pendingParams = null
     }
 
     private fun onConnected() {
         connected = true
+        rebound = false
         when (lifecycle) {
             Lifecycle.Starting -> pendingParams?.let { session?.start(it) }
             Lifecycle.Stopping -> session?.stop()
             else -> Unit
         }
+    }
+
+    /** The main process was restarted before the old router process exited: wait, it is saving its data. */
+    private fun onBusy() {
+        awaitingExit = true
+        if (lifecycle != Lifecycle.Starting) return
+        timerJob?.cancel()
+        timerJob = scope.launch {
+            delay(config().stopTimeoutMs)
+            session?.kill()
+            delay(config().killTimeoutMs)
+            failWithLiveSession(FailureReason.StartTimeout)
+        }
+    }
+
+    /**
+     * i2pd reports this way both errors it exits after (config, storage) and services it goes on without
+     * (a busy proxy port). Which one it was shows only whether the process dies.
+     */
+    private fun onFatal(message: String) {
+        lastFatal = message
+        lastFatalAt = clock()
+        update { if (message in it.serviceFailures) it else it.copy(serviceFailures = it.serviceFailures + message) }
     }
 
     private fun onStarted(version: String) {
@@ -420,7 +457,16 @@ class RouterSupervisor(
         when (val current = lifecycle) {
             Lifecycle.Stopping -> finishStop()
             Lifecycle.Starting, Lifecycle.Running, is Lifecycle.Draining -> {
-                val reason = lastFatal?.let { FailureReason.Fatal(it) }
+                // Nothing was started in this process yet: take a new one
+                if (current == Lifecycle.Starting && (awaitingExit || !connected && !rebound)) {
+                    rebound = !awaitingExit
+                    timerJob?.cancel()
+                    closeSession()
+                    begin()
+                    return
+                }
+                val fatal = lastFatal?.takeIf { current == Lifecycle.Starting || clock() - lastFatalAt <= config().fatalExitMs }
+                val reason = fatal?.let { FailureReason.Fatal(it) }
                     ?: if (current == Lifecycle.Starting) {
                         FailureReason.StartFailed("Router process exited during start")
                     } else {
@@ -438,11 +484,13 @@ class RouterSupervisor(
 
         override fun onConnected() = ifCurrent { this@RouterSupervisor.onConnected() }
 
+        override fun onBusy() = ifCurrent { this@RouterSupervisor.onBusy() }
+
         override fun onStarted(version: String) = ifCurrent { this@RouterSupervisor.onStarted(version) }
 
         override fun onStartFailed(message: String) = ifCurrent { this@RouterSupervisor.onStartFailed(message) }
 
-        override fun onFatal(message: String) = ifCurrent { lastFatal = message }
+        override fun onFatal(message: String) = ifCurrent { this@RouterSupervisor.onFatal(message) }
 
         override fun onStatus(status: StatusSnapshot) = ifCurrent { this@RouterSupervisor.onStatus(status) }
 

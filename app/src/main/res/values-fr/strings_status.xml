@@ -19,6 +19,7 @@
     <string name="status_transit">Transit</string>
     <string name="status_transit_accepted">accepté</string>
     <string name="status_transit_declined">refusé</string>
+    <string name="status_services_failed">Certains services n\'ont pas démarré. Leur port est peut-être utilisé par une autre application.</string>
     <string name="status_services">Services</string>
     <string name="status_services_none">aucun</string>
     <string name="service_http_proxy">Proxy HTTP</string>

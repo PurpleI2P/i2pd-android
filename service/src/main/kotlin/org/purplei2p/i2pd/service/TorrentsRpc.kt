@@ -4,7 +4,9 @@ import android.util.Base64
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
+import org.json.JSONException
 import org.json.JSONObject
+import org.purplei2p.i2pd.config.IpAddress
 import org.purplei2p.i2pd.config.TunnelInfo
 import java.io.IOException
 import java.net.HttpURLConnection
@@ -129,7 +131,12 @@ class TorrentsRpc(private val post: suspend (String) -> String) {
 
     private suspend fun call(method: String, arguments: JSONObject = JSONObject()): JSONObject {
         val request = JSONObject().put("method", method).put("arguments", arguments).put("tag", ++tag)
-        val response = JSONObject(post(request.toString()))
+        // Another service on the port may answer with anything
+        val response = try {
+            JSONObject(post(request.toString()))
+        } catch (e: JSONException) {
+            throw TorrentsRpcException("Not a torrents RPC server")
+        }
         val result = response.optString("result")
         if (result != "success") throw TorrentsRpcException(result.ifEmpty { "No result" })
         return response.optJSONObject("arguments") ?: JSONObject()
@@ -137,8 +144,7 @@ class TorrentsRpc(private val post: suspend (String) -> String) {
 
     suspend fun torrents(): List<TorrentItem> {
         val arguments = call("torrent-get", JSONObject().put("fields", JSONArray(FIELDS)))
-        val list = arguments.optJSONArray("torrents") ?: return emptyList()
-        return (0 until list.length()).map { parseTorrent(list.getJSONObject(it)) }
+        return arguments.optJSONArray("torrents").objects().map { parseTorrent(it) }
     }
 
     /** Files of a torrent, empty until the metadata of a magnet link is received. */
@@ -316,14 +322,15 @@ class TorrentsRpc(private val post: suspend (String) -> String) {
         }
 
         /**
-         * Client for torrents tunnel [tunnel], null without an RPC port. A wildcard RPC address is
-         * reached through loopback.
+         * Client for torrents tunnel [tunnel], null without an RPC port or with an address i2pd cannot
+         * listen on. A wildcard RPC address is reached through loopback.
          */
         fun forTunnel(tunnel: TunnelInfo): TorrentsRpc? {
             val values = tunnel.values
             val port = values["rpcport"]?.toIntOrNull()?.takeIf { it in 1..65535 } ?: return null
             val address = values["rpcaddress"].orEmpty().ifEmpty { "127.0.0.1" }
                 .let { if (it == "0.0.0.0" || it == "::") "127.0.0.1" else it }
+            if (!IpAddress.isValid(address)) return null
             val host = if (':' in address) "[$address]" else address
             val path = values["rpcpath"].orEmpty().trim('/').let { if (it.isEmpty()) "/rpc" else "/$it/rpc" }
             val auth = if (values["rpcauth"].let { it == "true" || it == "1" }) {

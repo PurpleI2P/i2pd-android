@@ -457,20 +457,30 @@ fun RawConfigScreen() {
     val config = RouterController.config(context)
     val scope = rememberCoroutineScope()
     var text by rememberSaveable { mutableStateOf<String?>(null) }
+    // The saved file the edited text comes from
+    var base by rememberSaveable { mutableStateOf<String?>(null) }
     var issues by remember { mutableStateOf<List<ConfigIssue>>(emptyList()) }
     var error by remember { mutableStateOf<Throwable?>(null) }
 
     suspend fun load() {
         try {
-            text = config.loadText()
+            val loaded = config.loadText()
+            base = loaded
+            text = loaded
         } catch (e: Exception) {
             error = e
         }
     }
     LaunchedEffect(Unit) {
         if (text == null) load()
-        // A save elsewhere (e.g. revert in the banner) replaces the edited text
-        config.currentText.collect { saved -> if (saved != null && saved != text) text = saved }
+        // A save elsewhere (e.g. revert in the banner) replaces the edited text; the same file, seen again
+        // after a rotation, does not
+        config.currentText.collect { saved ->
+            if (saved != null && saved != base) {
+                base = saved
+                text = saved
+            }
+        }
     }
 
     val current = text

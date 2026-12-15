@@ -12,6 +12,7 @@
     <string name="tunnels_delete_file">Șterge fișierul</string>
     <string name="tunnels_delete_file_confirm">Ștergi %1$s cu toate tunelurile sale?</string>
     <string name="tunnels_apply_banner">Tunelurile s-au schimbat. Aplică-le routerului care rulează.</string>
+    <string name="tunnels_restart_banner">Tunelurile torrents s-au schimbat. Este necesară repornirea routerului.</string>
     <string name="tunnels_apply">Aplică</string>
     <string name="tunnels_choose_type">Tipul tunelului</string>
     <string name="tunnels_name">Nume</string>
@@ -205,4 +206,8 @@
     <string name="tunnels_add_tracker">Adaugă un tracker:</string>
     <string name="tunnels_rpcport_hint">Fără port RPC, ecranul de torrente al aplicației nu este disponibil.</string>
     <string name="tunnels_rpcport_suggest">Poți folosi portul</string>
+    <string name="tunnels_rpc_open">RPC nu are parolă: alte aplicații și pagini web deschise în browser pot vedea torrentele și le pot șterge împreună cu fișierele.</string>
+    <string name="tunnels_rpc_password_set">Setează o parolă aleatorie</string>
+    <string name="tunnels_rpc_password_restart">Parola va funcționa după repornirea routerului. Și clienții Transmission vor avea nevoie de ea.</string>
+    <string name="tunnels_ip_invalid">Este necesară o adresă IP fără port, de exemplu 127.0.0.1</string>
 </resources>

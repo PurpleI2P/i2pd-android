@@ -29,6 +29,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -93,40 +94,52 @@ fun AppScaffold() {
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         // Tablets and landscape phones: navigation rail at the side instead of the bottom bar
-        if (maxWidth >= WIDE_SCREEN) {
-            Row(Modifier.fillMaxSize()) {
-                NavigationRail {
-                    Spacer(Modifier.weight(1f))
-                    Tab.entries.forEach { item ->
-                        NavigationRailItem(
-                            selected = tab == item,
-                            onClick = { tab = item },
-                            icon = { Icon(painterResource(item.icon), contentDescription = null) },
-                            label = { Text(stringResource(item.label)) },
-                        )
-                    }
-                    Spacer(Modifier.weight(1f))
-                }
-                Scaffold(
-                    modifier = Modifier.weight(1f),
-                    contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical + WindowInsetsSides.End),
-                ) { padding -> TabContent(tab, checks, { webConsoleUrl = it }, openSettings, settingsTarget, settingsOpened, openTunnels, tunnelsTarget, tunnelsOpened, padding) }
-            }
-        } else {
+        val wide = maxWidth >= WIDE_SCREEN
+        // One layout for both: rememberSaveable finds its values by the place in the composition, so with
+        // the content in two branches each orientation would keep (and lose) its own state
+        Row(Modifier.fillMaxSize()) {
+            SideNavigation(visible = wide, tab, onSelect = { tab = it })
             Scaffold(
-                bottomBar = {
-                    NavigationBar {
-                        Tab.entries.forEach { item ->
-                            NavigationBarItem(
-                                selected = tab == item,
-                                onClick = { tab = item },
-                                icon = { Icon(painterResource(item.icon), contentDescription = null) },
-                                label = { Text(stringResource(item.label)) },
-                            )
-                        }
-                    }
+                modifier = Modifier.weight(1f),
+                contentWindowInsets = if (wide) {
+                    WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical + WindowInsetsSides.End)
+                } else {
+                    ScaffoldDefaults.contentWindowInsets
                 },
+                bottomBar = { BottomNavigation(visible = !wide, tab, onSelect = { tab = it }) },
             ) { padding -> TabContent(tab, checks, { webConsoleUrl = it }, openSettings, settingsTarget, settingsOpened, openTunnels, tunnelsTarget, tunnelsOpened, padding) }
+        }
+    }
+}
+
+@Composable
+private fun SideNavigation(visible: Boolean, tab: Tab, onSelect: (Tab) -> Unit) {
+    if (!visible) return
+    NavigationRail {
+        Spacer(Modifier.weight(1f))
+        Tab.entries.forEach { item ->
+            NavigationRailItem(
+                selected = tab == item,
+                onClick = { onSelect(item) },
+                icon = { Icon(painterResource(item.icon), contentDescription = null) },
+                label = { Text(stringResource(item.label)) },
+            )
+        }
+        Spacer(Modifier.weight(1f))
+    }
+}
+
+@Composable
+private fun BottomNavigation(visible: Boolean, tab: Tab, onSelect: (Tab) -> Unit) {
+    if (!visible) return
+    NavigationBar {
+        Tab.entries.forEach { item ->
+            NavigationBarItem(
+                selected = tab == item,
+                onClick = { onSelect(item) },
+                icon = { Icon(painterResource(item.icon), contentDescription = null) },
+                label = { Text(stringResource(item.label)) },
+            )
         }
     }
 }

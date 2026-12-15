@@ -13,6 +13,7 @@
     <string name="tunnels_delete_file">Удалить файл</string>
     <string name="tunnels_delete_file_confirm">Удалить %1$s со всеми туннелями?</string>
     <string name="tunnels_apply_banner">Туннели изменены. Примените их к работающему роутеру.</string>
+    <string name="tunnels_restart_banner">Туннели torrents изменены. Для них нужен перезапуск роутера.</string>
     <string name="tunnels_apply">Применить</string>
     <string name="tunnels_choose_type">Тип туннеля</string>
     <string name="tunnels_name">Имя</string>
@@ -209,4 +210,8 @@
     <string name="tunnels_add_tracker">Добавить трекер:</string>
     <string name="tunnels_rpcport_hint">Без RPC-порта экран торрентов в приложении недоступен.</string>
     <string name="tunnels_rpcport_suggest">Можно указать порт</string>
+    <string name="tunnels_rpc_open">RPC без пароля: другие приложения и открытые в браузере страницы могут увидеть торренты и удалить их вместе с файлами.</string>
+    <string name="tunnels_rpc_password_set">Задать случайный пароль</string>
+    <string name="tunnels_rpc_password_restart">Пароль заработает после перезапуска роутера. Он понадобится и клиентам Transmission.</string>
+    <string name="tunnels_ip_invalid">Нужен IP-адрес без порта, например 127.0.0.1</string>
 </resources>

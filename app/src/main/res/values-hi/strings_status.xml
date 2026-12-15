@@ -19,6 +19,7 @@
     <string name="status_transit">ट्रांज़िट</string>
     <string name="status_transit_accepted">स्वीकार</string>
     <string name="status_transit_declined">अस्वीकार</string>
+    <string name="status_services_failed">कुछ सेवाएँ शुरू नहीं हुईं। हो सकता है कि कोई दूसरा ऐप उनका पोर्ट इस्तेमाल कर रहा हो।</string>
     <string name="status_services">सेवाएँ</string>
     <string name="status_services_none">कोई नहीं</string>
     <string name="service_http_proxy">HTTP प्रॉक्सी</string>

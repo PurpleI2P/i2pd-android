@@ -12,6 +12,12 @@ import org.purplei2p.i2pd.daemon.api.StatusSnapshot;
 interface IDaemonHost {
     int getPid();
 
+    /**
+     * True if the router was already started in this process or is being stopped: it can not be started
+     * here anymore. A supervisor whose own process was restarted may still bind to such a process.
+     */
+    boolean isUsed();
+
     void registerCallback(IDaemonCallback callback);
 
     oneway void start(in StartParams params);

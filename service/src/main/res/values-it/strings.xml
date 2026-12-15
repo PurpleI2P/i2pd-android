@@ -18,6 +18,7 @@
     <string name="failure_fatal">Errore fatale: %1$s</string>
     <string name="failure_crashed">Il processo del router si è bloccato</string>
     <string name="failure_start_timeout">Il router non si è avviato in tempo</string>
+    <string name="failure_background_start">Android non ha consentito di avviare il router in background</string>
     <string name="network_ok">OK</string>
     <string name="network_firewalled">Dietro firewall</string>
     <string name="network_unknown">Sconosciuto</string>

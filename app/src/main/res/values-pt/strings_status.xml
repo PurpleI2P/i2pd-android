@@ -19,6 +19,7 @@
     <string name="status_transit">Trânsito</string>
     <string name="status_transit_accepted">aceito</string>
     <string name="status_transit_declined">recusado</string>
+    <string name="status_services_failed">Alguns serviços não iniciaram. A porta deles pode estar em uso por outro app.</string>
     <string name="status_services">Serviços</string>
     <string name="status_services_none">nenhum</string>
     <string name="service_http_proxy">Proxy HTTP</string>

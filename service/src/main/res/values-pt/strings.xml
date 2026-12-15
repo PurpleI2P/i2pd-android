@@ -18,6 +18,7 @@
     <string name="failure_fatal">Erro fatal: %1$s</string>
     <string name="failure_crashed">O processo do roteador travou</string>
     <string name="failure_start_timeout">O roteador não iniciou a tempo</string>
+    <string name="failure_background_start">O Android não permitiu iniciar o roteador em segundo plano</string>
     <string name="network_ok">OK</string>
     <string name="network_firewalled">Atrás de firewall</string>
     <string name="network_unknown">Desconhecido</string>

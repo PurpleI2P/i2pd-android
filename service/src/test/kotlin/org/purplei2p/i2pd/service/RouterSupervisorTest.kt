@@ -432,4 +432,97 @@ class RouterSupervisorTest {
         runCurrent()
         assertEquals(Lifecycle.Draining(testScheduler.currentTime + 60_000L), f.lifecycle)
     }
+
+    @Test
+    fun `start waits for the process of a previous supervisor to exit`() = runTest {
+        val f = fixture()
+        f.supervisor.start()
+        runCurrent()
+        f.session.events.onBusy()
+        runCurrent()
+        assertEquals(Lifecycle.Starting, f.lifecycle)
+        advanceTimeBy(config.stopTimeoutMs - 1)
+        runCurrent()
+        assertTrue("not started there", f.session.commands.isEmpty())
+        assertFalse("still saving its data", f.session.killed)
+
+        f.session.events.onDied()
+        runCurrent()
+        assertEquals(2, f.sessions.size)
+        assertTrue(f.sessions.first().closed)
+        f.session.events.onConnected()
+        f.session.events.onStarted("3.0.0")
+        runCurrent()
+        assertEquals(Lifecycle.Running, f.lifecycle)
+        assertEquals(listOf(true), f.wanted)
+    }
+
+    @Test
+    fun `process of a previous supervisor that hangs is killed`() = runTest {
+        val f = fixture()
+        f.supervisor.start()
+        runCurrent()
+        f.session.events.onBusy()
+        advanceTimeBy(config.stopTimeoutMs + 1)
+        runCurrent()
+        assertTrue(f.session.killed)
+        f.session.events.onDied()
+        runCurrent()
+        assertEquals(2, f.sessions.size)
+        assertEquals(Lifecycle.Starting, f.lifecycle)
+    }
+
+    @Test
+    fun `stop while waiting for the previous process lets it finish`() = runTest {
+        val f = fixture()
+        f.supervisor.start()
+        runCurrent()
+        f.session.events.onBusy()
+        runCurrent()
+        f.supervisor.stopNow()
+        runCurrent()
+        assertEquals(Lifecycle.Stopping, f.lifecycle)
+        assertFalse(f.session.killed)
+        f.session.events.onDied()
+        runCurrent()
+        assertEquals(Lifecycle.Stopped, f.lifecycle)
+        assertEquals(1, f.sessions.size)
+    }
+
+    @Test
+    fun `process that dies before connecting is bound again once`() = runTest {
+        val f = fixture()
+        f.supervisor.start()
+        runCurrent()
+        f.session.events.onDied()
+        runCurrent()
+        assertEquals(2, f.sessions.size)
+        assertEquals(Lifecycle.Starting, f.lifecycle)
+        f.session.events.onDied()
+        runCurrent()
+        assertEquals(2, f.sessions.size)
+        assertTrue((f.lifecycle as Lifecycle.Failed).reason is FailureReason.StartFailed)
+    }
+
+    @Test
+    fun `service that did not start is shown and does not explain a later crash`() = runTest {
+        val f = fixture()
+        val message = "Unable to start HTTP Proxy at 127.0.0.1:4444: bind: Address already in use"
+        f.supervisor.start()
+        runCurrent()
+        f.session.events.onConnected()
+        f.session.events.onFatal(message)
+        f.session.events.onFatal(message)
+        f.session.events.onStarted("3.0.0")
+        runCurrent()
+        assertEquals(Lifecycle.Running, f.lifecycle)
+        assertEquals(listOf(message), f.supervisor.state.value.serviceFailures)
+
+        advanceTimeBy(60_000)
+        f.session.events.onDied()
+        runCurrent()
+        assertEquals(Lifecycle.Failed(FailureReason.Crashed), f.lifecycle)
+        assertTrue(f.supervisor.state.value.autoRestartAt != null)
+        assertTrue(f.supervisor.state.value.serviceFailures.isEmpty())
+    }
 }

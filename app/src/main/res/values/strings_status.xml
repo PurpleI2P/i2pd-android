@@ -24,6 +24,7 @@
     <string name="status_transit">Transit</string>
     <string name="status_transit_accepted">accepted</string>
     <string name="status_transit_declined">declined</string>
+    <string name="status_services_failed">Some services did not start. Another app may be using their port.</string>
     <string name="status_services">Services</string>
     <string name="status_services_none">none</string>
     <string name="service_http_proxy">HTTP proxy</string>

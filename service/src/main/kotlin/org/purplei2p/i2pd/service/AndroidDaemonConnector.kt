@@ -68,6 +68,11 @@ private class AndroidDaemonSession(
             binder.linkToDeath(this, 0)
             val connected = IDaemonHost.Stub.asInterface(binder)
             pid = connected.pid
+            if (connected.isUsed) {
+                Log.w(TAG, "Router process $pid is still stopping, waiting for its exit")
+                events.onBusy()
+                return
+            }
             connected.registerCallback(callback)
             host = connected
             events.onConnected()

@@ -18,6 +18,7 @@
     <string name="failure_fatal">Błąd krytyczny: %1$s</string>
     <string name="failure_crashed">Proces routera uległ awarii</string>
     <string name="failure_start_timeout">Router nie uruchomił się na czas</string>
+    <string name="failure_background_start">Android nie pozwolił uruchomić routera w tle</string>
     <string name="network_ok">OK</string>
     <string name="network_firewalled">Za zaporą</string>
     <string name="network_unknown">Nieznany</string>

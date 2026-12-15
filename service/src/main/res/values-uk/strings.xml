@@ -18,6 +18,7 @@
     <string name="failure_fatal">Критична помилка: %1$s</string>
     <string name="failure_crashed">Процес роутера аварійно завершився</string>
     <string name="failure_start_timeout">Роутер не запустився вчасно</string>
+    <string name="failure_background_start">Android не дозволив запустити роутер у фоні</string>
     <string name="network_ok">OK</string>
     <string name="network_firewalled">За брандмауером</string>
     <string name="network_unknown">Невідомо</string>

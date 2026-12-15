@@ -19,6 +19,7 @@
     <string name="status_transit">Транзит</string>
     <string name="status_transit_accepted">приймається</string>
     <string name="status_transit_declined">відхиляється</string>
+    <string name="status_services_failed">Частина сервісів не запустилася. Можливо, їхній порт зайнятий іншим застосунком.</string>
     <string name="status_services">Служби</string>
     <string name="status_services_none">немає</string>
     <string name="service_http_proxy">HTTP-проксі</string>

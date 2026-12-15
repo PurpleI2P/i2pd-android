@@ -9,6 +9,7 @@ import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
 import android.os.SystemClock
+import android.util.Log
 import androidx.core.app.ServiceCompat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -66,7 +67,14 @@ class RouterService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         // Must be called promptly after startForegroundService, whatever the command is
-        goForeground(RouterController.state(this).value)
+        if (!goForeground(RouterController.state(this).value)) {
+            // The user still wants the router: "wanted" stays, the notification offers to start it
+            if (!RouterController.state(this).value.isActive) {
+                if (RouterController.isWanted(this)) notifications.showStartBlocked()
+                stopSelf()
+            }
+            return START_NOT_STICKY
+        }
         val supervisor = RouterController.supervisor(this)
         when (intent?.action) {
             null -> if (RouterController.isWanted(this)) supervisor.start() // restarted by the system
@@ -109,13 +117,21 @@ class RouterService : Service() {
         }
     }
 
-    private fun goForeground(state: RouterState) {
+    /** False if the system does not allow it: a restart of the service in background on Android 12+. */
+    private fun goForeground(state: RouterState): Boolean {
         val type = if (Build.VERSION.SDK_INT >= 34) ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE else 0
         notifications.cancelFailure()
-        ServiceCompat.startForeground(this, RouterNotifications.STATUS_ID, notifications.status(state), type)
+        try {
+            ServiceCompat.startForeground(this, RouterNotifications.STATUS_ID, notifications.status(state), type)
+        } catch (e: IllegalStateException) {
+            // ForegroundServiceStartNotAllowedException
+            Log.w(TAG, "Cannot become a foreground service now", e)
+            return false
+        }
         foreground = true
         lastNotified = state
         lastNotifiedAt = SystemClock.elapsedRealtime()
+        return true
     }
 
     // Without it the CPU sleeps in deep sleep: router timers stop and transit tunnels break
@@ -153,6 +169,7 @@ class RouterService : Service() {
         const val ACTION_CANCEL_GRACEFUL = "org.purplei2p.i2pd.action.CANCEL_GRACEFUL"
         const val ACTION_RESTART = "org.purplei2p.i2pd.action.RESTART"
 
+        private const val TAG = "i2pd-service"
         private const val STATUS_UPDATE_INTERVAL_MS = 5_000L
 
         fun intent(context: Context, action: String = ACTION_SYNC): Intent =

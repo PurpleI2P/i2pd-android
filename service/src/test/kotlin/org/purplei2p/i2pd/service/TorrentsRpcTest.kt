@@ -186,4 +186,18 @@ class TorrentsRpcTest {
         assertEquals("session-set", server.requests[1].getString("method"))
         assertEquals(false, server.requests[1].getJSONObject("arguments").getBoolean("dht-enabled"))
     }
+
+    @Test
+    fun `answer of another service is an error, not a crash`() = runTest {
+        val error = runCatching { TorrentsRpc(FakeServer("<html>web console</html>").post).torrents() }.exceptionOrNull()
+        assertTrue(error is TorrentsRpcException)
+    }
+
+    @Test
+    fun `no client for an address i2pd cannot listen on`() {
+        fun client(address: String) =
+            TorrentsRpc.forTunnel(TunnelInfo("t", "torrents", mapOf("rpcport" to "9191", "rpcaddress" to address), null, emptyList()))
+        listOf("127.0.0.1:9191", "[::1]", "localhost", "1.2.3").forEach { assertNull(it, client(it)) }
+        listOf("127.0.0.1", "0.0.0.0", "::1", "::").forEach { assertTrue(it, client(it) != null) }
+    }
 }

@@ -13,6 +13,7 @@
     <string name="tunnels_delete_file">Delete file</string>
     <string name="tunnels_delete_file_confirm">Delete %1$s with all its tunnels?</string>
     <string name="tunnels_apply_banner">Tunnels changed. Apply them to the running router.</string>
+    <string name="tunnels_restart_banner">Torrents tunnels changed. They need a router restart.</string>
     <string name="tunnels_apply">Apply</string>
     <string name="tunnels_choose_type">Tunnel type</string>
     <string name="tunnels_name">Name</string>
@@ -211,4 +212,8 @@
     <string name="tunnels_add_tracker">Add a tracker:</string>
     <string name="tunnels_rpcport_hint">Without an RPC port the torrents screen of the app is not available.</string>
     <string name="tunnels_rpcport_suggest">You can use port</string>
+    <string name="tunnels_rpc_open">The RPC has no password: other apps, and web pages open in a browser, may see the torrents and delete them with their files.</string>
+    <string name="tunnels_rpc_password_set">Set a random password</string>
+    <string name="tunnels_rpc_password_restart">The password works after a router restart. Transmission clients will need it too.</string>
+    <string name="tunnels_ip_invalid">An IP address without a port is needed, for example 127.0.0.1</string>
 </resources>

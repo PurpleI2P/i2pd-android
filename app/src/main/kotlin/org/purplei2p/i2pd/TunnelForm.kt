@@ -31,8 +31,11 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.SnapshotStateList
+import androidx.compose.runtime.snapshots.SnapshotStateMap
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -43,6 +46,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import org.purplei2p.i2pd.config.RpcPassword
 import org.purplei2p.i2pd.config.TorrentTrackers
 import org.purplei2p.i2pd.config.TunnelFile
 import org.purplei2p.i2pd.config.TunnelInfo
@@ -70,7 +74,8 @@ internal fun TunnelForm(
     val context = LocalContext.current
     val formKeys = remember(type) { TunnelParams.formKeys(type) }
     var name by rememberSaveable { mutableStateOf(info?.name ?: "") }
-    val values = remember {
+    // Saved as everything typed here: rotation and a killed process must not lose a half-filled form
+    val values = rememberSaveable(saver = ValuesSaver) {
         mutableStateMapOf<String, String>().apply {
             info?.values?.forEach { (k, v) -> if (k in formKeys) put(k, v) }
             // A new torrents tunnel downloads into the media folder of the app, on a memory card if there is one
@@ -79,7 +84,9 @@ internal fun TunnelForm(
             }
         }
     }
-    val others = remember { mutableStateListOf<Pair<String, String>>().apply { info?.values?.forEach { (k, v) -> if (k !in formKeys) add(k to v) } } }
+    val others = rememberSaveable(saver = OthersSaver) {
+        mutableStateListOf<Pair<String, String>>().apply { info?.values?.forEach { (k, v) -> if (k !in formKeys) add(k to v) } }
+    }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
 
     val nameError = when {
@@ -94,7 +101,8 @@ internal fun TunnelForm(
         val value = values[param.key].orEmpty().trim()
         param.key to when {
             value.isEmpty() -> if (param.required) R.string.tissue_missing_param else null
-            TunnelFile.validateParam(param, value) != null -> R.string.error_out_of_range
+            TunnelFile.validateParam(param, value) != null ->
+                if (param.kind == TunnelParamKind.IP_ADDRESS) R.string.tunnels_ip_invalid else R.string.error_out_of_range
             else -> null
         }
     }
@@ -137,7 +145,7 @@ internal fun TunnelForm(
             ParamField(type, param, values, paramErrors[param.key])
             if (type == TunnelType.TORRENTS && param.key == "torrentsdir") TorrentsDirControls(values)
             if (type == TunnelType.TORRENTS && param.key == "trackers") TrackerButtons(values)
-            if (type == TunnelType.TORRENTS && param.key == "rpcport") RpcPortHint(values)
+            if (type == TunnelType.TORRENTS && param.key == "rpcport") RpcPortHint(values, existing = info != null)
         }
 
         val keys = values["keys"].orEmpty().trim()
@@ -252,14 +260,37 @@ private suspend fun saveTunnel(
     tunnels.save(file)
 }
 
-/** Without an RPC port the torrents screen cannot connect: says so and offers 9191 with a tap. */
+private val ValuesSaver = listSaver<SnapshotStateMap<String, String>, String>(
+    save = { map -> map.flatMap { (key, value) -> listOf(key, value) } },
+    restore = { saved -> mutableStateMapOf<String, String>().apply { saved.chunked(2).forEach { (key, value) -> put(key, value) } } },
+)
+
+private val OthersSaver = listSaver<SnapshotStateList<Pair<String, String>>, String>(
+    save = { list -> list.flatMap { (key, value) -> listOf(key, value) } },
+    restore = { saved -> mutableStateListOf<Pair<String, String>>().apply { saved.chunked(2).forEach { (key, value) -> add(key to value) } } },
+)
+
+/**
+ * Without an RPC port the torrents screen cannot connect: says so and offers 9191 with a tap, together
+ * with a random password. A port without a password gets a warning and a button to set one.
+ */
 @Composable
-private fun RpcPortHint(values: MutableMap<String, String>) {
-    if ((values["rpcport"]?.trim()?.toIntOrNull() ?: 0) > 0) return
+private fun RpcPortHint(values: MutableMap<String, String>, existing: Boolean) {
+    if ((values["rpcport"]?.trim()?.toIntOrNull() ?: 0) > 0) {
+        if (RpcPassword.isSet(values)) return
+        Text(stringResource(R.string.tunnels_rpc_open), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+        // i2pd keeps running torrents tunnels on a reload
+        if (existing) Text(stringResource(R.string.tunnels_rpc_password_restart), style = MaterialTheme.typography.bodySmall)
+        TextButton(onClick = { values.putAll(RpcPassword.generate(values)) }) { Text(stringResource(R.string.tunnels_rpc_password_set)) }
+        return
+    }
     Text(stringResource(R.string.tunnels_rpcport_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(stringResource(R.string.tunnels_rpcport_suggest), style = MaterialTheme.typography.bodySmall)
-        TextButton(onClick = { values["rpcport"] = SUGGESTED_RPC_PORT }) { Text(SUGGESTED_RPC_PORT) }
+        TextButton(onClick = {
+            values["rpcport"] = SUGGESTED_RPC_PORT
+            if (!RpcPassword.isSet(values)) values.putAll(RpcPassword.generate(values))
+        }) { Text(SUGGESTED_RPC_PORT) }
     }
 }
 

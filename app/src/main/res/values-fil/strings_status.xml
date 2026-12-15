@@ -19,6 +19,7 @@
     <string name="status_transit">Transit</string>
     <string name="status_transit_accepted">tinatanggap</string>
     <string name="status_transit_declined">tinatanggihan</string>
+    <string name="status_services_failed">Hindi nagsimula ang ilang serbisyo. Maaaring ginagamit ng ibang app ang port nila.</string>
     <string name="status_services">Mga serbisyo</string>
     <string name="status_services_none">wala</string>
     <string name="service_http_proxy">HTTP proxy</string>

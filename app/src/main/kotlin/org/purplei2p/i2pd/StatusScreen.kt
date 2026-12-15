@@ -127,6 +127,7 @@ fun StatusScreen(
             onStart = start,
             onWebConsole = state.status?.webConsoleUrl?.takeIf(::isLoopbackUrl)?.let { url -> { onOpenWebConsole(url) } },
         )
+        if (state.serviceFailures.isNotEmpty() && state.lifecycle.hasRouterProcess) ServiceFailures(state.serviceFailures)
         StatusDetails(state, now)
         state.status?.let { ServiceChips(it.services, torrentsTunnels(), onOpenSettings, onOpenTunnels) }
         val history by RouterController.history(context).collectAsStateWithLifecycle()
@@ -165,6 +166,23 @@ private fun Banner(text: String, action: String, onAction: () -> Unit) {
         Column(Modifier.padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 4.dp)) {
             Text(text, style = MaterialTheme.typography.bodyMedium)
             TextButton(onClick = onAction, modifier = Modifier.align(Alignment.End)) { Text(action) }
+        }
+    }
+}
+
+/** Proxies and other services the running router goes on without, with the reasons of i2pd. */
+@Composable
+private fun ServiceFailures(failures: List<String>) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
+    ) {
+        Column(
+            Modifier.padding(16.dp).semantics { liveRegion = LiveRegionMode.Polite },
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(stringResource(R.string.status_services_failed), style = MaterialTheme.typography.bodyMedium)
+            failures.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
         }
     }
 }

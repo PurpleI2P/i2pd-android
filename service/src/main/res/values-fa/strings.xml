@@ -18,6 +18,7 @@
     <string name="failure_fatal">خطای مهلک: %1$s</string>
     <string name="failure_crashed">فرایند روتر از کار افتاد</string>
     <string name="failure_start_timeout">روتر به‌موقع شروع نشد</string>
+    <string name="failure_background_start">اندروید اجازه نداد روتر در پس‌زمینه شروع شود</string>
     <string name="network_ok">خوب</string>
     <string name="network_firewalled">پشت دیوار آتش</string>
     <string name="network_unknown">نامشخص</string>

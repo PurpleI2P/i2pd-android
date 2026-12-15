@@ -19,6 +19,7 @@
     <string name="status_transit">Tranzit</string>
     <string name="status_transit_accepted">acceptat</string>
     <string name="status_transit_declined">refuzat</string>
+    <string name="status_services_failed">Unele servicii nu au pornit. Portul lor poate fi folosit de altă aplicație.</string>
     <string name="status_services">Servicii</string>
     <string name="status_services_none">niciunul</string>
     <string name="service_http_proxy">Proxy HTTP</string>

@@ -24,6 +24,9 @@ import java.io.IOException
 /** Address of a destination; [b33] is set when it publishes an encrypted lease set. */
 data class DestinationAddress(val b32: String, val b33: String?)
 
+/** What the running router needs to take the saved tunnels. */
+enum class TunnelsApply { NONE, RELOAD, RESTART }
+
 /** All tunnel files with what the main config contributes to them. */
 data class TunnelSet(
     val files: List<TunnelFile>,
@@ -57,7 +60,7 @@ class RouterTunnels private constructor(context: Context) {
     /** Changes on every save; screens reload when it changes. */
     val revision: StateFlow<Int> = _revision.asStateFlow()
 
-    private val changedSinceApply = MutableStateFlow(false)
+    private val changedSinceApply = MutableStateFlow(TunnelsApply.NONE)
 
     /** Enabled tunnel files (path to text) as the router read them: at its start or the last apply. */
     @Volatile
@@ -67,9 +70,9 @@ class RouterTunnels private constructor(context: Context) {
     @Volatile
     private var current: Map<String, String> = emptyMap()
 
-    /** True while saved tunnel changes are not applied to the running router. */
-    fun pendingApply(state: Flow<RouterState>): Flow<Boolean> =
-        combine(state, changedSinceApply) { router, changed -> changed && router.lifecycle.hasRouterProcess }
+    /** How to apply saved tunnel changes to the running router, NONE if there are none. */
+    fun pendingApply(state: Flow<RouterState>): Flow<TunnelsApply> =
+        combine(state, changedSinceApply) { router, changed -> if (router.lifecycle.hasRouterProcess) changed else TunnelsApply.NONE }
 
     suspend fun load(): TunnelSet = mutex.withLock {
         val editor = config.load()
@@ -186,14 +189,14 @@ class RouterTunnels private constructor(context: Context) {
     /** Applies saved changes to the running router without restarting it. */
     fun markApplied() {
         applied = current
-        changedSinceApply.value = false
+        changedSinceApply.value = TunnelsApply.NONE
     }
 
     /** The router reads tunnels anew when it starts. Called on the IO thread. */
     internal fun onRouterStarting() {
         current = enabledFiles()
         applied = current
-        changedSinceApply.value = false
+        changedSinceApply.value = TunnelsApply.NONE
     }
 
     /** Files were changed outside of this class (import, reset): screens reload. */
@@ -205,8 +208,18 @@ class RouterTunnels private constructor(context: Context) {
      */
     private suspend fun changed() {
         current = withContext(Dispatchers.IO) { enabledFiles() }
-        changedSinceApply.value = applied?.let { it != current } ?: false
+        changedSinceApply.value = withContext(Dispatchers.Default) { applyFor(applied, current) }
         _revision.value++
+    }
+
+    /**
+     * A reload of i2pd neither stops nor changes running torrents tunnels, and it does not start the RPC
+     * server of a new one (its connections hang), so any change of them needs a restart.
+     */
+    private fun applyFor(before: Map<String, String>?, after: Map<String, String>): TunnelsApply = when {
+        before == null || before == after -> TunnelsApply.NONE
+        TunnelFile.torrentsTunnels(before) != TunnelFile.torrentsTunnels(after) -> TunnelsApply.RESTART
+        else -> TunnelsApply.RELOAD
     }
 
     /** What i2pd reads: tunnels.conf and the enabled files of tunnels.d. */

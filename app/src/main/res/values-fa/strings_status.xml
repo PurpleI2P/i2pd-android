@@ -19,6 +19,7 @@
     <string name="status_transit">ترانزیت</string>
     <string name="status_transit_accepted">پذیرفته می‌شود</string>
     <string name="status_transit_declined">رد می‌شود</string>
+    <string name="status_services_failed">برخی سرویس‌ها شروع نشدند. شاید برنامهٔ دیگری از درگاه آن‌ها استفاده می‌کند.</string>
     <string name="status_services">سرویس‌ها</string>
     <string name="status_services_none">هیچ</string>
     <string name="service_http_proxy">پراکسی HTTP</string>

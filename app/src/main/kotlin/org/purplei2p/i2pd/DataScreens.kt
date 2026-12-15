@@ -34,6 +34,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -126,7 +127,8 @@ fun StorageScreen() {
     LaunchedEffect(operation.revision) { sizes = RouterController.data(context).sizes() }
 
     // A category picker precedes backup, restore and migration
-    var picking by remember { mutableStateOf<PendingTransfer?>(null) }
+    // Saved: the system picker returns to a new activity if the screen was rotated meanwhile
+    var picking by rememberSaveable(stateSaver = PendingTransfer.Saver) { mutableStateOf(null) }
     val backup = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
         val categories = picking?.categories ?: return@rememberLauncherForActivityResult
         picking = null
@@ -247,7 +249,27 @@ fun StorageScreen() {
 
 private enum class TransferKind { BACKUP, RESTORE, MIGRATE }
 
-private data class PendingTransfer(val kind: TransferKind, val categories: Set<DataCategory>, val chosen: Boolean = false)
+private data class PendingTransfer(val kind: TransferKind, val categories: Set<DataCategory>, val chosen: Boolean = false) {
+    companion object {
+        val Saver = listSaver<PendingTransfer?, String>(
+            save = { if (it == null) emptyList() else listOf(it.kind.name, it.chosen.toString()) + it.categories.map(DataCategory::name) },
+            restore = { saved ->
+                if (saved.isEmpty()) null
+                else PendingTransfer(TransferKind.valueOf(saved[0]), saved.drop(2).map(DataCategory::valueOf).toSet(), saved[1].toBoolean())
+            },
+        )
+    }
+}
+
+private val CategoriesSaver = listSaver<Set<DataCategory>, String>(
+    save = { it.map(DataCategory::name) },
+    restore = { saved -> saved.map(DataCategory::valueOf).toSet() },
+)
+
+private val EntrySaver = listSaver<DataEntry?, Any>(
+    save = { if (it == null) emptyList() else listOf(it.path, it.name, it.isDirectory, it.size) },
+    restore = { saved -> if (saved.isEmpty()) null else DataEntry(saved[0] as String, saved[1] as String, saved[2] as Boolean, saved[3] as Long) },
+)
 
 private enum class ActionKind { CLEAR, RESET }
 
@@ -264,7 +286,7 @@ private fun actionsFor(category: DataCategory): List<StorageAction> = when (cate
 
 @Composable
 private fun CategoryDialog(initial: Set<DataCategory>, allowed: List<DataCategory>, onDismiss: () -> Unit, onConfirm: (Set<DataCategory>) -> Unit) {
-    var chosen by remember { mutableStateOf(initial) }
+    var chosen by rememberSaveable(stateSaver = CategoriesSaver) { mutableStateOf(initial) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.data_choose_categories)) },
@@ -292,7 +314,8 @@ fun FilesScreen() {
     val operation = rememberDataOperation()
     var dir by rememberSaveable { mutableStateOf("") }
     var entries by remember { mutableStateOf<List<DataEntry>>(emptyList()) }
-    var selected by remember { mutableStateOf<DataEntry?>(null) }
+    // Saved for the result of the system picker, as in StorageScreen
+    var selected by rememberSaveable(stateSaver = EntrySaver) { mutableStateOf(null) }
     var deleting by remember { mutableStateOf<DataEntry?>(null) }
     LaunchedEffect(dir, operation.revision) { entries = RouterController.data(context).list(dir) }
     if (dir.isNotEmpty()) BackHandler { dir = dir.substringBeforeLast('/', "") }

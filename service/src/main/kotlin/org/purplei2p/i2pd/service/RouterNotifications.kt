@@ -84,6 +84,23 @@ class RouterNotifications(private val context: Context) {
         manager.notify(FAILURE_ID, notification)
     }
 
+    /** The system restarted the service in background but did not let it run; a tap on the button may start it. */
+    @SuppressLint("MissingPermission") // checked by canPost()
+    fun showStartBlocked() {
+        if (!canPost()) return
+        val text = context.getString(R.string.failure_background_start)
+        val notification = NotificationCompat.Builder(context, CHANNEL_FAILURES)
+            .setSmallIcon(R.drawable.ic_notification_icon)
+            .setContentTitle(context.getString(R.string.state_stopped))
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setContentIntent(openApp())
+            .addAction(0, context.getString(R.string.action_start), action(RouterService.ACTION_START))
+            .setAutoCancel(true)
+            .build()
+        manager.notify(FAILURE_ID, notification)
+    }
+
     fun cancelFailure() = manager.cancel(FAILURE_ID)
 
     private fun canPost(): Boolean {

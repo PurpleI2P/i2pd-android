@@ -12,6 +12,7 @@
     <string name="tunnels_delete_file">Burahin ang file</string>
     <string name="tunnels_delete_file_confirm">Burahin ang %1$s kasama ang lahat ng tunnel nito?</string>
     <string name="tunnels_apply_banner">Nagbago ang mga tunnel. Ilapat ang mga ito sa tumatakbong router.</string>
+    <string name="tunnels_restart_banner">Nagbago ang mga torrents tunnel. Kailangan nila ng restart ng router.</string>
     <string name="tunnels_apply">Ilapat</string>
     <string name="tunnels_choose_type">Uri ng tunnel</string>
     <string name="tunnels_name">Pangalan</string>
@@ -205,4 +206,8 @@
     <string name="tunnels_add_tracker">Magdagdag ng tracker:</string>
     <string name="tunnels_rpcport_hint">Kung walang RPC port, hindi magagamit ang torrents screen ng app.</string>
     <string name="tunnels_rpcport_suggest">Maaari mong gamitin ang port</string>
+    <string name="tunnels_rpc_open">Walang password ang RPC: maaaring makita ng ibang app at ng mga web page na bukas sa browser ang mga torrent at burahin ang mga ito kasama ang mga file.</string>
+    <string name="tunnels_rpc_password_set">Magtakda ng random na password</string>
+    <string name="tunnels_rpc_password_restart">Gagana ang password pagkatapos i-restart ang router. Kakailanganin din ito ng mga Transmission client.</string>
+    <string name="tunnels_ip_invalid">Kailangan ng IP address na walang port, halimbawa 127.0.0.1</string>
 </resources>

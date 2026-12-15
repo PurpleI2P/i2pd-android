@@ -341,4 +341,34 @@ class TunnelsTest {
         val file = TunnelFile.parse("tunnels.d/s.conf", "[a]\ntype = server\nhost = h\nport = 1\nkeys = a.dat\nsignaturetype = 4\n[b]\ntype = server\nhost = h\nport = 2\nkeys = b.dat\nsignaturetype = 11\n")
         assertEquals(listOf(TunnelIssue.InvalidValue("tunnels.d/s.conf", "a", "signaturetype", "4", ValueError.NOT_ALLOWED)), file.validate())
     }
+
+    @Test
+    fun `IP address literals`() {
+        listOf("127.0.0.1", "::", "::1", "fe80::1", "1:2:3:4:5:6:7:8", "::ffff:127.0.0.1").forEach { assertTrue(it, IpAddress.isValid(it)) }
+        listOf("", "localhost", "127.0.0.1:9191", "[::1]", "256.0.0.1", "1.2.3", "1::2::3", "1:2:3", ":::", "127.0.0.1::", "1:2:3:4:5:6:7:8:9")
+            .forEach { assertFalse(it, IpAddress.isValid(it)) }
+    }
+
+    @Test
+    fun `torrents RPC without a password is open`() {
+        fun tunnel(values: Map<String, String>) = TunnelInfo("t", "torrents", values, null, emptyList())
+        val open = mapOf("rpcport" to "9191")
+        assertTrue(tunnel(open).hasOpenRpc)
+        assertTrue("empty password", tunnel(open + ("rpcauth" to "true")).hasOpenRpc)
+        assertFalse("RPC is off", tunnel(emptyMap()).hasOpenRpc)
+        val password = RpcPassword.generate(open + ("rpcuser" to "me"))
+        assertEquals("me", password["rpcuser"])
+        assertFalse(tunnel(open + password).hasOpenRpc)
+        assertTrue(password["rpcpass"] != RpcPassword.generate(open)["rpcpass"])
+    }
+
+    @Test
+    fun `torrents tunnels are compared apart from the others`() {
+        val torrents = "[t]\ntype = torrents\ntorrentsdir = /d\n"
+        val before = TunnelFile.torrentsTunnels(mapOf("tunnels.conf" to torrents))
+        val client = "[c]\ntype = client\nport = 1\ndestination = a.i2p\n"
+        assertEquals("another tunnel", before, TunnelFile.torrentsTunnels(mapOf("tunnels.conf" to torrents + client)))
+        assertTrue("changed", before != TunnelFile.torrentsTunnels(mapOf("tunnels.conf" to torrents + "rpcauth = true\n")))
+        assertTrue("switched off", TunnelFile.torrentsTunnels(mapOf("tunnels.conf" to client)).isEmpty())
+    }
 }

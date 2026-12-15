@@ -51,6 +51,8 @@ data class RouterState(
     val status: StatusSnapshot? = null,
     /** i2pd version reported by the running router. */
     val version: String? = null,
+    /** Services (proxies, SAM, web console...) and tunnels the running router could not start, as i2pd reports them. */
+    val serviceFailures: List<String> = emptyList(),
     /** Time of the scheduled automatic restart after a crash, null if none. */
     val autoRestartAt: Long? = null,
     /** An operation that needs the router stopped is running (docs/DESIGN.md §6.6). */

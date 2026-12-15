@@ -16,6 +16,7 @@ import org.purplei2p.i2pd.nativelib.I2pdNative
 import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.system.exitProcess
 
 /**
@@ -35,21 +36,19 @@ class DaemonHostService : Service() {
     private var callback: IDaemonCallback? = null
 
     @Volatile
-    private var startRequested = false
-
-    @Volatile
     private var webConsoleUrl: String? = null
 
     private val binder = object : IDaemonHost.Stub() {
         override fun getPid(): Int = Process.myPid()
+
+        override fun isUsed(): Boolean = used.get()
 
         override fun registerCallback(callback: IDaemonCallback?) {
             this@DaemonHostService.callback = callback
         }
 
         override fun start(params: StartParams) {
-            if (startRequested) return
-            startRequested = true
+            if (used.getAndSet(true)) return
             control.execute { startRouter(params) }
         }
 
@@ -96,6 +95,7 @@ class DaemonHostService : Service() {
     override fun onUnbind(intent: Intent?): Boolean {
         // The supervisor is gone: nobody can stop the router properly anymore
         Log.w(TAG, "Supervisor unbound, stopping router")
+        used.set(true)
         control.execute { stopRouterAndExit() }
         return false
     }
@@ -122,6 +122,9 @@ class DaemonHostService : Service() {
     }
 
     private fun stopRouterAndExit() {
+        // Once per process: a second stop returns at once and would end the process while the first
+        // one is still saving data
+        if (stopping.getAndSet(true)) return
         statusTask?.cancel(false)
         try {
             I2pdNative.stop()
@@ -169,5 +172,10 @@ class DaemonHostService : Service() {
     private companion object {
         const val TAG = "i2pd-host"
         const val STATUS_INTERVAL_MS = 1000L
+
+        // Of the process, not of the service: after an unbind the system creates a new service instance
+        // in the same process, while the old one is still stopping the router
+        val used = AtomicBoolean(false)
+        val stopping = AtomicBoolean(false)
     }
 }

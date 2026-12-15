@@ -12,6 +12,7 @@
     <string name="tunnels_delete_file">حذف پرونده</string>
     <string name="tunnels_delete_file_confirm">%1$s همراه با همهٔ تونل‌هایش حذف شود؟</string>
     <string name="tunnels_apply_banner">تونل‌ها تغییر کردند. آن‌ها را روی روتر در حال اجرا اعمال کنید.</string>
+    <string name="tunnels_restart_banner">تونل‌های torrents تغییر کرده‌اند. باید روتر دوباره راه‌اندازی شود.</string>
     <string name="tunnels_apply">اعمال</string>
     <string name="tunnels_choose_type">نوع تونل</string>
     <string name="tunnels_name">نام</string>
@@ -205,4 +206,8 @@
     <string name="tunnels_add_tracker">افزودن ردیاب:</string>
     <string name="tunnels_rpcport_hint">بدون درگاه RPC صفحهٔ تورنت‌های برنامه در دسترس نیست.</string>
     <string name="tunnels_rpcport_suggest">می‌توانید از این درگاه استفاده کنید</string>
+    <string name="tunnels_rpc_open">RPC گذرواژه ندارد: برنامه‌های دیگر و صفحه‌های وب باز در مرورگر ممکن است تورنت‌ها را ببینند و همراه با پرونده‌ها حذف کنند.</string>
+    <string name="tunnels_rpc_password_set">تنظیم گذرواژهٔ تصادفی</string>
+    <string name="tunnels_rpc_password_restart">گذرواژه پس از راه‌اندازی دوبارهٔ روتر کار می‌کند. کلاینت‌های Transmission هم به آن نیاز دارند.</string>
+    <string name="tunnels_ip_invalid">نشانی IP بدون درگاه لازم است، مثلاً 127.0.0.1</string>
 </resources>

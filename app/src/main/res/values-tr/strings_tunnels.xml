@@ -12,6 +12,7 @@
     <string name="tunnels_delete_file">Dosyayı sil</string>
     <string name="tunnels_delete_file_confirm">%1$s tüm tünelleriyle birlikte silinsin mi?</string>
     <string name="tunnels_apply_banner">Tüneller değişti. Bunları çalışan yönlendiriciye uygulayın.</string>
+    <string name="tunnels_restart_banner">Torrents tünelleri değişti. Yönlendiricinin yeniden başlatılması gerekiyor.</string>
     <string name="tunnels_apply">Uygula</string>
     <string name="tunnels_choose_type">Tünel türü</string>
     <string name="tunnels_name">Ad</string>
@@ -205,4 +206,8 @@
     <string name="tunnels_add_tracker">İzleyici ekle:</string>
     <string name="tunnels_rpcport_hint">RPC bağlantı noktası olmadan uygulamanın torrent ekranı kullanılamaz.</string>
     <string name="tunnels_rpcport_suggest">Şu bağlantı noktasını kullanabilirsiniz</string>
+    <string name="tunnels_rpc_open">RPC\'nin parolası yok: diğer uygulamalar ve tarayıcıda açık web sayfaları torrentleri görebilir ve dosyalarıyla birlikte silebilir.</string>
+    <string name="tunnels_rpc_password_set">Rastgele parola belirle</string>
+    <string name="tunnels_rpc_password_restart">Parola, yönlendirici yeniden başlatıldıktan sonra geçerli olur. Transmission istemcilerinin de buna ihtiyacı olacak.</string>
+    <string name="tunnels_ip_invalid">Bağlantı noktası olmadan bir IP adresi gerekli, örneğin 127.0.0.1</string>
 </resources>

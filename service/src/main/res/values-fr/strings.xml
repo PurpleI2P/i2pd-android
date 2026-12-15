@@ -18,6 +18,7 @@
     <string name="failure_fatal">Erreur fatale : %1$s</string>
     <string name="failure_crashed">Le processus du routeur a planté</string>
     <string name="failure_start_timeout">Le routeur n\'a pas démarré à temps</string>
+    <string name="failure_background_start">Android n\'a pas autorisé le démarrage du routeur en arrière-plan</string>
     <string name="network_ok">OK</string>
     <string name="network_firewalled">Derrière un pare-feu</string>
     <string name="network_unknown">Inconnu</string>

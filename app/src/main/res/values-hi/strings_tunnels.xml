@@ -12,6 +12,7 @@
     <string name="tunnels_delete_file">फ़ाइल हटाएँ</string>
     <string name="tunnels_delete_file_confirm">%1$s को उसकी सभी टनल के साथ हटाएँ?</string>
     <string name="tunnels_apply_banner">टनल बदल गए। इन्हें चल रहे राउटर पर लागू करें।</string>
+    <string name="tunnels_restart_banner">torrents टनल बदल गए हैं। इनके लिए राउटर को फिर से शुरू करना होगा।</string>
     <string name="tunnels_apply">लागू करें</string>
     <string name="tunnels_choose_type">टनल का प्रकार</string>
     <string name="tunnels_name">नाम</string>
@@ -205,4 +206,8 @@
     <string name="tunnels_add_tracker">ट्रैकर जोड़ें:</string>
     <string name="tunnels_rpcport_hint">RPC पोर्ट के बिना ऐप की टोरेंट स्क्रीन उपलब्ध नहीं है।</string>
     <string name="tunnels_rpcport_suggest">आप यह पोर्ट उपयोग कर सकते हैं</string>
+    <string name="tunnels_rpc_open">RPC का कोई पासवर्ड नहीं है: दूसरे ऐप और ब्राउज़र में खुले वेब पेज टोरेंट देख सकते हैं और उन्हें फ़ाइलों सहित हटा सकते हैं।</string>
+    <string name="tunnels_rpc_password_set">रैंडम पासवर्ड सेट करें</string>
+    <string name="tunnels_rpc_password_restart">पासवर्ड राउटर को फिर से शुरू करने के बाद काम करेगा। Transmission क्लाइंट को भी इसकी ज़रूरत होगी।</string>
+    <string name="tunnels_ip_invalid">पोर्ट के बिना IP पता चाहिए, जैसे 127.0.0.1</string>
 </resources>

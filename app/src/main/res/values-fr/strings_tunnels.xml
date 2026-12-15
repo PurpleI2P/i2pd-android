@@ -12,6 +12,7 @@
     <string name="tunnels_delete_file">Supprimer le fichier</string>
     <string name="tunnels_delete_file_confirm">Supprimer %1$s avec tous ses tunnels ?</string>
     <string name="tunnels_apply_banner">Les tunnels ont changé. Appliquez-les au routeur en marche.</string>
+    <string name="tunnels_restart_banner">Les tunnels torrents ont changé. Ils nécessitent un redémarrage du routeur.</string>
     <string name="tunnels_apply">Appliquer</string>
     <string name="tunnels_choose_type">Type de tunnel</string>
     <string name="tunnels_name">Nom</string>
@@ -205,4 +206,8 @@
     <string name="tunnels_add_tracker">Ajouter un tracker :</string>
     <string name="tunnels_rpcport_hint">Sans port RPC, l\'écran des torrents de l\'application n\'est pas disponible.</string>
     <string name="tunnels_rpcport_suggest">Vous pouvez utiliser le port</string>
+    <string name="tunnels_rpc_open">Le RPC n\'a pas de mot de passe : d\'autres applications et des pages web ouvertes dans un navigateur peuvent voir les torrents et les supprimer avec leurs fichiers.</string>
+    <string name="tunnels_rpc_password_set">Définir un mot de passe aléatoire</string>
+    <string name="tunnels_rpc_password_restart">Le mot de passe sera actif après le redémarrage du routeur. Les clients Transmission en auront aussi besoin.</string>
+    <string name="tunnels_ip_invalid">Il faut une adresse IP sans port, par exemple 127.0.0.1</string>
 </resources>

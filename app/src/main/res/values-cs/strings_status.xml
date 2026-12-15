@@ -19,6 +19,7 @@
     <string name="status_transit">Tranzit</string>
     <string name="status_transit_accepted">přijímá se</string>
     <string name="status_transit_declined">odmítá se</string>
+    <string name="status_services_failed">Některé služby se nespustily. Jejich port možná používá jiná aplikace.</string>
     <string name="status_services">Služby</string>
     <string name="status_services_none">žádné</string>
     <string name="service_http_proxy">HTTP proxy</string>

@@ -18,6 +18,7 @@
     <string name="failure_fatal">Fatala eraro: %1$s</string>
     <string name="failure_crashed">La procezo de la enkursigilo kraŝis</string>
     <string name="failure_start_timeout">La enkursigilo ne startis ĝustatempe</string>
+    <string name="failure_background_start">Android ne permesis starti la enkursigilon en la fono</string>
     <string name="network_ok">Bone</string>
     <string name="network_firewalled">Malantaŭ fajroŝirmilo</string>
     <string name="network_unknown">Nekonata</string>

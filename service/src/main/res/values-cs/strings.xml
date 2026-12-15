@@ -18,6 +18,7 @@
     <string name="failure_fatal">Kritická chyba: %1$s</string>
     <string name="failure_crashed">Proces routeru spadl</string>
     <string name="failure_start_timeout">Router se nespustil včas</string>
+    <string name="failure_background_start">Android nedovolil spustit router na pozadí</string>
     <string name="network_ok">OK</string>
     <string name="network_firewalled">Za firewallem</string>
     <string name="network_unknown">Neznámý</string>
