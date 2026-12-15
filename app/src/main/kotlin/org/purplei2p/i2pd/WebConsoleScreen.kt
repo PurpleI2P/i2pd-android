@@ -64,6 +64,15 @@ fun WebConsoleScreen(url: String, onBack: () -> Unit) {
 
                             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                                 if (request.url.host !in LOOPBACK_HOSTS) return true
+                                // "Force shutdown" only sets a flag of the i2pd daemon that nobody reads here: stop the router as the app does.
+                                // Only by a tap in the console itself, not from the torrents page
+                                if (request.hasGesture() && server == url.toUri().authority && request.url.authority == server &&
+                                    request.url.getQueryParameter("cmd") == "terminate"
+                                ) {
+                                    RouterController.stopNow(context)
+                                    onBack()
+                                    return true
+                                }
                                 if (request.isForMainFrame) server = request.url.authority
                                 return false
                             }
