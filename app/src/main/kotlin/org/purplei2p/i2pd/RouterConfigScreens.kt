@@ -152,7 +152,7 @@ fun RestartBanner() {
             }
             revertError?.let { Text(stringResource(R.string.data_failed, errorText(it)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
             Row(Modifier.align(Alignment.End)) {
-                TextButton(onClick = {
+                TextButton(enabled = !isRestarting(), onClick = {
                     scope.launch {
                         revertError = try {
                             RouterController.config(context).revertToStarted()
@@ -164,9 +164,7 @@ fun RestartBanner() {
                 }) {
                     Text(stringResource(R.string.action_revert_changes))
                 }
-                TextButton(onClick = { RouterController.restart(context) }) {
-                    Text(stringResource(org.purplei2p.i2pd.service.R.string.action_restart))
-                }
+                RestartButton()
             }
         }
     }

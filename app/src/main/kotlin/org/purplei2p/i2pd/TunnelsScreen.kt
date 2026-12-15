@@ -60,7 +60,6 @@ import org.purplei2p.i2pd.config.TunnelIssue
 import org.purplei2p.i2pd.config.TunnelType
 import org.purplei2p.i2pd.service.RouterController
 import org.purplei2p.i2pd.service.RouterTunnels
-import org.purplei2p.i2pd.service.R as ServiceR
 import org.purplei2p.i2pd.service.TunnelSet
 import org.purplei2p.i2pd.service.TunnelsApply
 
@@ -194,11 +193,12 @@ internal fun ApplyBanner(restartOnly: Boolean = false) {
     ) {
         Column(Modifier.padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 4.dp)) {
             Text(stringResource(if (restart) R.string.tunnels_restart_banner else R.string.tunnels_apply_banner), style = MaterialTheme.typography.bodyMedium)
-            TextButton(
-                onClick = { if (restart) RouterController.restart(context) else RouterController.reloadTunnels(context) },
-                modifier = Modifier.align(Alignment.End),
-            ) {
-                Text(stringResource(if (restart) ServiceR.string.action_restart else R.string.tunnels_apply))
+            if (restart) {
+                RestartButton(Modifier.align(Alignment.End))
+            } else {
+                TextButton(onClick = { RouterController.reloadTunnels(context) }, modifier = Modifier.align(Alignment.End)) {
+                    Text(stringResource(R.string.tunnels_apply))
+                }
             }
         }
     }
