@@ -252,6 +252,17 @@ data class TunnelInfo(
         get() = type == TunnelType.TORRENTS && (values["rpcport"]?.trim()?.toIntOrNull() ?: 0) > 0 && !RpcPassword.isSet(values)
 }
 
+/** Torrents tunnels of the tunnel files (path to text) that the router has read: the settings it runs with. */
+class AppliedTorrents(files: Map<String, String>) {
+    private val tunnels: List<Pair<String, TunnelInfo>> = files.flatMap { (path, text) ->
+        TunnelFile.parse(path, text).tunnels.filter { it.type == TunnelType.TORRENTS }.map { path to it }
+    }
+
+    /** Tunnel [name] of the file [path], or of another file if it was moved since; null if the router does not have it. */
+    fun find(path: String, name: String): TunnelInfo? =
+        (tunnels.firstOrNull { it.first == path && it.second.name == name } ?: tunnels.firstOrNull { it.second.name == name })?.second
+}
+
 /** Password protection of the torrents RPC. */
 object RpcPassword {
     private const val ALPHABET = "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"

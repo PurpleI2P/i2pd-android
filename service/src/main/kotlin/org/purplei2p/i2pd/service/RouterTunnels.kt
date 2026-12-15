@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import org.purplei2p.i2pd.config.AppliedTorrents
 import org.purplei2p.i2pd.config.ConfigEditor
 import org.purplei2p.i2pd.config.DestinationUser
 import org.purplei2p.i2pd.config.I2pAddress
@@ -65,6 +66,11 @@ class RouterTunnels private constructor(context: Context) {
     /** Enabled tunnel files (path to text) as the router read them: at its start or the last apply. */
     @Volatile
     private var applied: Map<String, String>? = null
+
+    private val _appliedTorrents = MutableStateFlow<AppliedTorrents?>(null)
+
+    /** Torrents tunnels as the running router has them, null until it is started. A reload does not change them. */
+    val appliedTorrents: StateFlow<AppliedTorrents?> = _appliedTorrents.asStateFlow()
 
     /** Enabled tunnel files as they are now, refreshed after every change. */
     @Volatile
@@ -196,6 +202,7 @@ class RouterTunnels private constructor(context: Context) {
     internal fun onRouterStarting() {
         current = enabledFiles()
         applied = current
+        _appliedTorrents.value = AppliedTorrents(current)
         changedSinceApply.value = TunnelsApply.NONE
     }
 

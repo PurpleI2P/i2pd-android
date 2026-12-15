@@ -172,20 +172,22 @@ fun TunnelsScreen(target: String?, onTargetOpened: () -> Unit, modifier: Modifie
             TunnelsPage.Kind.TORRENTS -> {
                 val info = set.file(page.path)?.get(page.name)
                 if (info == null) LaunchedEffect(Unit) { page = TunnelsPage.LIST }
-                else TorrentsScreen(info, onBack = { page = TunnelsPage.LIST })
+                else TorrentsScreen(page.path, info, onBack = { page = TunnelsPage.LIST })
             }
             TunnelsPage.Kind.RAW -> TunnelFileEditor(session, page.path, onClose = { page = TunnelsPage.LIST })
         }
     }
 }
 
+/** Offers to apply saved tunnels to the running router; with [restartOnly] only changes that need a restart. */
 @Composable
-private fun ApplyBanner() {
+internal fun ApplyBanner(restartOnly: Boolean = false) {
     val context = LocalContext.current
     val flow = remember { RouterController.tunnelsPendingApply(context) }
     val pending by flow.collectAsStateWithLifecycle(TunnelsApply.NONE)
     if (pending == TunnelsApply.NONE) return
     val restart = pending == TunnelsApply.RESTART
+    if (restartOnly && !restart) return
     Card(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer),

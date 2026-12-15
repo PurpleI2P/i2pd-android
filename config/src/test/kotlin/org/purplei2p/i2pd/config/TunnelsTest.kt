@@ -371,4 +371,16 @@ class TunnelsTest {
         assertTrue("changed", before != TunnelFile.torrentsTunnels(mapOf("tunnels.conf" to torrents + "rpcauth = true\n")))
         assertTrue("switched off", TunnelFile.torrentsTunnels(mapOf("tunnels.conf" to client)).isEmpty())
     }
+
+    @Test
+    fun `applied torrents tunnels are found by file and name`() {
+        fun torrents(port: Int) = "[t]\ntype = torrents\nrpcport = $port\n"
+        val applied = AppliedTorrents(
+            mapOf("tunnels.conf" to torrents(1), "tunnels.d/a.conf" to torrents(2) + "[c]\ntype = client\nport = 3\n"),
+        )
+        assertEquals("2", applied.find("tunnels.d/a.conf", "t")?.values?.get("rpcport"))
+        assertEquals("moved to another file", "1", applied.find("tunnels.d/b.conf", "t")?.values?.get("rpcport"))
+        assertEquals("not a torrents tunnel", null, applied.find("tunnels.d/a.conf", "c"))
+        assertEquals("not read yet", null, applied.find("tunnels.conf", "new"))
+    }
 }

@@ -314,7 +314,8 @@ private fun TrackerButtons(values: MutableMap<String, String>) {
 
 /**
  * Collapsed part of the form with fine-tuning parameters. Opening goes through [confirm] ("I know what
- * I'm doing"); it is open at once when one of its parameters is set or has an error, so nothing set stays hidden.
+ * I'm doing"); it is open at once only when one of its parameters has an error. While it is closed, the title
+ * shows how many parameters are set.
  */
 @Composable
 private fun ParamGroup(
@@ -326,9 +327,10 @@ private fun ParamGroup(
     confirm: (open: () -> Unit) -> Unit,
 ) {
     if (params.isEmpty()) return
-    var open by rememberSaveable { mutableStateOf(params.any { !values[it.key].isNullOrEmpty() || errors[it.key] != null }) }
+    var open by rememberSaveable { mutableStateOf(params.any { errors[it.key] != null }) }
     TextButton(onClick = { if (open) open = false else confirm { open = true } }) {
-        Text((if (open) "▾ " else "▸ ") + stringResource(title))
+        val set = params.count { !values[it.key].isNullOrEmpty() }
+        Text((if (open) "▾ " else "▸ ") + stringResource(title) + if (!open && set > 0) ": $set" else "")
     }
     if (open) params.forEach { param -> ParamField(type, param, values, errors[param.key]) }
 }

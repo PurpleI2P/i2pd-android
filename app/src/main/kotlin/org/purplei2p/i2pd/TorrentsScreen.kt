@@ -86,15 +86,23 @@ private data class ExportRequest(val id: Int, val hash: String, val name: String
  * Torrents of a torrents tunnel through its RPC server: list with progress, adding by a magnet link or
  * a .torrent file, start, stop, reannounce, verification and removal, the DHT of the tunnel. Refreshed
  * every two seconds while visible.
+ *
+ * [saved] is the tunnel [path] has now. The router keeps the settings it was started with until a restart,
+ * so the screen works with those.
  */
 @Composable
-fun TorrentsScreen(tunnel: TunnelInfo, onBack: () -> Unit) {
+fun TorrentsScreen(path: String, saved: TunnelInfo, onBack: () -> Unit) {
     BackHandler(onBack = onBack)
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val rpc = remember(tunnel.values) { TorrentsRpc.forTunnel(tunnel) }
     val router by RouterController.state(context).collectAsStateWithLifecycle()
-    val running = router.lifecycle.hasRouterProcess
+    val routerUp = router.lifecycle.hasRouterProcess
+    val applied by RouterController.tunnels(context).appliedTorrents.collectAsStateWithLifecycle()
+    // Null in a running router that does not have the tunnel yet
+    val active = if (routerUp) applied?.find(path, saved.name) else null
+    val tunnel = active ?: saved
+    val rpc = remember(active?.values) { active?.let(TorrentsRpc::forTunnel) }
+    val running = rpc != null
 
     var torrents by remember { mutableStateOf<List<TorrentItem>?>(null) }
     var stats by remember { mutableStateOf<TorrentsStats?>(null) }
@@ -224,6 +232,7 @@ fun TorrentsScreen(tunnel: TunnelInfo, onBack: () -> Unit) {
             TextButton(onClick = onBack) { Text(stringResource(R.string.action_back)) }
             Text(tunnel.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
+        ApplyBanner(restartOnly = true)
         LazyColumn(Modifier.fillMaxWidth().weight(1f), state = listState, contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp)) {
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -268,8 +277,8 @@ fun TorrentsScreen(tunnel: TunnelInfo, onBack: () -> Unit) {
                     message?.let { (text, argument) -> Text(stringResource(text, argument), style = MaterialTheme.typography.bodyMedium) }
                     failure?.let { Text(stringResource(R.string.torrents_failed, errorText(it)), color = MaterialTheme.colorScheme.error) }
                     when {
-                        !running -> Text(stringResource(R.string.torrents_router_stopped), color = MaterialTheme.colorScheme.error)
-                        unreachable != null -> Text(stringResource(R.string.torrents_unreachable, errorText(unreachable!!)), color = MaterialTheme.colorScheme.error)
+                        !routerUp -> Text(stringResource(R.string.torrents_router_stopped), color = MaterialTheme.colorScheme.error)
+                        running && unreachable != null -> Text(stringResource(R.string.torrents_unreachable, errorText(unreachable!!)), color = MaterialTheme.colorScheme.error)
                     }
                 }
             }
