@@ -12,6 +12,7 @@
     <string name="data_choose_categories">Co zahrnout</string>
     <string name="data_continue">Pokračovat</string>
     <string name="data_done_backup">Záloha uložena, souborů: %1$d</string>
+    <string name="data_backup_keys_warning">Záloha obsahuje nešifrované soukromé klíče: kdo ji získá, může se vydávat za váš router a tunely. Uložte ji na bezpečné místo.</string>
     <string name="files_uploaded">Nahráno: %1$s</string>
     <string name="data_done_import">Importováno: %1$d, přeskočeno: %2$d</string>
     <string name="data_done">Hotovo</string>

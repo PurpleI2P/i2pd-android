@@ -12,6 +12,7 @@
     <string name="data_choose_categories">Nimalar kiritilsin</string>
     <string name="data_continue">Davom etish</string>
     <string name="data_done_backup">Zaxira nusxa saqlandi, fayllar: %1$d</string>
+    <string name="data_backup_keys_warning">Zaxira nusxada shifrlanmagan maxfiy kalitlar bor: uni qo‘lga kiritgan kishi o‘zini sizning routeringiz va tunnellaringiz qilib ko‘rsatishi mumkin. Uni xavfsiz joyda saqlang.</string>
     <string name="files_uploaded">Yuklandi: %1$s</string>
     <string name="data_done_import">Import qilindi: %1$d, o‘tkazib yuborildi: %2$d</string>
     <string name="data_done">Tayyor</string>

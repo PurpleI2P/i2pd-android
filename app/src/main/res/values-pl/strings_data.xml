@@ -12,6 +12,7 @@
     <string name="data_choose_categories">Co uwzględnić</string>
     <string name="data_continue">Dalej</string>
     <string name="data_done_backup">Kopia zapasowa zapisana, plików: %1$d</string>
+    <string name="data_backup_keys_warning">Kopia zawiera niezaszyfrowane klucze prywatne: kto ją zdobędzie, może podszyć się pod twój router i tunele. Przechowuj ją w bezpiecznym miejscu.</string>
     <string name="files_uploaded">Wgrano: %1$s</string>
     <string name="data_done_import">Zaimportowano: %1$d, pominięto: %2$d</string>
     <string name="data_done">Gotowe</string>

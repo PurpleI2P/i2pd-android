@@ -12,6 +12,7 @@
     <string name="data_choose_categories">Cosa includere</string>
     <string name="data_continue">Continua</string>
     <string name="data_done_backup">Backup salvato, file: %1$d</string>
+    <string name="data_backup_keys_warning">Il backup contiene chiavi private non cifrate: chi lo ottiene può spacciarsi per il tuo router e i tuoi tunnel. Conservalo in un luogo sicuro.</string>
     <string name="files_uploaded">Caricato: %1$s</string>
     <string name="data_done_import">Importati: %1$d, saltati: %2$d</string>
     <string name="data_done">Fatto</string>

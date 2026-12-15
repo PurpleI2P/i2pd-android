@@ -5,6 +5,7 @@ import android.net.Uri
 import android.os.Build
 import android.provider.DocumentsContract
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
@@ -23,17 +24,18 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -46,6 +48,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import org.purplei2p.i2pd.config.CategorySize
 import org.purplei2p.i2pd.config.DataCategory
@@ -81,20 +85,27 @@ private fun OperationMessage.text(): String = when (this) {
 
 private fun done(id: Int = R.string.data_done, vararg args: Any) = OperationMessage.Text(id, args.toList())
 
-/** Result of the last data operation; operations are serialized through [run]. */
-private class DataOperation(private val context: Context, private val scope: CoroutineScope) {
+/**
+ * The data operation of the app, one at a time, with the result of the last one. It belongs to the
+ * process, not to a screen: it goes on and reports its result after the screen is rotated or left.
+ * Used from the main thread only.
+ */
+private object DataOperation {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     var message by mutableStateOf<OperationMessage?>(null)
     var running by mutableStateOf(false)
         private set
     var revision by mutableIntStateOf(0)
         private set
 
-    fun run(block: suspend RouterData.() -> OperationMessage) {
+    fun run(context: Context, block: suspend RouterData.() -> OperationMessage) {
         if (running) return
         running = true
+        message = null
+        val data = RouterController.data(context)
         scope.launch {
             message = try {
-                RouterController.data(context).block()
+                data.block()
             } catch (e: Exception) {
                 OperationMessage.Failed(e)
             }
@@ -104,11 +115,21 @@ private class DataOperation(private val context: Context, private val scope: Cor
     }
 }
 
+/** Progress or result of the data operation. A result that was shown is gone once the screen is left. */
 @Composable
-private fun rememberDataOperation(): DataOperation {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    return remember { DataOperation(context, scope) }
+private fun DataOperationStatus(modifier: Modifier = Modifier) {
+    val activity = LocalActivity.current
+    DisposableEffect(Unit) {
+        onDispose { if (activity?.isChangingConfigurations != true) DataOperation.message = null }
+    }
+    if (DataOperation.running) LinearProgressIndicator(modifier.fillMaxWidth().padding(vertical = 8.dp))
+    DataOperation.message?.let {
+        Text(
+            it.text(),
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = modifier.fillMaxWidth().clickable(onClickLabel = stringResource(R.string.action_dismiss)) { DataOperation.message = null }.padding(vertical = 16.dp),
+        )
+    }
 }
 
 /** Picker of the folder with the data of the old app, opened at /sdcard/i2pd when possible. */
@@ -122,7 +143,7 @@ val OLD_DATA_DIR: Uri? =
 @Composable
 fun StorageScreen() {
     val context = LocalContext.current
-    val operation = rememberDataOperation()
+    val operation = DataOperation
     var sizes by remember { mutableStateOf<Map<DataCategory, CategorySize>>(emptyMap()) }
     LaunchedEffect(operation.revision) { sizes = RouterController.data(context).sizes() }
 
@@ -132,24 +153,22 @@ fun StorageScreen() {
     val backup = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
         val categories = picking?.categories ?: return@rememberLauncherForActivityResult
         picking = null
-        uri?.let { operation.run { done(R.string.data_done_backup, exportZip(it, categories)) } }
+        uri?.let { operation.run(context) { done(R.string.data_done_backup, exportZip(it, categories)) } }
     }
     val restore = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         val categories = picking?.categories ?: return@rememberLauncherForActivityResult
         picking = null
-        uri?.let { operation.run { importZip(it, categories).let { r -> done(R.string.data_done_import, r.imported.size, r.skipped.size) } } }
+        uri?.let { operation.run(context) { importZip(it, categories).let { r -> done(R.string.data_done_import, r.imported.size, r.skipped.size) } } }
     }
     val migrate = rememberMigrationLauncher { uri ->
         val categories = picking?.categories ?: return@rememberMigrationLauncher
         picking = null
-        operation.run { migrate(uri, categories).let { r -> done(R.string.data_done_import, r.imported.size, r.skipped.size) } }
+        operation.run(context) { migrate(uri, categories).let { r -> done(R.string.data_done_import, r.imported.size, r.skipped.size) } }
     }
     var confirm by remember { mutableStateOf<StorageAction?>(null) }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        operation.message?.let {
-            Text(it.text(), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.fillMaxWidth().clickable(onClickLabel = stringResource(R.string.action_dismiss)) { operation.message = null }.padding(16.dp))
-        }
+        DataOperationStatus(Modifier.padding(horizontal = 16.dp))
         Text(
             stringResource(R.string.data_router_restarts),
             style = MaterialTheme.typography.bodySmall,
@@ -206,6 +225,7 @@ fun StorageScreen() {
         if (pending.chosen) return@let
         CategoryDialog(
             initial = pending.categories,
+            backup = pending.kind == TransferKind.BACKUP,
             allowed = if (pending.kind == TransferKind.MIGRATE) DataCategory.entries.filter { it != DataCategory.OTHER } else DataCategory.entries,
             onDismiss = { picking = null },
             onConfirm = { categories ->
@@ -236,7 +256,7 @@ fun StorageScreen() {
             confirmButton = {
                 TextButton(onClick = {
                     confirm = null
-                    operation.run {
+                    operation.run(context) {
                         if (action.kind == ActionKind.RESET) resetToBundled(action.category) else clear(setOf(action.category))
                         done()
                     }
@@ -285,7 +305,7 @@ private fun actionsFor(category: DataCategory): List<StorageAction> = when (cate
 }
 
 @Composable
-private fun CategoryDialog(initial: Set<DataCategory>, allowed: List<DataCategory>, onDismiss: () -> Unit, onConfirm: (Set<DataCategory>) -> Unit) {
+private fun CategoryDialog(initial: Set<DataCategory>, backup: Boolean, allowed: List<DataCategory>, onDismiss: () -> Unit, onConfirm: (Set<DataCategory>) -> Unit) {
     var chosen by rememberSaveable(stateSaver = CategoriesSaver) { mutableStateOf(initial) }
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -301,6 +321,9 @@ private fun CategoryDialog(initial: Set<DataCategory>, allowed: List<DataCategor
                         Text(stringResource(categoryTitle(category)), Modifier.padding(start = 8.dp, top = 12.dp, bottom = 12.dp))
                     }
                 }
+                if (backup && (DataCategory.ROUTER_IDENTITY in chosen || DataCategory.DESTINATION_KEYS in chosen)) {
+                    Text(stringResource(R.string.data_backup_keys_warning), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                }
             }
         },
         confirmButton = { TextButton(enabled = chosen.isNotEmpty(), onClick = { onConfirm(chosen) }) { Text(stringResource(R.string.data_continue)) } },
@@ -311,7 +334,7 @@ private fun CategoryDialog(initial: Set<DataCategory>, allowed: List<DataCategor
 @Composable
 fun FilesScreen() {
     val context = LocalContext.current
-    val operation = rememberDataOperation()
+    val operation = DataOperation
     var dir by rememberSaveable { mutableStateOf("") }
     var entries by remember { mutableStateOf<List<DataEntry>>(emptyList()) }
     // Saved for the result of the system picker, as in StorageScreen
@@ -321,52 +344,53 @@ fun FilesScreen() {
     if (dir.isNotEmpty()) BackHandler { dir = dir.substringBeforeLast('/', "") }
 
     val upload = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        uri?.let { operation.run { done(R.string.files_uploaded, importFile(it, dir)) } }
+        uri?.let { operation.run(context) { done(R.string.files_uploaded, importFile(it, dir)) } }
     }
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
         val entry = selected ?: return@rememberLauncherForActivityResult
         selected = null
-        uri?.let { operation.run { exportFile(entry.path, it).let { done() } } }
+        uri?.let { operation.run(context) { exportFile(entry.path, it).let { done() } } }
     }
 
-    LazyColumn(Modifier.fillMaxSize()) {
-        item {
-            operation.message?.let {
-                Text(it.text(), modifier = Modifier.fillMaxWidth().clickable(onClickLabel = stringResource(R.string.action_dismiss)) { operation.message = null }.padding(16.dp))
-            }
-            Text("/${dir}", fontFamily = FontFamily.Monospace, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
-            Row(Modifier.padding(horizontal = 8.dp)) {
-                TextButton(enabled = !operation.running, onClick = { upload.launch(arrayOf("*/*")) }) { Text(stringResource(R.string.files_upload)) }
-            }
-            if (dir.isNotEmpty()) {
-                Text(
-                    stringResource(R.string.files_up),
-                    modifier = Modifier.fillMaxWidth().clickable { dir = dir.substringBeforeLast('/', "") }.padding(horizontal = 16.dp, vertical = 12.dp),
-                )
-            }
-            if (entries.isEmpty()) Text(stringResource(R.string.files_empty), Modifier.padding(16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (entries.any { it.isDirectory }) {
-                Text(
-                    stringResource(R.string.files_folder_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                )
-            }
-        }
-        items(entries, key = { it.path }) { entry ->
-            Column(
-                Modifier.fillMaxWidth()
-                    // Long press: the actions of a folder (delete); a file opens them with a tap too
-                    .combinedClickable(
-                        onLongClickLabel = stringResource(R.string.files_actions),
-                        onLongClick = { selected = entry },
-                        onClick = { if (entry.isDirectory) dir = entry.path else selected = entry },
+    Column(Modifier.fillMaxSize()) {
+        // Outside the list: scrolled away, it would be taken for left
+        DataOperationStatus(Modifier.padding(horizontal = 16.dp))
+        LazyColumn(Modifier.fillMaxWidth().weight(1f)) {
+            item {
+                Text("/${dir}", fontFamily = FontFamily.Monospace, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+                Row(Modifier.padding(horizontal = 8.dp)) {
+                    TextButton(enabled = !operation.running, onClick = { upload.launch(arrayOf("*/*")) }) { Text(stringResource(R.string.files_upload)) }
+                }
+                if (dir.isNotEmpty()) {
+                    Text(
+                        stringResource(R.string.files_up),
+                        modifier = Modifier.fillMaxWidth().clickable { dir = dir.substringBeforeLast('/', "") }.padding(horizontal = 16.dp, vertical = 12.dp),
                     )
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-            ) {
-                Text(if (entry.isDirectory) "${entry.name}/" else entry.name, fontFamily = FontFamily.Monospace)
-                Text(RouterStateText.bytes(context, entry.size), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                if (entries.isEmpty()) Text(stringResource(R.string.files_empty), Modifier.padding(16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (entries.any { it.isDirectory }) {
+                    Text(
+                        stringResource(R.string.files_folder_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                    )
+                }
+            }
+            items(entries, key = { it.path }) { entry ->
+                Column(
+                    Modifier.fillMaxWidth()
+                        // Long press: the actions of a folder (delete); a file opens them with a tap too
+                        .combinedClickable(
+                            onLongClickLabel = stringResource(R.string.files_actions),
+                            onLongClick = { selected = entry },
+                            onClick = { if (entry.isDirectory) dir = entry.path else selected = entry },
+                        )
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                ) {
+                    Text(if (entry.isDirectory) "${entry.name}/" else entry.name, fontFamily = FontFamily.Monospace)
+                    Text(RouterStateText.bytes(context, entry.size), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
         }
     }
@@ -408,7 +432,7 @@ fun FilesScreen() {
             confirmButton = {
                 TextButton(onClick = {
                     deleting = null
-                    operation.run {
+                    operation.run(context) {
                         delete(entry.path)
                         done()
                     }
@@ -423,10 +447,10 @@ fun FilesScreen() {
 @Composable
 fun OnboardingScreen(checks: SystemChecks, onDone: () -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    val operation = rememberDataOperation()
+    val operation = DataOperation
     val notifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
     val migrate = rememberMigrationLauncher { uri ->
-        operation.run { migrate(uri, RouterData.MIGRATION_DEFAULT).let { r -> done(R.string.data_done_import, r.imported.size, r.skipped.size) } }
+        operation.run(context) { migrate(uri, RouterData.MIGRATION_DEFAULT).let { r -> done(R.string.data_done_import, r.imported.size, r.skipped.size) } }
     }
 
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {

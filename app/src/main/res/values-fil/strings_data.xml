@@ -12,6 +12,7 @@
     <string name="data_choose_categories">Ano ang isasama</string>
     <string name="data_continue">Magpatuloy</string>
     <string name="data_done_backup">Na-save ang backup, mga file: %1$d</string>
+    <string name="data_backup_keys_warning">May mga pribadong key na walang encryption ang backup: ang makakuha nito ay maaaring magpanggap na router at mga tunnel mo. Itago ito sa ligtas na lugar.</string>
     <string name="files_uploaded">Na-upload: %1$s</string>
     <string name="data_done_import">Na-import: %1$d, nilaktawan: %2$d</string>
     <string name="data_done">Tapos na</string>

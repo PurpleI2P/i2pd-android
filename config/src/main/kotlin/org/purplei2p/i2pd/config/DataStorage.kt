@@ -13,7 +13,7 @@ enum class DataCategory {
     /** router.keys, router.info and transport keys bound to the router identity. */
     ROUTER_IDENTITY,
 
-    /** Key files of tunnels and proxies (*.dat in the root) and lease set encryption keys (destinations/). */
+    /** Key files of tunnels and proxies (*.dat in the root and those the configuration names) and lease set encryption keys (destinations/). */
     DESTINATION_KEYS,
     CONFIG,
     ADDRESSBOOK,
@@ -45,7 +45,11 @@ object DataLayout {
     private val CONFIG_FILES = setOf("i2pd.conf", "tunnels.conf", "tunnels.conf.disabled")
     private val ADDRESSBOOK_FILES = setOf("hosts.txt", "subscriptions.txt")
 
-    /** Category of [path] relative to the data directory, "/" separated. */
+    /** Category of [path] relative to the data directory, "/" separated; [keyFiles] are named by the configuration, see [KeyFiles]. */
+    fun categoryOf(path: String, keyFiles: Set<String>): DataCategory =
+        categoryOf(path).let { if (it == DataCategory.OTHER && path in keyFiles) DataCategory.DESTINATION_KEYS else it }
+
+    /** Category by the place and name of the file alone. */
     fun categoryOf(path: String): DataCategory {
         val top = path.substringBefore('/')
         val inRoot = '/' !in path
@@ -71,8 +75,9 @@ object DataLayout {
 
     fun sizes(root: File): Map<DataCategory, CategorySize> {
         val result = DataCategory.entries.associateWith { CategorySize(0, 0) }.toMutableMap()
+        val keyFiles = KeyFiles.of(root)
         for (path in files(root)) {
-            val category = categoryOf(path)
+            val category = categoryOf(path, keyFiles)
             val size = File(root, path).length()
             result[category] = result.getValue(category).let { CategorySize(it.bytes + size, it.files + 1) }
         }
@@ -82,8 +87,9 @@ object DataLayout {
     /** Deletes all files of [categories]; empty directories left behind are removed too. */
     fun clear(root: File, categories: Set<DataCategory>): Int {
         var removed = 0
+        val keyFiles = KeyFiles.of(root)
         for (path in files(root)) {
-            if (categoryOf(path) !in categories) continue
+            if (categoryOf(path, keyFiles) !in categories) continue
             if (File(root, path).delete()) removed++ else throw IOException("Cannot delete $path")
         }
         root.walkBottomUp().filter { it != root && it.isDirectory && it.list().isNullOrEmpty() }
@@ -113,12 +119,16 @@ object DataTransfer {
     const val MAX_FILE_BYTES = 64L * 1024 * 1024
     const val MAX_TOTAL_BYTES = 512L * 1024 * 1024
 
+    /** For files unpacked only to see whether they are keys: those take a few kilobytes. */
+    private const val MAX_UNSORTED_BYTES = 64L * 1024
+
     /** Writes files of [categories] from [root] as a zip archive with paths relative to [root]. */
     fun exportZip(root: File, categories: Set<DataCategory>, out: OutputStream): List<String> {
         val written = mutableListOf<String>()
+        val keyFiles = KeyFiles.of(root)
         ZipOutputStream(out).use { zip ->
             for (path in DataLayout.files(root)) {
-                if (DataLayout.categoryOf(path) !in categories) continue
+                if (DataLayout.categoryOf(path, keyFiles) !in categories) continue
                 zip.putNextEntry(ZipEntry(path))
                 File(root, path).inputStream().use { it.copyTo(zip) }
                 zip.closeEntry()
@@ -143,31 +153,42 @@ object DataTransfer {
      * Copies [entries] of [categories] into [root]: everything goes to [staging] first, then replaces
      * the files in [root], so a broken archive leaves [root] untouched. Paths leaving the data directory,
      * other categories and files over the size limits are skipped.
+     *
+     * Which of the other files are keys shows only the configuration, and it may come after them: when just
+     * one of these two categories is wanted, both and the configuration are unpacked and sorted out at the end.
      */
     fun import(entries: Sequence<ImportEntry>, root: File, categories: Set<DataCategory>, staging: File): ImportResult {
         staging.deleteRecursively()
         staging.mkdirs()
         val imported = mutableListOf<String>()
         val skipped = mutableListOf<String>()
+        val staged = mutableListOf<String>()
+        val sortOut = (DataCategory.DESTINATION_KEYS in categories) != (DataCategory.OTHER in categories)
         var total = 0L
         try {
             for (entry in entries) {
                 val path = DataLayout.safePath(entry.path)
-                if (path == null || DataLayout.categoryOf(path) !in categories) {
+                val category = path?.let(DataLayout::categoryOf)
+                val wanted = category in categories
+                if (path == null || !wanted && !(sortOut && (category == DataCategory.CONFIG || category == DataCategory.OTHER))) {
                     skipped += entry.path
                     continue
                 }
                 val target = File(staging, path)
                 target.parentFile?.mkdirs()
-                val size = entry.open().use { input -> target.outputStream().use { copyLimited(input, it, MAX_FILE_BYTES) } }
+                val size = entry.open().use { input -> target.outputStream().use { copyLimited(input, it, if (wanted) MAX_FILE_BYTES else MAX_UNSORTED_BYTES) } }
                 if (size < 0) {
                     target.delete()
                     skipped += entry.path
                     continue
                 }
-                total += size
+                if (wanted) total += size
                 if (total > MAX_TOTAL_BYTES) throw IOException("Import is larger than ${MAX_TOTAL_BYTES / 1024 / 1024} MB")
-                imported += path
+                staged += path
+            }
+            val keyFiles = if (sortOut) KeyFiles.of(staging, root) else emptySet()
+            for (path in staged) {
+                if (DataLayout.categoryOf(path, keyFiles) in categories) imported += path else skipped += path
             }
             for (path in imported) {
                 val source = File(staging, path)

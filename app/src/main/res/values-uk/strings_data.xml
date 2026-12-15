@@ -12,6 +12,7 @@
     <string name="data_choose_categories">Що включити</string>
     <string name="data_continue">Продовжити</string>
     <string name="data_done_backup">Резервну копію збережено, файлів: %1$d</string>
+    <string name="data_backup_keys_warning">У копії лежать закриті ключі без шифрування: отримавши її, можна видати себе за ваш роутер і тунелі. Зберігайте її в надійному місці.</string>
     <string name="files_uploaded">Завантажено: %1$s</string>
     <string name="data_done_import">Імпортовано: %1$d, пропущено: %2$d</string>
     <string name="data_done">Готово</string>

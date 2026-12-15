@@ -13,6 +13,7 @@
     <string name="data_choose_categories">Что включить</string>
     <string name="data_continue">Продолжить</string>
     <string name="data_done_backup">Копия сохранена, файлов: %1$d</string>
+    <string name="data_backup_keys_warning">В копии лежат закрытые ключи без шифрования: получив её, можно выдать себя за ваш роутер и туннели. Храните её в надёжном месте.</string>
     <string name="files_uploaded">Загружено: %1$s</string>
     <string name="data_done_import">Импортировано файлов: %1$d, пропущено: %2$d</string>
     <string name="data_done">Готово</string>

@@ -12,6 +12,7 @@
     <string name="data_choose_categories">Ce se include</string>
     <string name="data_continue">Continuă</string>
     <string name="data_done_backup">Copia de rezervă a fost salvată, fișiere: %1$d</string>
+    <string name="data_backup_keys_warning">Copia conține chei private necriptate: cine o obține se poate da drept routerul și tunelurile dvs. Păstrați-o într-un loc sigur.</string>
     <string name="files_uploaded">Încărcat: %1$s</string>
     <string name="data_done_import">Importate: %1$d, omise: %2$d</string>
     <string name="data_done">Gata</string>

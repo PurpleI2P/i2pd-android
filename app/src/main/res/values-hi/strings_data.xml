@@ -12,6 +12,7 @@
     <string name="data_choose_categories">क्या शामिल करें</string>
     <string name="data_continue">जारी रखें</string>
     <string name="data_done_backup">बैकअप सहेजा गया, फ़ाइलें: %1$d</string>
+    <string name="data_backup_keys_warning">बैकअप में निजी कुंजियाँ बिना एन्क्रिप्शन के हैं: जिसे यह मिलेगा वह आपका राउटर और टनल होने का दिखावा कर सकता है। इसे सुरक्षित जगह रखें।</string>
     <string name="files_uploaded">अपलोड किया गया: %1$s</string>
     <string name="data_done_import">आयात किया गया: %1$d, छोड़ा गया: %2$d</string>
     <string name="data_done">हो गया</string>

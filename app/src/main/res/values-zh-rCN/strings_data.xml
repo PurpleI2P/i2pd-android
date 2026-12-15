@@ -12,6 +12,7 @@
     <string name="data_choose_categories">包含内容</string>
     <string name="data_continue">继续</string>
     <string name="data_done_backup">备份已保存，文件数：%1$d</string>
+    <string name="data_backup_keys_warning">备份包含未加密的私钥：获得它的人可以冒充您的路由器和隧道。请将其保存在安全的地方。</string>
     <string name="files_uploaded">已上传：%1$s</string>
     <string name="data_done_import">已导入：%1$d，已跳过：%2$d</string>
     <string name="data_done">完成</string>

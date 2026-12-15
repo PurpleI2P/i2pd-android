@@ -12,6 +12,7 @@
     <string name="data_choose_categories">Éléments à inclure</string>
     <string name="data_continue">Continuer</string>
     <string name="data_done_backup">Sauvegarde enregistrée, fichiers : %1$d</string>
+    <string name="data_backup_keys_warning">La sauvegarde contient des clés privées non chiffrées : quiconque l\'obtient peut se faire passer pour votre routeur et vos tunnels. Conservez-la en lieu sûr.</string>
     <string name="files_uploaded">Importé : %1$s</string>
     <string name="data_done_import">Importés : %1$d, ignorés : %2$d</string>
     <string name="data_done">Terminé</string>

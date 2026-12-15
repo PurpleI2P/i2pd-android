@@ -12,6 +12,7 @@
     <string name="data_choose_categories">Qué incluir</string>
     <string name="data_continue">Continuar</string>
     <string name="data_done_backup">Copia de seguridad guardada, archivos: %1$d</string>
+    <string name="data_backup_keys_warning">La copia contiene claves privadas sin cifrar: quien la obtenga podrá hacerse pasar por su router y sus túneles. Guárdela en un lugar seguro.</string>
     <string name="files_uploaded">Subido: %1$s</string>
     <string name="data_done_import">Importados: %1$d, omitidos: %2$d</string>
     <string name="data_done">Hecho</string>

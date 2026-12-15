@@ -12,6 +12,7 @@
     <string name="data_choose_categories">Kion inkluzivi</string>
     <string name="data_continue">Daŭrigi</string>
     <string name="data_done_backup">Savkopio konservita, dosieroj: %1$d</string>
+    <string name="data_backup_keys_warning">La sekurkopio enhavas privatajn ŝlosilojn sen ĉifrado: kiu ricevas ĝin, povas ŝajnigi sin via enkursigilo kaj tuneloj. Konservu ĝin en sekura loko.</string>
     <string name="files_uploaded">Alŝutita: %1$s</string>
     <string name="data_done_import">Importitaj: %1$d, preterlasitaj: %2$d</string>
     <string name="data_done">Farite</string>

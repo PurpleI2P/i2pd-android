@@ -13,6 +13,7 @@
     <string name="data_choose_categories">What to include</string>
     <string name="data_continue">Continue</string>
     <string name="data_done_backup">Backup saved, files: %1$d</string>
+    <string name="data_backup_keys_warning">The backup holds private keys without encryption: whoever gets it can pose as your router and tunnels. Keep it in a safe place.</string>
     <string name="files_uploaded">Uploaded: %1$s</string>
     <string name="data_done_import">Imported: %1$d, skipped: %2$d</string>
     <string name="data_done">Done</string>

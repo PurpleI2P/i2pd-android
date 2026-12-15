@@ -6,6 +6,8 @@ import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.documentfile.provider.DocumentFile
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.purplei2p.i2pd.config.CategorySize
 import org.purplei2p.i2pd.config.DataCategory
@@ -13,6 +15,7 @@ import org.purplei2p.i2pd.config.DataLayout
 import org.purplei2p.i2pd.config.DataTransfer
 import org.purplei2p.i2pd.config.ImportEntry
 import org.purplei2p.i2pd.config.ImportResult
+import org.purplei2p.i2pd.config.KeyFiles
 import org.purplei2p.i2pd.config.ROUTER_WRITTEN_CATEGORIES
 import java.io.File
 import java.io.IOException
@@ -27,6 +30,7 @@ data class DataEntry(val path: String, val name: String, val isDirectory: Boolea
 class RouterData private constructor(private val context: Context) {
 
     private val preparer = DataDirPreparer(context)
+    private val mutex = Mutex()
     val root: File get() = preparer.dataDir
 
     suspend fun sizes(): Map<DataCategory, CategorySize> = withContext(Dispatchers.IO) { DataLayout.sizes(root) }
@@ -79,8 +83,10 @@ class RouterData private constructor(private val context: Context) {
     suspend fun importFile(source: Uri, dir: String): String {
         val name = displayName(source) ?: throw IOException("No file name for $source")
         val path = DataLayout.safePath(if (dir.isEmpty()) name else "$dir/$name") ?: throw IOException("Bad file name $name")
-        return change(setOf(DataLayout.categoryOf(path))) { copyIn(source, path, name) }
+        return change(setOf(DataLayout.categoryOf(path, keyFiles()))) { copyIn(source, path, name) }
     }
+
+    private suspend fun keyFiles(): Set<String> = withContext(Dispatchers.IO) { KeyFiles.of(root) }
 
     private fun copyIn(source: Uri, path: String, name: String): String {
         val input = context.contentResolver.openInputStream(source) ?: throw IOException("Cannot read $source")
@@ -100,16 +106,19 @@ class RouterData private constructor(private val context: Context) {
         val file = resolve(path)
         if (file == root.canonicalFile) throw IOException("Cannot delete the data directory")
         val canonicalRoot = root.canonicalFile
-        val categories = file.walkTopDown().filter { it.isFile }.map { DataLayout.categoryOf(it.relativeTo(canonicalRoot).invariantSeparatorsPath) }.toSet()
+        val keyFiles = keyFiles()
+        val categories = withContext(Dispatchers.IO) {
+            file.walkTopDown().filter { it.isFile }.map { DataLayout.categoryOf(it.relativeTo(canonicalRoot).invariantSeparatorsPath, keyFiles) }.toSet()
+        }
         change(categories) { if (!file.deleteRecursively()) throw IOException("Cannot delete $path") }
     }
 
     /**
      * Runs [block] on IO; with the router stopped only if [categories] include files the router writes
      * (see ROUTER_WRITTEN_CATEGORIES). Afterwards screens reread the files: changed configuration shows
-     * its restart or apply banner.
+     * its restart or apply banner. One change at a time: imports share the staging directory.
      */
-    private suspend fun <T> change(categories: Set<DataCategory>, block: () -> T): T {
+    private suspend fun <T> change(categories: Set<DataCategory>, block: () -> T): T = mutex.withLock {
         val result: T = if (categories.any { it in ROUTER_WRITTEN_CATEGORIES }) {
             var outcome: Result<T>? = null
             RouterController.runWithRouterStopped(context) { outcome = runCatching(block) }.await().getOrThrow()
@@ -119,7 +128,7 @@ class RouterData private constructor(private val context: Context) {
         }
         RouterController.config(context).load()
         RouterController.tunnels(context).refresh()
-        return result
+        result
     }
 
     /**

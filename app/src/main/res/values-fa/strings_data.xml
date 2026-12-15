@@ -12,6 +12,7 @@
     <string name="data_choose_categories">چه چیزهایی شامل شود</string>
     <string name="data_continue">ادامه</string>
     <string name="data_done_backup">پشتیبان ذخیره شد، پرونده‌ها: %1$d</string>
+    <string name="data_backup_keys_warning">نسخهٔ پشتیبان کلیدهای خصوصی رمزنگاری‌نشده دارد: هر کس آن را به دست آورد می‌تواند خود را به جای روتر و تونل‌های شما جا بزند. آن را در جای امن نگه دارید.</string>
     <string name="files_uploaded">بارگذاری شد: %1$s</string>
     <string name="data_done_import">وارد شده: %1$d، رد شده: %2$d</string>
     <string name="data_done">انجام شد</string>

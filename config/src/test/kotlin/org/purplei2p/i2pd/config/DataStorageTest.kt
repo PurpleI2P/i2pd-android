@@ -173,4 +173,28 @@ class DataStorageTest {
         assertNull(DataTransfer.twinOf("tunnels.d/README"))
         assertNull(DataTransfer.twinOf("tunnels.d/sub/x.conf"))
     }
+
+    @Test
+    fun `keys named by the configuration go with the destination keys`() {
+        val source = tmp.newFolder("source")
+        mapOf(
+            "a-first/notes.txt" to "n", "mykeys/site.dat" to "site", "irc.key" to "irc", "web" to "proxy", "off.key" to "off",
+            "i2pd.conf" to "[httpproxy]\nkeys = web\n[socksproxy]\nkeys = transient-x\n",
+            "tunnels.conf" to "[s]\ntype = server\nhost = 127.0.0.1\nport = 80\nkeys = mykeys/site.dat\n#[o]\n#type = client\n#keys = off.key\n",
+            "tunnels.d/irc.conf.disabled" to "[i]\ntype = client\nport = 1\ndestination = a.i2p\nkeys = irc.key\n",
+        ).forEach { (path, text) -> File(source, path).apply { parentFile.mkdirs() }.writeText(text) }
+        val keys = listOf("irc.key", "mykeys/site.dat", "off.key", "web")
+        assertEquals(keys.toSet(), KeyFiles.of(source))
+        assertEquals(4, DataLayout.sizes(source).getValue(DataCategory.DESTINATION_KEYS).files)
+        assertEquals(keys, DataTransfer.exportZip(source, setOf(DataCategory.DESTINATION_KEYS), ByteArrayOutputStream()).sorted())
+
+        fun import(target: String, categories: Set<DataCategory>): List<String> {
+            val bytes = ByteArrayOutputStream().also { DataTransfer.exportZip(source, DataCategory.entries.toSet(), it) }.toByteArray()
+            return DataTransfer.import(DataTransfer.zipEntries(ByteArrayInputStream(bytes)), tmp.newFolder(target), categories, File(tmp.root, "staging")).imported.sorted()
+        }
+        assertEquals(keys, import("t1", setOf(DataCategory.DESTINATION_KEYS)))
+        assertEquals(listOf("a-first/notes.txt"), import("t2", setOf(DataCategory.OTHER)))
+        assertEquals(8, import("t3", DataCategory.entries.toSet()).size)
+        assertFalse(File(tmp.root, "t1/i2pd.conf").exists())
+    }
 }
