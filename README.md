@@ -26,10 +26,10 @@ This repository contains Android application sources of i2pd
 
 ### Install build tools
 
-OpenJDK 17+, `make`, `cmake`, `perl`, `curl` and `zip` are required.
+OpenJDK 17+, `make`, `perl`, `curl` and `zip` are required.
 
 ```bash
-sudo apt-get install openjdk-17-jdk make cmake perl curl zip
+sudo apt-get install openjdk-17-jdk make perl curl zip
 ```
 
 Gradle itself is provided by the wrapper (`./gradlew`).

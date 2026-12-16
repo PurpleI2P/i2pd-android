@@ -1,6 +1,6 @@
-# i2pd for Android — дизайн нового приложения
+# i2pd for Android — устройство приложения
 
-Статус: черновик на согласование · Октябрь 2026
+Статус: описывает выпущенное приложение (3.0.x), обновляется вместе с кодом · Декабрь 2026
 
 ## 1. Цели и не-цели
 
@@ -25,7 +25,7 @@
 | `minSdk` | 23 (Android 6.0) | Текущий базовый уровень AndroidX и Compose (BOM ≥ 2025.12) |
 | `targetSdk` | 36 (Android 16) | |
 | `compileSdk` | 37 | Требуется Compose 1.12 и свежими AndroidX. На поведение приложения не влияет, оно определяется `targetSdk` |
-| build-tools | 36.0.0 | Версия по умолчанию для AGP 9.4.1 |
+| AGP | см. `gradle/libs.versions.toml` | build-tools — версия по умолчанию для AGP |
 | Язык / UI | Kotlin, Jetpack Compose, Material 3 | Dynamic color на 31+ |
 | ABI | `armeabi-v7a`, `arm64-v8a`, `x86`, `x86_64` | Сплиты по ABI + universal, как сейчас |
 | NDK | актуальный LTS (r28+) | Выравнивание под страницы 16 KB по умолчанию (обязательно для target 35+) |
@@ -49,7 +49,7 @@
 | D3 | Супервизор — foreground-сервис в **главном процессе**. Процесс `:router` только привязан (bound) к нему | Супервизор переживает падение и перезапуск демона, держит уведомление, таймеры graceful-остановки и автоперезапуск. Привязка от FGS поднимает приоритет процесса `:router` до уровня FGS |
 | D4 | Graceful-остановку реализуем сами в супервизоре | В Android-сборке i2pd graceful выключен (`#if ... !defined(ANDROID)` в `HTTPServer.cpp`) |
 | D5 | Статусы — опрос нативного снимка раз в секунду при открытом приложении, раз в 3 — в свёрнутом, раз в 5 — при выключенном экране (`PollInterval`; так же читается лог) в процессе `:router` и push в супервизор | Колбэков об изменениях у i2pd нет. Сам HTTP-сервер читает эти же счётчики из своего потока |
-| D6 | datadir — приватный: `filesDir/i2pd`, `allowBackup=false` | Не нужны разрешения на хранилище, ключи роутера не попадают в бэкапы. Старые данные из `/sdcard/i2pd` переносим через SAF (§10.8) |
+| D6 | datadir — приватный: `filesDir/i2pd`, `allowBackup=false` | Для самого datadir не нужны разрешения на хранилище (они есть только для папки загрузок торрентов, §7.1), ключи роутера не попадают в системные бэкапы. Старые данные из `/sdcard/i2pd` переносим через SAF (§10.8) |
 | D7 | Конфиги правим собственным **lossless INI-редактором** | Комментарии, порядок, неизвестные ключи и форматирование остаются нетронутыми. Сейчас commons-configuration2 переписывает файл целиком |
 | D8 | Схема опций извлекается **из самой нативной библиотеки** (`m_OptionsDesc`) | GUI всегда соответствует версии i2pd в APK. Вручную поддерживается только UI-оверлей: метки, группировка, типы виджетов |
 
@@ -58,17 +58,17 @@
 ```mermaid
 flowchart LR
   subgraph main["Процесс org.purplei2p.i2pd (главный)"]
-    UI["MainActivity (Compose)<br/>ViewModels"]
+    UI["MainActivity (Compose)"]
     SUP["RouterService<br/>FGS specialUse, супервизор"]
-    REPO["RouterStateRepository<br/>StateFlow&lt;RouterState&gt;"]
-    CFG["ConfigRepository<br/>INI + схема"]
+    REPO["RouterController, RouterSupervisor<br/>StateFlow&lt;RouterState&gt;"]
+    CFG["RouterConfig, RouterTunnels, RouterData<br/>INI + схема"]
     NET["NetworkMonitor<br/>ConnectivityManager callback"]
     BOOT["BootReceiver"]
     TILE["QS TileService"]
   end
   subgraph router["Процесс :router"]
     HOST["DaemonHostService<br/>(bound, AIDL)"]
-    JNI["NativeDaemon (JNI)"]
+    JNI["I2pdNative (JNI)"]
     LIB["libi2pd.so<br/>i2pd + boost + openssl + miniupnpc"]
   end
   UI <--> REPO
@@ -82,9 +82,9 @@ flowchart LR
   CFG -. "файлы в filesDir/i2pd" .- LIB
 ```
 
-- **UI и супервизор живут в одном процессе.** Они общаются напрямую через `RouterStateRepository` (`StateFlow`) и команды в `RouterController`; IPC между ними не нужен.
+- **UI и супервизор живут в одном процессе.** Они общаются напрямую через `RouterController` (`StateFlow` состояния и команды); IPC между ними не нужен.
 - **AIDL нужен только на границе** супервизор ↔ `:router`.
-- **Процесс `:router` грузит только нативную библиотеку и минимум Kotlin**: никакого Compose, никаких ViewModel.
+- **Процесс `:router` грузит только нативную библиотеку и минимум Kotlin**: никакого Compose.
 - **Удаление задачи из «недавних»** убивает активити, но не FGS. Супервизор продолжает работать и держит привязку к `:router` (подробности в §7).
 
 ## 5. Нативный слой
@@ -96,25 +96,26 @@ flowchart LR
 Нативные файлы:
 
 - `jni_bridge.cpp` — регистрация методов через `RegisterNatives` в `JNI_OnLoad`. Так не нужны имена вида `Java_org_purplei2p_..._1JNI` и сгенерированный заголовок.
-- `daemon_android.cpp` — обёртка над `Daemon` (`i2p::util::DaemonAndroid`): init, start, stop и сбор статуса.
-- `log_sink.cpp` — `std::streambuf` для `Log::SendTo(std::shared_ptr<std::ostream>)`: кольцевой буфер строк плюс logcat в debug-сборках.
-- `options_schema.cpp` — сериализация `m_OptionsDesc` в JSON (§10.3).
+  В нём же init, start, stop, сбор статуса и выдача схемы опций (§10.3).
+- `log_buffer.cpp` — `std::streambuf` для лога i2pd: кольцевой буфер строк.
 
-### 5.2. JNI API (Kotlin-сторона, `object NativeDaemon`)
+### 5.2. JNI API (Kotlin-сторона, `object I2pdNative`)
 
 ```kotlin
-// Вызывается один раз за жизнь процесса :router
-external fun init(dataDir: String, args: Array<String>, language: String): InitResult // ok | error(message)
+// Вызывается один раз за жизнь процесса :router; null = ok, иначе текст ошибки
+external fun init(dataDir: String, args: Array<String>, language: String): String?
 external fun start(): String?            // null = ok, иначе текст ошибки
 external fun stop()                      // Daemon.stop(), блокирующий
-external fun status(): NativeStatus      // снимок, см. §9
+external fun status(out: LongArray): Boolean // снимок, индексы в I2pdNative.Status, см. §9
 external fun setAcceptsTransit(accept: Boolean)
 external fun reloadTunnels()             // i2p::client::context.ReloadConfig()
 external fun setOnline(online: Boolean)  // i2p::transport::transports.SetOnline()
-external fun readLog(sinceSeq: Long, max: Int): LogChunk
-external fun setFatalHandler(cb: FatalHandler) // обёртка над i2p::log::SetThrowFunction
-external fun describeOptions(): String   // JSON схемы, см. §10.3; вызывается и в главном процессе
+external fun option(name: String): String? // значение опции после init
+external fun readLog(sinceSeq: Long, max: Int, outFirstSeq: LongArray): Array<String>
+external fun setFatalHandler(handler: FatalHandler?) // обёртка над i2p::log::SetThrowFunction
+external fun describeOptions(): String?  // строки с табуляцией, см. §10.3; вызывается в главном процессе
 external fun version(): String           // I2PD_VERSION
+external fun abi(): String
 ```
 
 Аргументы при `init` формирует супервизор. Это даёт явные пути и не зависит от `DetectDataDir()`, которое на Android ищет `$EXTERNAL_STORAGE`:
@@ -143,7 +144,7 @@ external fun version(): String           // I2PD_VERSION
 
 - Наш `std::ostream` передаём в `Daemon.init(..., logstream)`. Строки кладём в кольцевой буфер (по умолчанию 5000 строк) с монотонным `seq`.
 - Уровень берётся из `loglevel` в конфиге. В UI его можно поменять, это требует перезапуска (§10.6).
-- Опции `log`/`logfile` при этом не действуют. Запись в файл `datadir/i2pd.log` с ротацией по размеру делает сам sink, если включена настройка приложения «Писать лог в файл». В GUI эти две опции скрываем.
+- Опции `log`/`logfile` при этом не действуют. Записи в файл нет: лог живёт в памяти, сохранить его можно через «Поделиться» на экране логов.
 
 ### 5.6. Что, возможно, понадобится в upstream i2pd
 
@@ -186,7 +187,7 @@ stateDiagram-v2
 3. **Подготовка (IO-диспетчер):**
    - создание datadir;
    - копирование ассетов: при первом запуске установки копируется всё; при обновлении приложения (новые `versionCode` или `versionName`: сборки между релизами отличаются только именем, `git describe`, и могут нести другой i2pd) заменяются только сертификаты и `torrents/web`, конфиги, адресная книга и загрузки в `torrents/` не трогаются (удалённые или отключённые пользователем файлы не возвращаются);
-   - предварительная валидация `i2pd.conf` по схеме (§10.5), чтобы ловить ошибки до запуска.
+   - `i2pd.conf` здесь не проверяется: ошибку сообщает сам i2pd, она приходит как `onStartFailed` или `onFatal`.
 4. **`bindService(DaemonHostService)`** с `BIND_AUTO_CREATE | BIND_IMPORTANT`, затем `linkToDeath`. Переход в `Starting`.
 5. **`host.start(params)`**: в `:router` на отдельном потоке выполняются `init()` и `start()`, результат приходит в `IDaemonCallback.onStarted()` или `onStartFailed(msg)`.
 6. **`Running`**: `:router` начинает отправлять `onStatus(snapshot)`: с интервалом из `setStatusInterval`, по умолчанию раз в секунду; при смене интервала — сразу.
@@ -207,8 +208,8 @@ stateDiagram-v2
 
 ### 6.5. Падения и автоперезапуск
 
-- `binderDied` в `Running`/`Starting` без запрошенной остановки → `Failed(Crashed | ConfigError)`.
-- Если включён «Автоперезапуск» (по умолчанию да): backoff 2 с → 10 с → 60 с, не больше 3 попыток за 10 минут. `ConfigError` автоматически не перезапускаем: без правки конфига результат будет тот же.
+- `binderDied` в `Running`/`Starting` без запрошенной остановки → `Failed(Crashed)`, а если перед этим пришёл `onFatal` (§5.3) — `Failed(Fatal(msg))`.
+- Если включён «Автоперезапуск» (по умолчанию да): backoff 2 с → 10 с → 60 с, не больше 3 попыток за 10 минут. `Fatal` автоматически не перезапускаем: без правки конфига результат будет тот же.
 - Система тоже может убить `:router` при нехватке памяти. Это выглядит как краш и обрабатывается так же.
 
 ### 6.6. Операции над остановленным роутером
@@ -246,15 +247,15 @@ stateDiagram-v2
     android:process=":router" />
 ```
 
-Хранилищных разрешений нет совсем: ни `READ/WRITE_EXTERNAL_STORAGE`, ни `MANAGE_EXTERNAL_STORAGE`, ни `requestLegacyExternalStorage`.
+Разрешения на хранилище (`MANAGE_EXTERNAL_STORAGE`, `WRITE_EXTERNAL_STORAGE` до Android 10, `requestLegacyExternalStorage`) нужны только туннелям torrents, если пользователь выбрал для загрузок свою папку (§10.7). До этого они не запрашиваются. Datadir, копии и миграция обходятся без них.
 
 ### 7.2. Почему демон переживает «смахивание» из недавних
 
 - `RouterService` — это FGS со `stopWithTask="false"` и `START_STICKY`. Удаление задачи вызывает у него `onTaskRemoved()`, а не остановку.
 - Процесс `:router` привязан к FGS. Его importance вычисляется от клиента, то есть он тоже на уровне FGS: не замораживается cached-app freezer'ом и не выгружается раньше времени.
 - Сетевые ограничения (Doze, App Standby, Data Saver, background network restrictions) применяются **к UID**, а оба процесса делят один UID. Пока у UID есть FGS, сеть доступна.
-- Если система всё-таки убьёт главный процесс (`START_STICKY`): `RouterService` поднимется заново с `intent == null`. Сохранённое в `SharedPreferences` намерение `shouldRun = true` → перезапускаем демон. Процесс `:router` при этом погибнет вместе с отвязкой, и это нормально: следующий запуск всё равно идёт в новом процессе.
-- **OEM-убийцы** (MIUI/HyperOS, ColorOS, EMUI, OneUI с агрессивной оптимизацией): на онбординге и в настройках предлагаем снять оптимизацию батареи (`ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`) и даём ссылки на OEM-экраны автозапуска (как сейчас в `SettingsActivity`, но с исправленным сравнением производителя) плюс dontkillmyapp.com.
+- Если система всё-таки убьёт главный процесс (`START_STICKY`): `RouterService` поднимется заново с `intent == null`. Сохранённое в `SharedPreferences` намерение `shouldRun = true` → перезапускаем демон. Процесс `:router` при отвязке сам останавливает роутер и завершается; если новый супервизор успел привязаться к нему раньше, он ждёт выхода и берёт новый процесс (§6.1).
+- **OEM-убийцы** (MIUI/HyperOS, ColorOS, EMUI, OneUI с агрессивной оптимизацией): на онбординге и в настройках предлагаем снять оптимизацию батареи (`ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`) и даём ссылки на OEM-экраны автозапуска (§11).
 
 ### 7.3. Источники запуска
 
@@ -264,7 +265,7 @@ stateDiagram-v2
 | Действие в уведомлении | `PendingIntent.getForegroundService` | Да (исключение для действий пользователя с уведомлением) |
 | `BOOT_COMPLETED` | `startForegroundService` из `BootReceiver` | Да, для `specialUse` (запрет на Android 15 касается только `dataSync`, `camera`, `mediaPlayback` и некоторых других типов) |
 | Плитка QS | `TileService.onClick` | Проверено на устройстве: разрешено. Если система откажет (`ForegroundServiceStartNotAllowedException`), плитка открывает прозрачную `StartRouterActivity` через `startActivityAndCollapse` (на 34+ — с `PendingIntent`). На 34+ ещё не проверено |
-| START_STICKY-перезапуск | система | Да |
+| START_STICKY-перезапуск | система | Обычно да. Если система откажет в `startForeground`, сервис завершается и показывает уведомление с кнопкой запуска (§6.1). Сам отказ на устройстве не воспроизведён |
 
 Автозапуск при загрузке включается настройкой `autostartOnBoot` (SharedPreferences), а не файлом-флагом в `cacheDir`. После обновления приложения (`MY_PACKAGE_REPLACED`, тоже исключение из запрета на FGS из фона) роутер запускается снова, если работал до обновления.
 
@@ -291,24 +292,25 @@ stateDiagram-v2
 ```aidl
 // :router реализует
 interface IDaemonHost {
+    int getPid();
+    boolean isUsed();                         // в этом процессе запускать уже нельзя, §6.1
     void registerCallback(IDaemonCallback cb);
     oneway void start(in StartParams params);
     oneway void stop();                       // Daemon.stop() + exit процесса
-    void setAcceptsTransit(boolean accept);
+    oneway void setAcceptsTransit(boolean accept);
     oneway void reloadTunnels();
     oneway void setOnline(boolean online);
     oneway void setStatusInterval(long intervalMs);
     StatusSnapshot getStatus();
     LogChunk readLog(long sinceSeq, int max);
-    String describeOptions();                 // при необходимости; основной путь — §10.3
 }
 
 // супервизор реализует
-oneway interface IDaemonCallback {
-    void onStarted(String version);
-    void onStartFailed(String message);
-    void onFatal(String message);
-    void onStatus(in StatusSnapshot s);
+interface IDaemonCallback {
+    oneway void onStarted(String version);
+    oneway void onStartFailed(String message);
+    void onFatal(String message);             // синхронный: сразу после него i2pd может вызвать exit()
+    oneway void onStatus(in StatusSnapshot s);
 }
 ```
 
@@ -334,7 +336,7 @@ oneway interface IDaemonCallback {
 | `webConsoleUrl` | `http.address`, `http.port` |
 | `netId`, `version` | `context.GetNetID()`, `I2PD_VERSION` |
 
-Объект создаём через JNI один раз за тик: `NewObject` с закешированными `jmethodID`.
+JNI заполняет массив `long`, в `StatusSnapshot` его превращает `StatusMapper` в `:router`.
 
 ### 9.2. `RouterState` (в главном процессе)
 
@@ -343,11 +345,15 @@ data class RouterState(
     val lifecycle: Lifecycle,          // Stopped | Preparing | Starting | Running | Draining(deadline) | Stopping | Failed(reason)
     val restartPending: Boolean,
     val status: StatusSnapshot?,       // последний снимок, null если демон не запущен
-    val pendingRestartReasons: Set<String>, // изменённые опции, требующие перезапуска (§10.6)
+    val version: String?,              // версия i2pd работающего роутера
+    val serviceFailures: List<String>, // что не запустилось, §5.3
+    val autoRestartAt: Long?,          // время автоперезапуска после сбоя
+    val operationInProgress: Boolean,  // §6.6
+    val resumeAfterOperations: Boolean,
 )
 ```
 
-Когда никого нет (UI закрыт, а уведомлению хватает текста), частоту опроса можно снизить до 5 с: супервизор передаёт `setStatusInterval()`. Это оптимизация, не обязательная для первой версии.
+Изменения конфига, требующие перезапуска, — отдельный поток `RouterConfig.pendingChanges` (§10.6).
 
 ## 10. Система конфигурации
 
@@ -402,7 +408,7 @@ filesDir/i2pd/
 - **Порты роутера** (`port`, `ntcp2.port`, `ssu2.port`): 0 — «авто», i2pd сам выбирает из 9111–30776, пропуская зарезервированные (`RouterContext::SelectRandomPort`, `IsPortInReservedRange`). Значение вне этого диапазона или зарезервированный порт — предупреждение: сохранить можно после подтверждения.
 - **Неизвестный ключ** в `i2pd.conf` — ошибка. i2pd вызывает `parse_config_file` без `allow_unregistered`, значит неизвестный ключ = `exit()` при старте. GUI показывает такие ключи с действием «удалить/закомментировать».
 - **Кросс-проверки:** конфликт портов между `http`, `httpproxy`, `socksproxy`, `sam`, `i2cp`, `i2pcontrol` и клиентскими туннелями; порты < 1024 не разрешены для непривилегированного приложения.
-- **Перед стартом** валидация запускается повторно (§6.2). Если есть ошибки, состояние `Failed(ConfigError)` и ссылка на нужный экран настроек.
+- **Перед стартом** конфиг не проверяется (§6.2): с ошибкой в нём i2pd не запустится, причина будет на экране статуса. Найти неизвестные ключи и неверные значения помогает вкладка «Проблемы» во «Всех параметрах».
 
 ### 10.6. Применение изменений
 
@@ -439,7 +445,7 @@ filesDir/i2pd/
   1. При первом запуске новой версии datadir пуст. Онбординг предлагает «Перенести данные из прежней версии».
   2. `ACTION_OPEN_DOCUMENT_TREE` с подсказкой на `primary:i2pd`: пользователь выбирает папку, и мы копируем через `DocumentFile`. Разрешения на хранилище не нужны ни на одной версии Android.
   3. Копируем: `i2pd.conf`, `tunnels.conf`, `tunnels.d/`, `router.keys`, `router.info`, `*.dat`, `addressbook/`. netDb — по выбору: так быстрее старт, но можно и пересидировать.
-  4. После копирования валидируем `i2pd.conf` по схеме. Устаревшие ключи (например `ssu`, если его уберут) предлагаем удалить.
+  4. `i2pd.conf` после копирования не проверяется. Если в нём есть устаревший ключ, роутер не запустится с ошибкой i2pd, а ключ виден на вкладке «Проблемы» (§10.5), где его можно удалить.
   5. Отказ от миграции = чистая установка с конфигами из ассетов.
 
 ### 10.9. Управление хранилищем
@@ -453,7 +459,7 @@ filesDir/i2pd/
 | netDb (`netDb/`) | Число записей, размер | Очистить (роутер пересидирует при старте) |
 | Профили (`peerProfiles/`) | Размер | Очистить |
 | Адресная книга (`addressbook/`) | Число записей, размер | Очистить, импорт `hosts.txt` |
-| Конфиги (`i2pd.conf`, `tunnels.conf`, `tunnels.d/*`) | Список, дата изменения | Импорт с валидацией по схеме (§10.5) и бэкапом `.bak`, экспорт, сброс к встроенным |
+| Конфиги (`i2pd.conf`, `tunnels.conf`, `tunnels.d/*`) | Список, дата изменения | Импорт (без проверки и без `.bak`), экспорт, сброс к встроенным |
 | Сертификаты (`certificates/`) | Версия ассетов | Сброс к встроенным |
 | Логи, временные файлы | Размер | Очистить |
 | Произвольные файлы (режим «Для опытных») | Дерево datadir с размерами | Загрузить файл в выбранную папку, экспорт, удаление; папка удаляется со всем содержимым по долгому нажатию (подсказка под списком) |
@@ -488,7 +494,7 @@ filesDir/i2pd/
    - **О приложении:** шапка с логотипом, версии приложения и i2pd, ABI; ссылки на сайт, исходный код и баг-трекер (открываются в браузере только по нажатию); «Лицензии открытого ПО» — список компонентов (i2pd, OpenSSL, Boost, MiniUPnPc, `getifaddrs` из bionic, Kotlin, AndroidX/Compose) с текстами лицензий из `assets/licenses`.
    - **Запрет скриншотов:** по умолчанию **вкл**. На экранах видны адреса b32, ключи, логи и конфиги, поэтому окно активности получает `FLAG_SECURE`. Это запрещает скриншоты и запись экрана, а в «Недавних» вместо миниатюры показывается пустое окно. Диалоги и меню Compose наследуют флаг от окна (`SecureFlagPolicy.Inherit`), веб-консоль тоже закрыта. Выключение применяется сразу, без перезапуска активности.
 4. **Логи** — живой вывод из кольцевого буфера с фильтром по уровню и поиском, «Поделиться» (текстовый файл через `FileProvider`), «Очистить».
-5. **Веб-консоль** — WebView на `webConsoleUrl`: только loopback, без JS-интерфейсов, `MetricsOptOut`. Без cleartext-разрешения на весь трафик: `network_security_config` разрешает cleartext только для `127.0.0.1`/`localhost`.
+5. **Веб-консоль** — WebView на `webConsoleUrl`: только loopback, без JS-интерфейсов. Пароль (`http.auth`) подставляется из конфига запущенного роутера, «Force shutdown» останавливает роутер через супервизор. Без cleartext-разрешения на весь трафик: `network_security_config` разрешает cleartext только для `127.0.0.1`/`localhost`.
 6. **Онбординг** (первый запуск) — что такое i2pd, разрешение на уведомления, оптимизация батареи, автозапуск прошивки (только на её устройствах), миграция, «Запустить».
 
 **OEM-автозапуск.** Прошивки Xiaomi/Redmi/POCO, Huawei, Honor, OPPO/realme/OnePlus, vivo/iQOO и ASUS имеют свой менеджер автозапуска поверх оптимизации батареи: без разрешения они не доставляют `BOOT_COMPLETED` и убивают приложение в фоне даже с FGS. Узнать, выдано ли разрешение, нельзя, поэтому на таких устройствах (`Build.MANUFACTURER`/`BRAND`) есть пункт «Автозапуск (производитель)» в «Работе в фоне» и шаг на экране первого запуска. Они открывают экран автозапуска по известным компонентам (они разные в версиях прошивки, перебираются по очереди), иначе системную карточку приложения. Шаг считается выполненным, когда экран открыт.
@@ -498,16 +504,17 @@ filesDir/i2pd/
 ## 12. Модули
 
 ```
-:app            Compose UI, навигация, ViewModels, онбординг, MainActivity
-:service        RouterService (супервизор), RouterController, RouterStateRepository,
-                NetworkMonitor, BootReceiver, TileService, уведомления, AppSettings (DataStore)
+:app            Compose UI, навигация, онбординг, MainActivity
+:service        RouterService, RouterSupervisor, RouterController, RouterConfig, RouterTunnels,
+                RouterData, TorrentsRpc, NetworkMonitor, BootReceiver, RouterTileService,
+                уведомления, AppSettings (SharedPreferences)
 :daemon-api     AIDL, Parcelable-модели (StatusSnapshot, StartParams, LogChunk)
-:daemon         DaemonHostService (:router), NativeDaemon (JNI-обёртка)
-:native         C++ JNI-мост, сборка libi2pd.so (ndk-build/CMake), ссылки на binary/jni
-:config         Lossless INI, модель схемы, оверлей, валидация, ConfigRepository — JVM-модуль
+:daemon         DaemonHostService (:router), StatusMapper
+:native         C++ JNI-мост и I2pdNative, сборка libi2pd.so (ndk-build), исходники из binary/jni
+:config         Lossless INI, модель схемы, оверлей, валидация, туннели, файлы datadir — JVM-модуль
 ```
 
-DI — вручную: `AppContainer` в `Application`. Hilt для такого объёма избыточен и тянет kapt/ksp.
+DI и `ViewModel` нет. Состояние, которое должно пережить экран, держат объекты уровня процесса (`RouterController` и то, что он отдаёт, `DataOperation`, `TorrentExports`), ввод в формах — `rememberSaveable`.
 
 ## 13. Сборка и CI
 
@@ -531,10 +538,10 @@ DI — вручную: `AppContainer` в `Application`. Hilt для такого
   - OpenSSL: `--prefix=/` с установкой через `DESTDIR` (иначе абсолютный путь сборки попадает в `OPENSSLDIR` и другие каталоги) и `SOURCE_DATE_EPOCH` из `RELEASE_DATE` в `VERSION.dat` (строка «built on»);
   - в `META-INF/version-control-info.textproto` попадает ревизия git, поэтому одинаковый результат даёт сборка из того же коммита.
 - **CI:**
-  - исправить переключение JDK: `actions/setup-java` вместо `export` в отдельном шаге;
-  - кешировать собранные библиотеки (`binary/jni/*/out`) по хешу сабмодулей;
-  - unit-тесты `:config` и lint;
-  - instrumented-тесты на эмуляторе — отдельным job'ом, по ручному запуску.
+  - сборка debug и release, unit-тесты всех модулей, lint; сборка standalone-бинарников;
+  - нативные зависимости кешируются по хешу скриптов и версии NDK;
+  - отдельное задание собирает один коммит в двух каталогах и сравнивает APK (`contrib/reproducible/compare.py`);
+  - инструментальных тестов нет.
 - **F-Droid:** без изменений в метаданных, кроме `minSdk`. Сборка должна оставаться воспроизводимой. Имя версии приложения (`versionName`, по нему же названы APK) — `git describe --tags` репозитория, как у i2pd: на релизном теге `3.0.0`, между релизами `3.0.0-17-g67ccb9e`, без git или тегов — значение из `app/build.gradle.kts`. Без `--dirty`: F-Droid может править исходники в `prebuild`, а релиз должен называться так же, как наш. `versionCode` задаётся вручную.
 
 ## 14. Тестирование
@@ -544,9 +551,12 @@ DI — вручную: `AppContainer` в `Application`. Hilt для такого
   - set/remove;
   - соответствие секций и опций;
   - валидация и конфликты портов.
-- **`:native`:** smoke-тест `describeOptions()` — JSON парсится, есть ключевые опции, типы распознаны.
-- **`:service`** (Robolectric или instrumented):
-  - переходы стейт-машины на фейковом `IDaemonHost`: старт, ошибка, `onFatal` → `binderDied`, краш с backoff, graceful с отменой, перезапуск, watchdog быстрой остановки.
+- **`:native`:** отдельных тестов нет; `TunnelSourcesTest` в `:config` сверяет параметры туннелей с исходниками i2pd.
+- **`:service`** (JUnit, без Robolectric: Android-зависимости подменяются через внутренние конструкторы):
+  - переходы стейт-машины на фейковом `DaemonSession`: старт, ошибка, `onFatal` с выходом и без, краш с backoff, graceful с отменой, перезапуск, watchdog быстрой остановки, операции над остановленным роутером;
+  - `RouterConfig`, `RouterTunnels`, `DataDirPreparer` на временном каталоге: одновременные правки, баннеры, первый запуск и обновление;
+  - RPC торрентов и очередь проверки, лог, графики.
+- **Инструментальных тестов нет.**
 - **Ручной чек-лист на устройствах** (Android 6, 10, 13, 14, 15, 16 и один MIUI/HyperOS):
   - смахивание из недавних — демон жив 1 ч, туннели работают;
   - перезагрузка с автозапуском;
