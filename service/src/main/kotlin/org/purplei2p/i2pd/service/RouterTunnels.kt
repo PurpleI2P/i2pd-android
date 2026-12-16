@@ -49,10 +49,12 @@ data class TunnelSet(
  * Tunnel files of the private data directory: tunnels.conf and tunnels.d/ (names ending with
  * ".conf", or ".conf.disabled" for switched off files, which i2pd skips). Main process only.
  */
-class RouterTunnels private constructor(context: Context) {
+class RouterTunnels internal constructor(
+    private val preparer: DataDirPreparer,
+    private val config: RouterConfig,
+) {
+    private constructor(context: Context) : this(DataDirPreparer(context), RouterConfig.get(context))
 
-    private val preparer = DataDirPreparer(context)
-    private val config = RouterConfig.get(context)
     private val mutex = Mutex()
     private val root: File get() = preparer.dataDir
 

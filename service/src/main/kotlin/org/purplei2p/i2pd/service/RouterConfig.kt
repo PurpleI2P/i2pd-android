@@ -26,9 +26,13 @@ import java.io.IOException
  * i2pd.conf of the private data directory and the option schema of the bundled i2pd.
  * Lives in the main process only: loading the schema initializes i2pd options there (see I2pdNative.describeOptions).
  */
-class RouterConfig private constructor(private val context: Context) {
+class RouterConfig internal constructor(
+    private val preparer: DataDirPreparer,
+    private val optionsVersion: () -> String,
+    private val describeOptions: () -> String?,
+) {
+    private constructor(context: Context) : this(DataDirPreparer(context), { I2pdNative.version() }, { I2pdNative.describeOptions() })
 
-    private val preparer = DataDirPreparer(context)
     private val file: File get() = File(preparer.dataDir, CONFIG_FILE)
     private val mutex = Mutex()
     private var schema: OptionSchema? = null
@@ -130,14 +134,15 @@ class RouterConfig private constructor(private val context: Context) {
         val loaded = withContext(Dispatchers.IO) {
             // Cached per i2pd version, which is "git describe" of the submodule: loading it initializes
             // i2pd options in this process. Written whole or not at all, caches of other versions removed
-            val name = "$SCHEMA_PREFIX${I2pdNative.version()}.tsv"
-            val cache = File(context.filesDir, name)
+            val filesDir = preparer.filesDir
+            val name = "$SCHEMA_PREFIX${optionsVersion()}.tsv"
+            val cache = File(filesDir, name)
             val text = cache.takeIf { it.exists() }?.readText()
-                ?: (I2pdNative.describeOptions() ?: throw IOException("Cannot read i2pd options")).also { text ->
-                    val tmp = File(context.filesDir, "$name.tmp")
+                ?: (describeOptions() ?: throw IOException("Cannot read i2pd options")).also { text ->
+                    val tmp = File(filesDir, "$name.tmp")
                     tmp.writeText(text)
                     if (!tmp.renameTo(cache)) tmp.delete()
-                    context.filesDir.listFiles { f -> f.name.startsWith(SCHEMA_PREFIX) && f.name != name }?.forEach { it.delete() }
+                    filesDir.listFiles { f -> f.name.startsWith(SCHEMA_PREFIX) && f.name != name }?.forEach { it.delete() }
                 }
             OptionSchema.parse(text)
         }
