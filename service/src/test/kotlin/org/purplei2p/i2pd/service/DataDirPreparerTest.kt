@@ -95,6 +95,16 @@ class DataDirPreparerTest {
     }
 
     @Test
+    fun `directories made before the first start do not keep the bundled files away`() {
+        preparer.createUserDirs()
+        assertTrue(file("family").isDirectory)
+        file("family/x.key").writeText("key")
+        preparer.prepare()
+        for ((path, text) in assets.files) assertEquals(path, text, file(path).readText())
+        assertEquals("key", file("family/x.key").readText())
+    }
+
+    @Test
     fun `reset puts back missing configuration but not next to a switched off file`() {
         preparer.prepare()
         assertTrue(file("i2pd.conf").delete())

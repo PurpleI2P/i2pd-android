@@ -35,6 +35,9 @@ class RouterData private constructor(private val context: Context) {
 
     suspend fun sizes(): Map<DataCategory, CategorySize> = withContext(Dispatchers.IO) { DataLayout.sizes(root) }
 
+    /** See [DataDirPreparer.createUserDirs]. */
+    suspend fun createUserDirs() = withContext(Dispatchers.IO) { preparer.createUserDirs() }
+
     /** Files and directories directly in [dir] ("" for the root). */
     suspend fun list(dir: String): List<DataEntry> = withContext(Dispatchers.IO) {
         val base = resolve(dir)

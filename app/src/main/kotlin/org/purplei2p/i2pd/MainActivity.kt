@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import org.purplei2p.i2pd.service.AppSettingsStore
+import org.purplei2p.i2pd.service.RouterController
 import org.purplei2p.i2pd.service.ThemeMode
 
 class MainActivity : ComponentActivity() {
@@ -43,6 +44,8 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch {
             settings.map { it.theme }.distinctUntilChanged().collect(::applyNightMode)
         }
+        // Not only on a router start: a family key can be uploaded before it
+        lifecycleScope.launch { RouterController.data(this@MainActivity).createUserDirs() }
         setContent {
             val current by settings.collectAsState()
             val dark = when (current.theme) {

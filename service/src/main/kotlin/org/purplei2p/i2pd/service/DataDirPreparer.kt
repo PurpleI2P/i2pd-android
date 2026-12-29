@@ -63,9 +63,7 @@ class DataDirPreparer internal constructor(
         // before it was bundled get it without a version change, and it is not user data
         copyAsset(TORRENTS_WEB, root)
 
-        // i2pd reads family/NAME.key but does not create the directory, and the file browser uploads
-        // only into existing ones
-        File(root, FAMILY).mkdirs()
+        createUserDirs()
 
         return StartParams(
             dataDir = root.absolutePath,
@@ -78,6 +76,15 @@ class DataDirPreparer internal constructor(
             ),
             language = Locale.getDefault().getDisplayLanguage(Locale.ENGLISH).lowercase(Locale.ROOT),
         )
+    }
+
+    /**
+     * Creates the directories the user puts files into: i2pd reads family/NAME.key but does not create
+     * the directory, and the file browser uploads only into existing ones. Also called when the app is
+     * opened, before the first start of the router; the bundled files are still copied by [prepare] then.
+     */
+    fun createUserDirs() {
+        File(dataDir, FAMILY).mkdirs()
     }
 
     /**
