@@ -13,7 +13,7 @@ on:
       - '**.md'
       - 'fastlane/**'
 
-# Builds and checks only, nothing is published from here
+# Builds and checks only; the job publishing the builds of dev raises its own permissions
 permissions:
   contents: read
 
@@ -26,6 +26,8 @@ jobs:
   build:
     name: Build APKs
     runs-on: ubuntu-latest
+    outputs:
+      permanent-key: ${{ steps.debug-key.outputs.permanent }}
     steps:
     - uses: actions/checkout@v7
       with:
@@ -59,7 +61,25 @@ jobs:
 
     - uses: gradle/actions/setup-gradle@v5
 
-    # Release is what gets published: R8, resource shrinking and locale filters only run there.
+    # The published debug APKs need the same key every time to install over each other; without the
+    # secret Gradle makes a new one on every run. Pull requests and other branches never get the key.
+    - name: Set up the debug key
+      id: debug-key
+      if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+      env:
+        DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
+      run: |
+        if [ -z "$DEBUG_KEYSTORE_BASE64" ]; then
+          echo "::warning::No DEBUG_KEYSTORE_BASE64 secret: the debug APKs get a one-time key"
+          exit 0
+        fi
+        mkdir -p ~/.android
+        printf '%s' "$DEBUG_KEYSTORE_BASE64" | base64 -d > ~/.android/debug.keystore
+        # The names and passwords Gradle expects of a debug key
+        keytool -list -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey
+        echo "permanent=true" >> "$GITHUB_OUTPUT"
+
+    # Release is what users get: R8, resource shrinking and locale filters only run there.
     # Without keystore.properties the release APKs are unsigned.
     - name: Build with Gradle
       # :config:test runs the tests of the JVM config module, which testDebugUnitTest does not include
@@ -174,3 +194,76 @@ jobs:
       with:
         name: android-binaries-pack
         path: contrib/binary_pack/i2pd_*_android_binary.zip
+
+  # One pre-release, updated in place by every build of dev
+  publish:
+    name: Publish development build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+    needs: [build, build-binary]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: dev-build
+      PERMANENT_KEY: ${{ needs.build.outputs.permanent-key }}
+    steps:
+    - name: Download APKs
+      uses: actions/download-artifact@v8
+      with:
+        name: android-apks
+        path: apks
+
+    - name: Download binaries package
+      uses: actions/download-artifact@v8
+      with:
+        name: android-binaries-pack
+        path: pack
+
+    # The tag stays on a commit of its own, without the sources and outside of every branch. On a commit
+    # of dev F-Droid (UpdateCheckMode: Tags) would take it for a new version of the app, and
+    # "git describe --tags" would name the next builds after it.
+    - name: Create the pre-release
+      run: |
+        if ! gh api "repos/$GH_REPO/git/ref/tags/$TAG" --silent; then
+          TREE=$(gh api "repos/$GH_REPO/git/trees" --jq .sha \
+            -f 'tree[][path]=README' -f 'tree[][mode]=100644' -f 'tree[][type]=blob' \
+            -f 'tree[][content]=Tag of the development builds. The sources are in the dev branch.')
+          COMMIT=$(jq -n --arg tree "$TREE" '{message: "Development builds", tree: $tree, parents: []}' |
+            gh api "repos/$GH_REPO/git/commits" --input - --jq .sha)
+          gh api "repos/$GH_REPO/git/refs" --silent -f ref="refs/tags/$TAG" -f sha="$COMMIT"
+        fi
+        if ! gh release view "$TAG" > /dev/null; then
+          gh release create "$TAG" --verify-tag --prerelease --title "Development build" --notes ""
+        fi
+
+    # New files first, then the old ones go: there is always something to download
+    - name: Update the pre-release
+      run: |
+        shopt -s failglob
+        FILES=(apks/debug/*.apk pack/*.zip)
+        VERSION=$(basename pack/*.zip _android_binary.zip)
+        VERSION=${VERSION#i2pd_}
+        gh release upload "$TAG" "${FILES[@]}" --clobber
+        gh release view "$TAG" --json assets --jq '.assets[].name' > published
+        printf '%s\n' "${FILES[@]##*/}" > current
+        grep -vxFf current published | while read -r OLD; do
+          gh release delete-asset "$TAG" "$OLD" --yes
+        done || true
+        {
+          echo "Automatic build of the \`dev\` branch, replaced by every new one. It may be unstable."
+          echo
+          echo "- Version: \`$VERSION\`"
+          echo "- Commit: $GITHUB_SERVER_URL/$GH_REPO/commit/$GITHUB_SHA"
+          echo "- Built: $(date -u '+%Y-%m-%d %H:%M UTC')"
+          echo
+          if [ "$PERMANENT_KEY" = true ]; then
+            echo "These are debug APKs with a key of their own: they install over each other, but not over a release. Uninstall the release first, export its data if you need it."
+          else
+            echo "These are debug APKs, this build is signed with a one-time key: uninstall the installed app first, export its data if you need it."
+          fi
+          echo
+          echo "The source archives below are empty: take the sources from the commit above."
+        } > notes.md
+        gh release edit "$TAG" --prerelease --title "Development build $VERSION" --notes-file notes.md
