@@ -46,7 +46,7 @@ class TunnelSourcesTest {
         val sectionReaders = listOf(
             Regex("""section(?:\.second)?\.get\s*(?:<[^>]+>)?\s*\(\s*(?:boost::property_tree::ptree::path_type\s*\(\s*)?(\w+|"[^"]+")"""),
         )
-        val tunnels = keys(body(source, "void ClientContext::ReadTunnels (const std::string& tunConf"), sectionReaders, names) +
+        val tunnels = keys(body(source, "void ClientContext::ReadTunnels (const std::filesystem::path& tunConf"), sectionReaders, names) +
             keys(body(source, "static size_t GetUDPTunnelMaxWindow"), sectionReaders, names)
 
         val i2cpReaders = listOf(
