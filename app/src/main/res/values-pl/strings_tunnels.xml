@@ -131,6 +131,7 @@
     <string name="torrents_open">Torrenty</string>
     <string name="torrents_open_named">Torrenty (%1$s)</string>
     <string name="torrents_magnet">Link magnet</string>
+    <string name="torrents_magnet_or_hash">Link magnet lub info hash</string>
     <string name="torrents_add">Dodaj</string>
     <string name="torrents_add_file">Dodaj plik .torrent</string>
     <string name="torrents_added">Dodano: %1$s</string>

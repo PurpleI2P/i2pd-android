@@ -83,8 +83,8 @@ private data class ExportRequest(val id: Int, val hash: String, val name: String
 }
 
 /**
- * Torrents of a torrents tunnel through its RPC server: list with progress, adding by a magnet link or
- * a .torrent file, start, stop, reannounce, verification and removal, the DHT of the tunnel. Refreshed
+ * Torrents of a torrents tunnel through its RPC server: list with progress, adding by a magnet link, an
+ * info hash or a .torrent file, start, stop, reannounce, verification and removal, the DHT of the tunnel. Refreshed
  * every two seconds while visible.
  *
  * [saved] is the tunnel [path] has now. The router keeps the settings it was started with until a restart,
@@ -255,13 +255,13 @@ fun TorrentsScreen(path: String, saved: TunnelInfo, onBack: () -> Unit) {
                     OutlinedTextField(
                         value = magnet,
                         onValueChange = { magnet = it.trim() },
-                        label = { Text(stringResource(R.string.torrents_magnet)) },
+                        label = { Text(stringResource(R.string.torrents_magnet_or_hash)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(
-                            enabled = running && magnet.startsWith("magnet:", ignoreCase = true),
+                            enabled = running && TorrentsRpc.isMagnetOrHash(magnet),
                             onClick = {
                                 val link = magnet
                                 action { client ->

@@ -131,6 +131,7 @@
     <string name="torrents_open">Torrent</string>
     <string name="torrents_open_named">Torrent (%1$s)</string>
     <string name="torrents_magnet">Link magnet</string>
+    <string name="torrents_magnet_or_hash">Link magnet o info hash</string>
     <string name="torrents_add">Aggiungi</string>
     <string name="torrents_add_file">Aggiungi file .torrent</string>
     <string name="torrents_added">Aggiunto: %1$s</string>

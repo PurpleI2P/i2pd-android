@@ -135,6 +135,7 @@
     <string name="torrents_open">Торренты</string>
     <string name="torrents_open_named">Торренты (%1$s)</string>
     <string name="torrents_magnet">Magnet-ссылка</string>
+    <string name="torrents_magnet_or_hash">Magnet-ссылка или info hash</string>
     <string name="torrents_add">Добавить</string>
     <string name="torrents_add_file">Добавить .torrent-файл</string>
     <string name="torrents_added">Добавлен: %1$s</string>

@@ -131,6 +131,7 @@
     <string name="torrents_open">टोरेंट</string>
     <string name="torrents_open_named">टोरेंट (%1$s)</string>
     <string name="torrents_magnet">मैग्नेट लिंक</string>
+    <string name="torrents_magnet_or_hash">मैग्नेट लिंक या info hash</string>
     <string name="torrents_add">जोड़ें</string>
     <string name="torrents_add_file">.torrent फ़ाइल जोड़ें</string>
     <string name="torrents_added">जोड़ा गया: %1$s</string>

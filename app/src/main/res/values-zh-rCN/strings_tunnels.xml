@@ -131,6 +131,7 @@
     <string name="torrents_open">种子</string>
     <string name="torrents_open_named">种子（%1$s）</string>
     <string name="torrents_magnet">磁力链接</string>
+    <string name="torrents_magnet_or_hash">磁力链接或 info hash</string>
     <string name="torrents_add">添加</string>
     <string name="torrents_add_file">添加 .torrent 文件</string>
     <string name="torrents_added">已添加：%1$s</string>

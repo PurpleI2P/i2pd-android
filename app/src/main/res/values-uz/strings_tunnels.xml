@@ -131,6 +131,7 @@
     <string name="torrents_open">Torrentlar</string>
     <string name="torrents_open_named">Torrentlar (%1$s)</string>
     <string name="torrents_magnet">Magnet havola</string>
+    <string name="torrents_magnet_or_hash">Magnet havola yoki info hash</string>
     <string name="torrents_add">Qo‘shish</string>
     <string name="torrents_add_file">.torrent faylini qo‘shish</string>
     <string name="torrents_added">Qo‘shildi: %1$s</string>

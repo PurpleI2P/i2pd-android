@@ -3,6 +3,7 @@ package org.purplei2p.i2pd.service
 import kotlinx.coroutines.test.runTest
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -52,6 +53,18 @@ class TorrentsRpcTest {
         assertEquals(TorrentAdded(2, "a", duplicate = false), rpc.addMagnet("magnet:?xt=urn:btih:ab"))
         assertEquals(TorrentAdded(2, "a", duplicate = true), rpc.addMagnet("magnet:?xt=urn:btih:ab"))
         assertEquals("magnet:?xt=urn:btih:ab", server.requests[0].getJSONObject("arguments").getString("filename"))
+    }
+
+    @Test
+    fun `a magnet link or a hex info hash can be added`() {
+        val hash = "0123456789abcdefABCDEF0123456789abcdef01"
+        assertTrue(TorrentsRpc.isMagnetOrHash(hash))
+        assertTrue(TorrentsRpc.isMagnetOrHash("magnet:?xt=urn:btih:$hash"))
+        assertFalse(TorrentsRpc.isMagnetOrHash(""))
+        assertFalse(TorrentsRpc.isMagnetOrHash(hash.dropLast(1)))
+        assertFalse(TorrentsRpc.isMagnetOrHash(hash + "0"))
+        assertFalse(TorrentsRpc.isMagnetOrHash("g" + hash.drop(1)))
+        assertFalse(TorrentsRpc.isMagnetOrHash("http://tracker.i2p/a.torrent"))
     }
 
     @Test

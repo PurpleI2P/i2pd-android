@@ -131,6 +131,7 @@
     <string name="torrents_open">تورنت‌ها</string>
     <string name="torrents_open_named">تورنت‌ها (%1$s)</string>
     <string name="torrents_magnet">پیوند مگنت</string>
+    <string name="torrents_magnet_or_hash">پیوند مگنت یا info hash</string>
     <string name="torrents_add">افزودن</string>
     <string name="torrents_add_file">افزودن پروندهٔ ‎.torrent</string>
     <string name="torrents_added">افزوده شد: %1$s</string>

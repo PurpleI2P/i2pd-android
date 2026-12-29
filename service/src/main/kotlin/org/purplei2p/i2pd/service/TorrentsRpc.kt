@@ -199,7 +199,7 @@ class TorrentsRpc(private val post: suspend (String) -> String) {
         )
     }
 
-    /** Adds a magnet link. */
+    /** Adds a magnet link or an info hash, see [isMagnetOrHash]. */
     suspend fun addMagnet(link: String): TorrentAdded = added(call("torrent-add", JSONObject().put("filename", link)))
 
     /** Adds the content of a .torrent file. */
@@ -291,6 +291,13 @@ class TorrentsRpc(private val post: suspend (String) -> String) {
     )
 
     companion object {
+        /** 20 bytes in hex: the only form of a bare hash torrent-add of i2pd takes. */
+        private val INFO_HASH = Regex("[0-9a-fA-F]{40}")
+
+        /** Whether i2pd can add [text]: a magnet link or a bare info hash. */
+        fun isMagnetOrHash(text: String): Boolean =
+            text.startsWith("magnet:", ignoreCase = true) || INFO_HASH.matches(text)
+
         /** Fields i2pd fills for real (others of Transmission are constants there). */
         private val FIELDS = listOf(
             "id", "name", "hashString", "status", "percentDone", "metadataPercentComplete", "sizeWhenDone", "leftUntilDone",

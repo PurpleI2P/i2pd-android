@@ -131,6 +131,7 @@
     <string name="torrents_open">Torentoj</string>
     <string name="torrents_open_named">Torentoj (%1$s)</string>
     <string name="torrents_magnet">Magnet-ligilo</string>
+    <string name="torrents_magnet_or_hash">Magnet-ligilo aŭ info hash</string>
     <string name="torrents_add">Aldoni</string>
     <string name="torrents_add_file">Aldoni .torrent-dosieron</string>
     <string name="torrents_added">Aldonita: %1$s</string>
