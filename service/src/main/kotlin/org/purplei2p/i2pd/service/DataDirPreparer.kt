@@ -63,6 +63,10 @@ class DataDirPreparer internal constructor(
         // before it was bundled get it without a version change, and it is not user data
         copyAsset(TORRENTS_WEB, root)
 
+        // i2pd reads family/NAME.key but does not create the directory, and the file browser uploads
+        // only into existing ones
+        File(root, FAMILY).mkdirs()
+
         return StartParams(
             dataDir = root.absolutePath,
             args = listOf(
@@ -113,6 +117,8 @@ class DataDirPreparer internal constructor(
         const val DATA_DIR_NAME = "i2pd"
         const val ASSETS_STAMP = ".assets-version"
         const val CERTIFICATES = "certificates"
+        /** Private keys of router families (CreateFamilySignature). */
+        const val FAMILY = "family"
         const val DISABLED_SUFFIX = ".disabled"
         val CONFIG_ASSETS = listOf("i2pd.conf", "tunnels.conf", "tunnels.d")
         /** Web interface the torrents RPC server serves when "web" is on (TorrentsRPCSession::HandleWeb). */

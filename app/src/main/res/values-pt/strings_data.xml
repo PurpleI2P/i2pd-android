@@ -27,6 +27,8 @@
     <string name="data_cat_profiles">Perfis de pares</string>
     <string name="data_cat_tags">Tags de sessão</string>
     <string name="data_cat_certificates">Certificados</string>
+    <string name="data_cat_router_family">Chaves da família de roteadores</string>
+    <string name="data_family_hint">Para entrar em uma família, envie a chave privada dela, NAME.key, para a pasta “family” em “Arquivos” e informe o mesmo nome de família nas configurações do roteador.</string>
     <string name="data_cat_other">Outros arquivos</string>
     <string name="data_action_clear">Limpar</string>
     <string name="data_action_reset">Restaurar os incluídos</string>

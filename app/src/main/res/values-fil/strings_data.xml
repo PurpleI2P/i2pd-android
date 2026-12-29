@@ -27,6 +27,8 @@
     <string name="data_cat_profiles">Mga profile ng peer</string>
     <string name="data_cat_tags">Mga session tag</string>
     <string name="data_cat_certificates">Mga certificate</string>
+    <string name="data_cat_router_family">Mga key ng router family</string>
+    <string name="data_family_hint">Para sumali sa isang family, i-upload ang private key nito na NAME.key sa folder na “family” sa “Mga file” at ilagay ang parehong pangalan ng family sa mga setting ng router.</string>
     <string name="data_cat_other">Iba pang file</string>
     <string name="data_action_clear">I-clear</string>
     <string name="data_action_reset">Ibalik sa kasamang file</string>

@@ -27,6 +27,8 @@
     <string name="data_cat_profiles">Profile węzłów</string>
     <string name="data_cat_tags">Tagi sesji</string>
     <string name="data_cat_certificates">Certyfikaty</string>
+    <string name="data_cat_router_family">Klucze rodziny routerów</string>
+    <string name="data_family_hint">Aby dołączyć do rodziny, prześlij jej klucz prywatny NAME.key do folderu „family” w „Pliki” i podaj tę samą nazwę rodziny w ustawieniach routera.</string>
     <string name="data_cat_other">Inne pliki</string>
     <string name="data_action_clear">Wyczyść</string>
     <string name="data_action_reset">Przywróć wbudowane</string>

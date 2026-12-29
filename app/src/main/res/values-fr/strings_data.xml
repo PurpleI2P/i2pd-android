@@ -27,6 +27,8 @@
     <string name="data_cat_profiles">Profils des pairs</string>
     <string name="data_cat_tags">Tags de session</string>
     <string name="data_cat_certificates">Certificats</string>
+    <string name="data_cat_router_family">Clés de famille de routeurs</string>
+    <string name="data_family_hint">Pour rejoindre une famille, envoyez sa clé privée NAME.key dans le dossier « family » de « Fichiers » et indiquez le même nom de famille dans les paramètres du routeur.</string>
     <string name="data_cat_other">Autres fichiers</string>
     <string name="data_action_clear">Effacer</string>
     <string name="data_action_reset">Rétablir les fichiers fournis</string>

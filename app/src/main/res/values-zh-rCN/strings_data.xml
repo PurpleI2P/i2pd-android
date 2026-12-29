@@ -27,6 +27,8 @@
     <string name="data_cat_profiles">节点档案</string>
     <string name="data_cat_tags">会话标签</string>
     <string name="data_cat_certificates">证书</string>
+    <string name="data_cat_router_family">路由器家族密钥</string>
+    <string name="data_family_hint">要加入某个家族，请将其私钥 NAME.key 上传到“文件”中的“family”文件夹，并在路由器设置中填写相同的家族名称。</string>
     <string name="data_cat_other">其他文件</string>
     <string name="data_action_clear">清除</string>
     <string name="data_action_reset">恢复为内置文件</string>

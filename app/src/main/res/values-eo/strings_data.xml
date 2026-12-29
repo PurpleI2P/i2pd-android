@@ -27,6 +27,8 @@
     <string name="data_cat_profiles">Profiloj de samtavolanoj</string>
     <string name="data_cat_tags">Seancaj etikedoj</string>
     <string name="data_cat_certificates">Atestiloj</string>
+    <string name="data_cat_router_family">Ŝlosiloj de enkursigila familio</string>
+    <string name="data_family_hint">Por aliĝi al familio, alŝutu ĝian privatan ŝlosilon NAME.key en la dosierujon “family” en “Dosieroj” kaj indiku la saman familian nomon en la agordoj de la enkursigilo.</string>
     <string name="data_cat_other">Aliaj dosieroj</string>
     <string name="data_action_clear">Viŝi</string>
     <string name="data_action_reset">Restarigi la enmetitajn</string>

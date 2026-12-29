@@ -27,6 +27,8 @@
     <string name="data_cat_profiles">Eş profilleri</string>
     <string name="data_cat_tags">Oturum etiketleri</string>
     <string name="data_cat_certificates">Sertifikalar</string>
+    <string name="data_cat_router_family">Yönlendirici ailesi anahtarları</string>
+    <string name="data_family_hint">Bir aileye katılmak için özel anahtarını (NAME.key) “Dosyalar” içindeki “family” klasörüne yükleyin ve yönlendirici ayarlarında aynı aile adını belirtin.</string>
     <string name="data_cat_other">Diğer dosyalar</string>
     <string name="data_action_clear">Temizle</string>
     <string name="data_action_reset">Paketle gelenlere sıfırla</string>

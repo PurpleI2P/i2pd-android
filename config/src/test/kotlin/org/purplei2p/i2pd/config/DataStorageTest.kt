@@ -44,7 +44,7 @@ class DataStorageTest {
         val expected = mapOf(
             "router.keys" to DataCategory.ROUTER_IDENTITY,
             "ssu2.keys" to DataCategory.ROUTER_IDENTITY,
-            "family/x.key" to DataCategory.ROUTER_IDENTITY,
+            "family/x.key" to DataCategory.ROUTER_FAMILY,
             "proxy-keys.dat" to DataCategory.DESTINATION_KEYS,
             "destinations/abc.4.dat" to DataCategory.DESTINATION_KEYS,
             "i2pd.conf" to DataCategory.CONFIG,
@@ -72,6 +72,16 @@ class DataStorageTest {
         assertFalse(File(root, "netDb").exists())
         assertFalse(File(root, "peerProfiles").exists())
         assertTrue(File(root, "router.keys").exists())
+    }
+
+    @Test
+    fun `a new router identity keeps the family keys`() {
+        val root = dataDir()
+        File(root, "family").mkdirs()
+        File(root, "family/x.key").writeText("fk")
+        DataLayout.clear(root, setOf(DataCategory.ROUTER_IDENTITY))
+        assertFalse(File(root, "router.keys").exists())
+        assertEquals("fk", File(root, "family/x.key").readText())
     }
 
     @Test

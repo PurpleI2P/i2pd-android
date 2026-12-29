@@ -27,6 +27,8 @@
     <string name="data_cat_profiles">نمایه‌های همتایان</string>
     <string name="data_cat_tags">برچسب‌های نشست</string>
     <string name="data_cat_certificates">گواهی‌ها</string>
+    <string name="data_cat_router_family">کلیدهای خانوادهٔ روتر</string>
+    <string name="data_family_hint">برای پیوستن به یک خانواده، کلید خصوصی آن NAME.key را در پوشهٔ «family» در «پرونده‌ها» بارگذاری کنید و همان نام خانواده را در تنظیمات روتر وارد کنید.</string>
     <string name="data_cat_other">دیگر پرونده‌ها</string>
     <string name="data_action_clear">پاک کردن</string>
     <string name="data_action_reset">بازنشانی به نسخهٔ همراه برنامه</string>

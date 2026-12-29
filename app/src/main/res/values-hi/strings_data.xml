@@ -27,6 +27,8 @@
     <string name="data_cat_profiles">पीयर प्रोफ़ाइल</string>
     <string name="data_cat_tags">सत्र टैग</string>
     <string name="data_cat_certificates">प्रमाणपत्र</string>
+    <string name="data_cat_router_family">राउटर परिवार की कुंजियाँ</string>
+    <string name="data_family_hint">किसी परिवार में शामिल होने के लिए उसकी निजी कुंजी NAME.key को “फ़ाइलें” में “family” फ़ोल्डर में अपलोड करें और राउटर सेटिंग में वही परिवार नाम डालें।</string>
     <string name="data_cat_other">अन्य फ़ाइलें</string>
     <string name="data_action_clear">साफ़ करें</string>
     <string name="data_action_reset">साथ आई फ़ाइलों पर रीसेट करें</string>

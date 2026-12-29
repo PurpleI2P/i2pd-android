@@ -68,6 +68,7 @@ fun categoryTitle(category: DataCategory): Int = when (category) {
     DataCategory.PROFILES -> R.string.data_cat_profiles
     DataCategory.TAGS -> R.string.data_cat_tags
     DataCategory.CERTIFICATES -> R.string.data_cat_certificates
+    DataCategory.ROUTER_FAMILY -> R.string.data_cat_router_family
     DataCategory.OTHER -> R.string.data_cat_other
 }
 
@@ -207,6 +208,13 @@ fun StorageScreen() {
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+                if (category == DataCategory.ROUTER_FAMILY) {
+                    Text(
+                        stringResource(R.string.data_family_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 Row {
                     actionsFor(category).forEach { action ->
                         TextButton(
@@ -301,8 +309,11 @@ private fun actionsFor(category: DataCategory): List<StorageAction> = when (cate
     DataCategory.NETDB, DataCategory.PROFILES, DataCategory.TAGS, DataCategory.ADDRESSBOOK ->
         listOf(StorageAction(category, ActionKind.CLEAR, R.string.data_action_clear))
     // Keys and other files are handled one by one in the file browser
-    DataCategory.DESTINATION_KEYS, DataCategory.OTHER -> emptyList()
+    DataCategory.DESTINATION_KEYS, DataCategory.ROUTER_FAMILY, DataCategory.OTHER -> emptyList()
 }
+
+/** Categories with private keys, which a backup holds without encryption. */
+private val PRIVATE_KEYS = setOf(DataCategory.ROUTER_IDENTITY, DataCategory.DESTINATION_KEYS, DataCategory.ROUTER_FAMILY)
 
 @Composable
 private fun CategoryDialog(initial: Set<DataCategory>, backup: Boolean, allowed: List<DataCategory>, onDismiss: () -> Unit, onConfirm: (Set<DataCategory>) -> Unit) {
@@ -321,7 +332,7 @@ private fun CategoryDialog(initial: Set<DataCategory>, backup: Boolean, allowed:
                         Text(stringResource(categoryTitle(category)), Modifier.padding(start = 8.dp, top = 12.dp, bottom = 12.dp))
                     }
                 }
-                if (backup && (DataCategory.ROUTER_IDENTITY in chosen || DataCategory.DESTINATION_KEYS in chosen)) {
+                if (backup && chosen.any { it in PRIVATE_KEYS }) {
                     Text(stringResource(R.string.data_backup_keys_warning), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                 }
             }

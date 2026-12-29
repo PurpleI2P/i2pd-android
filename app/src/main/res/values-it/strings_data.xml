@@ -27,6 +27,8 @@
     <string name="data_cat_profiles">Profili dei peer</string>
     <string name="data_cat_tags">Tag di sessione</string>
     <string name="data_cat_certificates">Certificati</string>
+    <string name="data_cat_router_family">Chiavi della famiglia di router</string>
+    <string name="data_family_hint">Per entrare in una famiglia, carica la sua chiave privata NAME.key nella cartella «family» in «File» e indica lo stesso nome di famiglia nelle impostazioni del router.</string>
     <string name="data_cat_other">Altri file</string>
     <string name="data_action_clear">Cancella</string>
     <string name="data_action_reset">Ripristina quelli inclusi</string>

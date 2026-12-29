@@ -21,6 +21,9 @@ enum class DataCategory {
     PROFILES,
     TAGS,
     CERTIFICATES,
+
+    /** Private keys of router families (family/NAME.key), by which the router signs that it belongs to one. */
+    ROUTER_FAMILY,
     OTHER,
 }
 
@@ -29,6 +32,8 @@ data class CategorySize(val bytes: Long, val files: Int)
 /**
  * Categories the running router writes to disk (and saves again on stop): changing them needs the
  * router stopped, otherwise its shutdown would write the old state back. Others are only read by it.
+ * Family keys are only read too, but just once on start and no banner tells about a changed key, so the
+ * restart that comes with the stop applies it.
  */
 val ROUTER_WRITTEN_CATEGORIES = setOf(
     DataCategory.ROUTER_IDENTITY,
@@ -37,6 +42,7 @@ val ROUTER_WRITTEN_CATEGORIES = setOf(
     DataCategory.NETDB,
     DataCategory.PROFILES,
     DataCategory.TAGS,
+    DataCategory.ROUTER_FAMILY,
 )
 
 /** Layout of the i2pd data directory: which category a file belongs to. */
@@ -55,7 +61,7 @@ object DataLayout {
         val inRoot = '/' !in path
         return when {
             inRoot && path in ROUTER_IDENTITY_FILES -> DataCategory.ROUTER_IDENTITY
-            top == "family" -> DataCategory.ROUTER_IDENTITY
+            top == "family" -> DataCategory.ROUTER_FAMILY
             inRoot && path.endsWith(".dat") -> DataCategory.DESTINATION_KEYS
             top == "destinations" -> DataCategory.DESTINATION_KEYS
             inRoot && path in CONFIG_FILES -> DataCategory.CONFIG

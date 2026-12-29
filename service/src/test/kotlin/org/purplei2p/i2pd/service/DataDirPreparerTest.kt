@@ -81,6 +81,20 @@ class DataDirPreparerTest {
     }
 
     @Test
+    fun `the directory of family keys is there on every start and its keys stay`() {
+        preparer.prepare()
+        assertTrue(file("family").isDirectory)
+        file("family/x.key").writeText("key")
+        version = "2 3.0.1"
+        preparer.prepare()
+        assertEquals("key", file("family/x.key").readText())
+
+        assertTrue(file("family").deleteRecursively())
+        preparer.prepare()
+        assertTrue(file("family").isDirectory)
+    }
+
+    @Test
     fun `reset puts back missing configuration but not next to a switched off file`() {
         preparer.prepare()
         assertTrue(file("i2pd.conf").delete())

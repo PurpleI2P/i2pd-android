@@ -29,6 +29,8 @@
     <string name="data_cat_profiles">Peer profiles</string>
     <string name="data_cat_tags">Session tags</string>
     <string name="data_cat_certificates">Certificates</string>
+    <string name="data_cat_router_family">Router family keys</string>
+    <string name="data_family_hint">To join a family, upload its private key NAME.key to the “family” folder in “Files” and set the same family name in the router settings.</string>
     <string name="data_cat_other">Other files</string>
 
     <string name="data_action_clear">Clear</string>

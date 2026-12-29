@@ -27,6 +27,8 @@
     <string name="data_cat_profiles">Профілі вузлів</string>
     <string name="data_cat_tags">Теги сесій</string>
     <string name="data_cat_certificates">Сертифікати</string>
+    <string name="data_cat_router_family">Ключі сімʼї роутера</string>
+    <string name="data_family_hint">Щоб вступити до сімʼї, завантажте її закритий ключ NAME.key у папку family у розділі «Файли» та вкажіть ту саму назву сімʼї в налаштуваннях роутера.</string>
     <string name="data_cat_other">Інші файли</string>
     <string name="data_action_clear">Очистити</string>
     <string name="data_action_reset">Скинути до вбудованих</string>

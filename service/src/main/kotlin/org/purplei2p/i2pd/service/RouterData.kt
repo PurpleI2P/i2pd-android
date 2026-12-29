@@ -165,7 +165,13 @@ class RouterData private constructor(private val context: Context) {
 
     companion object {
         /** What a migration from the old app takes by default: identity, keys, configuration and address book. */
-        val MIGRATION_DEFAULT = setOf(DataCategory.ROUTER_IDENTITY, DataCategory.DESTINATION_KEYS, DataCategory.CONFIG, DataCategory.ADDRESSBOOK)
+        val MIGRATION_DEFAULT = setOf(
+            DataCategory.ROUTER_IDENTITY,
+            DataCategory.DESTINATION_KEYS,
+            DataCategory.CONFIG,
+            DataCategory.ADDRESSBOOK,
+            DataCategory.ROUTER_FAMILY,
+        )
 
         /** What a backup holds by default: everything that cannot be downloaded from the network again. */
         val BACKUP_DEFAULT = MIGRATION_DEFAULT

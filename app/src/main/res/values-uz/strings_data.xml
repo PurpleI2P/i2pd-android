@@ -27,6 +27,8 @@
     <string name="data_cat_profiles">Tugun profillari</string>
     <string name="data_cat_tags">Seans teglari</string>
     <string name="data_cat_certificates">Sertifikatlar</string>
+    <string name="data_cat_router_family">Router oilasi kalitlari</string>
+    <string name="data_family_hint">Oilaga qo‘shilish uchun uning maxfiy kaliti NAME.key ni “Fayllar”dagi “family” jildiga yuklang va router sozlamalarida xuddi shu oila nomini kiriting.</string>
     <string name="data_cat_other">Boshqa fayllar</string>
     <string name="data_action_clear">Tozalash</string>
     <string name="data_action_reset">O‘rnatilganlarga qaytarish</string>
